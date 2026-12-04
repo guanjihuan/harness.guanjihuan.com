@@ -1,0 +1,102 @@
+/* ============ 布局 ============ */
+.layout{display:flex;padding-top:var(--topbar-h)}
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  position:sticky;top:var(--topbar-h);
+  height:calc(100vh - var(--topbar-h));
+  overflow-y:auto;
+  border-right:1px solid var(--line);
+  padding:var(--sp-3) var(--sp-2) 60px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--line-2) transparent;
+}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+.drawer-scrim{display:none}
+
+/* 目录先报自己的用途，再进入内容。一级是阅读单元（序 / 卷 / 附录），
+   二级是页内落点；两层用字重、缩进和树线区分，不再共用同一排灰色小字。 */
+.nav-title{
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);
+  padding:0 var(--sp-2) var(--sp-2);border-bottom:1px solid var(--line);
+  color:var(--primary);font-size:var(--fs-meta);font-weight:800;letter-spacing:.08em;
+}
+.nav-title small{
+  color:var(--ink-3);font-size:var(--fs-micro);font-weight:700;
+  letter-spacing:.14em;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.nav-group{margin-top:var(--sp-4)}
+.nav-intro{margin-top:var(--sp-3)}
+
+/* 卷名本身就是入口：点击回到卷首，跨页由 pager 接管。
+   数量带上单位，避免「目标篇 8」被误读成第二个编号。 */
+.nav-volhead{
+  display:flex;align-items:center;gap:9px;min-height:34px;
+  padding:var(--sp-1) 8px;font-size:var(--fs-meta);font-weight:800;
+  color:var(--ink-2);letter-spacing:.04em;
+  cursor:pointer;border-radius:var(--radius-s);
+  transition:color .12s,background .12s;
+}
+.nav-volhead:hover{color:var(--ink);background:var(--bg-soft)}
+.nav-volhead.on{color:var(--ink);background:var(--bg-soft)}
+.nav-volhead .nv-title{min-width:0;overflow-wrap:anywhere}
+.nav-volhead .chip{
+  width:22px;height:22px;border-radius:6px;flex-shrink:0;
+  display:grid;place-items:center;color:#fff;font-size:var(--fs-sub);font-weight:800;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.nav-volhead .vord{
+  margin-left:auto;flex-shrink:0;padding:1px var(--sp-1);border-radius:99px;
+  background:var(--bg-soft);color:var(--ink-3);
+  font-size:var(--fs-micro);font-weight:700;line-height:var(--lh-xs);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.nav-volhead.on .vord{background:var(--card);color:var(--ink-2)}
+.nav-volhead .vord small{margin-left:2px;font:inherit}
+
+/* 树线从卷徽章下方长出来，组条目共享同一条纵向轨道。
+   当前项以卷色短线 + 淡底标识；正文是彩色，目录仍保持安静。 */
+.nav-group ul{
+  list-style:none;margin:4px 0 0 18px;padding-left:var(--sp-2);
+  border-left:1px solid var(--hairline);
+}
+.nav-group li a{
+  display:grid;grid-template-columns:24px minmax(0,1fr) auto;
+  align-items:baseline;gap:8px;min-height:30px;
+  padding:4px 8px;font-size:var(--fs-meta);color:var(--ink-2);
+  border-radius:0 var(--radius-s) var(--radius-s) 0;margin:2px 0;
+  line-height:var(--lh-sm);transition:background .12s,color .12s;
+}
+.nav-group li a:hover{background:var(--bg-soft);color:var(--ink)}
+.nav-group li a.on{
+  background:color-mix(in srgb,var(--nc,var(--seq)) 9%,var(--bg-soft));
+  color:var(--ink);font-weight:700;box-shadow:inset 2px 0 var(--nc,var(--seq));
+}
+.nav-group li a.on .no{color:var(--nc,var(--seq))}
+.nav-group li a.dim,.nav-volhead.dim{opacity:.38}
+.nav-group li a .no{
+  font-size:var(--fs-micro);font-weight:700;color:var(--ink-3);
+  font-family:ui-monospace,Consolas,monospace;letter-spacing:.03em;
+}
+.nav-group li a .nt{min-width:0;overflow-wrap:anywhere}
+.nav-group li a .nitem-count{
+  color:var(--ink-3);font-size:var(--fs-micro);font-weight:600;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.nav-group li a.on .nitem-count{color:var(--nc,var(--seq))}
+
+.main{
+  flex:1;min-width:0;
+  /* 主栏随视口拉伸，1560 封顶；@media 2400 的 4K 规则放宽到 1720。
+     散文不设行宽上限；原则卡列表和附录条目保持单列，多出的宽度
+     由主栏和卡内响应式网格利用。 */
+  max-width:clamp(880px,calc(100% - var(--sidebar-w)),1560px);
+  margin:0 auto;padding:0 48px 120px;
+  /* 主栏作为查询容器：断点按「正文实际宽度」而非视口触发；
+     删掉这行，@container main 会退化为视口查询。 */
+  container:main / inline-size;
+}
+/* 4K（视口 ≥2400）：解除 1560 封顶放到 1720，并加大左右内边距 */
+@media (min-width:2400px){
+  .main{max-width:1720px;padding:0 72px 150px}
+}

@@ -1,0 +1,46 @@
+/* ============ 序页散件 ============ */
+/* 五卷地图导语 */
+.chain-lead{
+  font-size:var(--fs-read);color:var(--ink-2);line-height:var(--lh-lg);
+  margin:var(--sp-2) 0 0;
+}
+.chain-lead b{color:var(--primary)}
+/* 「怎么用这张地图」是一句导读：行宽不设上限——常规屏由容器宽接管，
+   宽版心才拉长（1920 实测一行约 108 字），能排满就排满。 */
+.chain-note{
+  font-size:var(--fs-meta);color:var(--ink-3);margin-top:var(--sp-2);line-height:var(--lh-sm);
+}
+.chain-note b{color:var(--ink-2)}
+
+/* ============ 回到顶部 ============ */
+.backtop{
+  position:fixed;right:26px;bottom:26px;z-index:90;
+  width:40px;height:40px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line);color:var(--ink-2);
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:var(--shadow-s);
+  opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .2s,transform .2s,background .15s;
+}
+.backtop.show{opacity:1;pointer-events:auto;transform:none}
+.backtop:hover{background:var(--bg-soft);color:var(--accent)}
+.backtop svg{width:17px;height:17px}
+/* 分页模式：右下角常驻「←/→ 翻页」键提示（bottom:26px），
+   回顶按钮上移让位——页码栏删掉时这条规则被误删，按钮落回 26px
+   正好压在键提示上（截图实测）。两个都挂在 26px 线上，谁先出现谁被盖。 */
+body.paged .backtop{bottom:76px}
+
+/* ============ 搜索无结果面板 ============ */
+.no-hit{
+  display:none;
+  padding:56px 0;text-align:center;
+}
+.no-hit .nh-title{font-size:var(--fs-title);font-weight:800;color:var(--primary);margin-bottom:8px}
+.no-hit .nh-sub{font-size:var(--fs-body);color:var(--ink-3);margin-bottom:var(--sp-3)}
+.no-hit .nh-sub b{color:var(--ink-2)}
+.no-hit .nh-btn{
+  padding:7px var(--sp-3);border:1px solid var(--line-2);border-radius:99px;
+  font-size:var(--fs-strong);font-weight:700;color:var(--ink-2);
+  transition:border-color .15s,color .15s;
+}
+.no-hit .nh-btn:hover{border-color:var(--accent);color:var(--accent)}

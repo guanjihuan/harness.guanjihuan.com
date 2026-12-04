@@ -1,0 +1,19 @@
+/* ============ 阅读进度 ============ */
+.progress{position:fixed;top:0;left:0;right:0;height:2.5px;z-index:110;background:transparent}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+
+/* ============ 搜索高亮 ============ */
+/* 高亮底色走「淡金垫纸」而不是半透明金色：38% 透明金叠在卡底上，
+   --ink-2 的次要文字（总表摘要就是它）对比度只有 4.4:1，不达 AA。
+   改成实心淡金（浅色 30% 金 + 白，深色 26% 金 + 卡底）：
+   浅色 --ink 11.3 / --ink-2 6.0，深色 --ink 7.9 / --ink-2 4.8，双双 ≥4.5。
+   深色那档比浅色少 4 个百分点——暗底的卡面更亮，金掺多了垫纸就偏浅，
+   --ink-2 压在上面的对比度掉到 4.4:1。
+   掺的是纸色 --bg 而不是纯白：米纸底上垫一块纯白，边界会发冷。 */
+mark{background:color-mix(in srgb,var(--gold) 26%,var(--card));color:inherit;padding:0 2px;border-radius:3px}
+[data-theme="light"] mark{background:color-mix(in srgb,var(--gold) 30%,var(--bg))}
+/* 「当前」命中（导航停在这一处）：金色加深一档——同一屏有多个高亮时，
+   读者要一眼认出 ↓ 翻到的是哪一处。浅色掺 55% 金（普通 30%），
+   深色掺 48% 金（普通 26%）；--ink 在其上的对比度仍 ≥4.5。 */
+mark[data-cur]{background:color-mix(in srgb,var(--gold) 48%,var(--card))}
+[data-theme="light"] mark[data-cur]{background:color-mix(in srgb,var(--gold) 55%,var(--bg))}

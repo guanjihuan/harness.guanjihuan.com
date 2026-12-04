@@ -1,0 +1,94 @@
+/* ============ 打印 ============ */
+@media print{
+  :root{--topbar-h:0px}
+  /* 墨面主题打印 = 白纸白字：--ink 在暗色下是 #ECE7DC（浅奶白），
+     纸面却是白的，字几乎看不见。打印必须整体复位亮色令牌——
+     只把 body 背景刷白不够，文字色、线色都取自主题变量。
+     :root 与 data-theme 都列上：两态一起盖，无论当前主题。 */
+  :root,[data-theme="dark"],[data-theme="light"]{
+    --bg:#fff;--bg-soft:#f4f2ed;--card:#fff;
+    --ink:#111;--ink-2:#333;--ink-3:#555;
+    --line:#bbb;--line-2:#888;--hairline:#ddd;
+    --primary:#1F242E;--secondary:#5B6B7E;--accent:#A34626;
+    --code-bg:#fff;--code-fg:#111;
+  }
+  body,body.drawer-open{background:#fff;overflow:visible}
+  /* 卷色底纹（比例条、光谱格）是内容的一部分：
+     浏览器默认不打印背景，卷色会整块消失，只剩白底文字 */
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .topbar,.sidebar,.drawer-scrim,.searchbox,.icon-btn,.menu-toggle,.progress,.backtop,.toast,.skip,.kbhint,.page-foot{display:none!important}
+  /* 快捷键说明是屏幕上的东西——纸面上没有键盘可按。
+     与 .kbhint 一并撤掉（原来漏了，纸面页脚里印着「←/→ 翻页」）。 */
+  .kbd-line{display:none!important}
+  /* 打印=完整文档：所有页面全部展开（分页是屏幕阅读的安排） */
+  .page, .page[hidden]{display:block!important}
+  /* 分页模式给 .page 撑了一屏的最小高度（pager.css），那是给屏幕的：
+     纸面上 100vh = 一张纸，于是每一页都预留一整张纸的空白，
+     内容不满一页时下半张全空。打印时把高度撤掉。 */
+  .page,body.paged .page{min-height:0}
+  .main{max-width:none;padding:0}
+  /* 统计行在纸面横排 */
+  .hero{display:block;max-width:840px}
+  @page{margin:14mm}
+  /* 卡片内容全量渲染，单卡轻易高过一页；
+     整块 break-inside:avoid 会把卡片整体推到下一页，纸面留下整页空白。
+     改为「卡片可断，块内不可断」：标题、主张、释义、实践各自不拆，
+     卡片本身允许跨页续排。 */
+  .card{break-inside:auto;page-break-inside:auto}
+  .card > .top,.card .core,.card .exp,.card .evi,.card .aside,
+  .card .duo,.card .steps,.card .formula{break-inside:avoid;page-break-inside:avoid}
+  .group-label{break-after:avoid;page-break-after:avoid}
+  /* 组标题的吸顶是屏幕的安排：打印时它在每一张纸的顶部重复出现，
+     还带着半透明与模糊底色。纸面上复位成静态的一行。 */
+  .group-label{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .idx-row,.pl-item,.plan-card,.qcard,.term,.ref-item{break-inside:avoid;page-break-inside:avoid}
+  .vrow{break-inside:avoid;page-break-inside:avoid}
+  .axioms,.vol-logic,.vol-handoff,.banner{break-inside:avoid;page-break-inside:avoid}
+  /* 每卷另起一页：用页选择器（第一卷不强制）。
+     原来的 `.volume ~ .volume` 匹配不到——每个 div.volume 各自包在
+     section.page 里，彼此不是兄弟，规则一直没生效，纸面上各卷是连着排的。 */
+  .page + .page{break-before:page}
+  .hero{break-after:avoid}
+  /* 打印时按纸宽重排，不沿用屏幕的容器查询结果 */
+  .hero h1{font-size:34px}
+  .hero .sub{font-size:var(--fs-body)}
+  .hero .thesis{font-size:18px}
+  .cards{display:block}
+  /* 纸面正文区约 180mm（≈680px），容器查询会退到窄屏版式：
+     五卷地图的「条数」被挤到描述下面另起一行。
+     纸面按桌面的宽版式排，别让窄屏折行上纸。 */
+  .vrow{grid-template-columns:34px 92px minmax(0,1fr) auto;row-gap:2px}
+  .vrow .vmain{grid-column:auto}
+  /* 纸面公理 2×2 / 读法三栏的横排已在上方统一恢复（纸宽够） */
+  /* 附录四组与总表屏幕上是单列长清单：纸面保持块级流，
+     条目逐个自然断页（Chromium 对 grid 容器 + break-inside:avoid
+     子项的分页有缺陷，块级流绕开它）。 */
+  .terms,.quotes,.prompts,.refs{display:block}
+  .term,.ref-item,.qcard,.pl-item{margin-bottom:10px}
+  /* 纸面按桌面宽版式排：步骤 / 计划 / 对照跟屏幕的宽档走 */
+  .steps{grid-template-columns:repeat(6,1fr)}
+  .plan{grid-template-columns:repeat(4,1fr)}
+  .duo{grid-template-columns:1fr 1fr}
+  .map{grid-template-columns:repeat(5,1fr)}
+  .map.map-3{grid-template-columns:repeat(3,1fr)}
+  .ax-grid{grid-template-columns:repeat(2,1fr);column-gap:48px;row-gap:28px}
+  .howto-cards{grid-template-columns:repeat(3,1fr);column-gap:28px}
+  .sp-track{grid-template-columns:repeat(6,1fr)}
+  /* 代码块：屏幕上是深底反白，纸面上是一整块墨——最费墨也最难读。
+     打印时改为白底黑字加细框，注释/字符串/函数名保留色阶区分
+     （色阶按纸面灰度选，不依赖颜色本身）。 */
+  .formula{background:#fff;color:#111;border:1px solid #999;padding:10px 14px}
+  .formula .cm{color:#555}
+  .formula .st{color:#8A4B12}
+  .formula .fn{color:#12466E}
+  /* 纸面上链接与正文要分得开：屏幕靠卷色与下边框，灰度打印后两者
+     都会淡掉——纸面改用下划线（附D 的每条出处都是链接，读者据此自行复核）。
+     不额外补打 URL：附D 的链接文字本身就写着域名，再补一遍就成了
+     「doi.org/… (https://doi.org/…)」的重复。 */
+  a{text-decoration:underline;text-decoration-thickness:.5px;text-underline-offset:2px}
+  /* 去掉纯交互元素，保留内容 */
+  .card .copy,.qcard .act,.pl-item .pl-act,.qcard .qmark,.how-card .how-go{display:none!important}
+  .qcard,.pl-item{cursor:default}
+  /* 打印要完整内容：内容层无折叠，这里只隐藏交互元素 */
+  .hero-cta{display:none!important}
+}

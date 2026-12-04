@@ -1,0 +1,119 @@
+/* ============ 原则总表（并入序页的一节） ============ */
+/* 总表是「查表」：一行一条，编号卷色、标题黑、摘要灰，细线分行。
+   行本身可点（hover 变底色）由样式自明，导语「点击任一行直达」已删。
+   第八十七轮（2026-12-04，用户口径）：多列瀑布流（columns:2/3）撤除，
+   全站一律单列——分栏把「一条原则一行」的阅读顺序拆成「先左栏后右栏」，
+   扫读时眼睛要跳栏对位，查表反而变乱。行宽随版心走，行长由
+   audit_layout 的行字数信息项盯着。 */
+.idx{margin-top:var(--sp-2)}
+.idx-vol{margin-bottom:44px}
+.idx-h{
+  display:flex;align-items:baseline;gap:var(--sp-2);
+  font-size:var(--fs-read);font-weight:800;color:var(--primary);
+  padding-bottom:8px;margin-bottom:8px;border-bottom:2px solid var(--ic);
+}
+/* 总表卷头的序号：同卷头徽章的样式（卷色底 + 白字等宽数字）
+   底色用 --icb（实心卷色）：浅色主题下与 --ic 同值，暗色主题下
+   --ic 是浅粉彩，白字压上去不过 AA 线（详见 hero.css 的 .vrow .vg）。 */
+.idx-h .idx-chip{
+  font-size:13px;font-weight:800;color:#fff;
+  background:var(--icb);border-radius:7px;
+  min-width:24px;height:24px;padding:0 5px;
+  display:inline-grid;place-items:center;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.idx-h .idx-tag{font-size:var(--fs-tag);color:var(--ink-3);font-weight:700;letter-spacing:.1em}
+.idx-h .idx-n{
+  margin-left:auto;font-size:var(--fs-tag);font-weight:700;color:var(--ink-3);
+  font-family:ui-monospace,Consolas,monospace;
+}
+.idx-row{
+  /* 编号列按内容定宽：行内只有卷内序号（「01」），写死 46px 会白占 20px，
+     写死 26px 又零余量（改回完整编号「目标01」时会撑破列宽）。
+     auto 让两种写法都成立。
+     行距取总表行的「行距」（11px，降密轮定值）：标题与摘要的行高
+     分别走 --lh-md 与 --lh-sm，11px 的间隙是「扫读区」与「正文区」
+     的手感分界。 */
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  gap:0 14px;align-items:baseline;padding:8px 8px 11px;border-radius:8px;
+  border-bottom:1px solid var(--hairline);
+  transition:background .12s;
+}
+.idx-row:hover{background:var(--card)}
+.idx-row:hover .idx-t{color:var(--ic)}
+.idx-row:focus-visible{outline-offset:-2px}
+.idx-row .idx-no{
+  grid-row:1;font-family:ui-monospace,Consolas,monospace;font-size:var(--fs-meta);font-weight:800;
+  color:var(--ic);letter-spacing:.03em;white-space:nowrap;
+  /* 编号右对齐：左对齐会在编号与标题之间留一段空档，看起来像
+     两列不相干。右对齐后编号贴着标题，编号列仍然等宽，
+     各行标题的左边界才对得齐。 */
+  text-align:right;
+}
+/* 标题与摘要同栏堆叠：标题粗、摘要次，扫读时先抓标题列 */
+.idx-row .idx-main{grid-row:1;grid-column:2;display:block;min-width:0}
+.idx-row .idx-t{display:block;font-size:var(--fs-body);font-weight:700;color:var(--primary);line-height:var(--lh-md)}
+/* 摘要行宽不设上限：单列时由版心接管。
+   色用 --ink-3（比标题的 --primary 深灰再浅一档）：总表是扫读区，
+   摘要是「确认是不是那条」的辅助信息，不该与标题抢墨。 */
+.idx-row .idx-s{display:block;font-size:var(--fs-meta);color:var(--ink-3);line-height:var(--lh-sm);margin-top:2px}
+/* 卷内小节标题 */
+.idx-ghead{
+  display:flex;align-items:center;gap:8px;
+  font-size:var(--fs-micro);font-weight:800;letter-spacing:.16em;color:var(--ink-3);
+  margin-top:18px;padding:4px 8px 2px;
+}
+.idx-ghead::before{content:"";width:5px;height:5px;border-radius:2px;background:var(--ic);flex-shrink:0}
+.idx-ghead::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ============ 30天计划卡 ============ */
+/* 第九十四轮：2/4 栏恢复（用户口径：一两行放得下的并列组用网格）——
+   四周一排是「四个阶段」的并读语义，卡头同排对齐比竖排更扫读。
+   窄屏（主栏 <560px）折单列。
+   四列的下限 900：第 1 周文本最长（约 110 字），四列时每栏要 ~240px
+   才不至拉成 550px 高的窄柱（768 实测：四列时其余三周各空 300px+）。
+   720–900 之间保持两列两排，每栏 ~350px，两周并读仍成立。 */
+.plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-3)}
+@container card (min-width:900px){
+  .plan{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container main (max-width:560px){
+  .plan{grid-template-columns:1fr}
+}
+.plan-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.plan-card .ph{
+  padding:11px var(--sp-3);font-size:var(--fs-body);font-weight:800;letter-spacing:.08em;
+  background:color-mix(in srgb,var(--vol-shi) 14%,var(--card));color:var(--vol-shi);
+  border-bottom:1px solid var(--line);
+}
+.plan-card .pb{padding:var(--sp-3);font-size:var(--fs-body);line-height:var(--lh-md);color:var(--ink-2);flex:1}
+/* 等高拉伸下短卡正文贴不了底：pb flex:1 已吃掉富余，无需另治 */
+
+/* ============ 页脚 ============ */
+.footer{
+  margin-top:96px;padding:26px 0 0;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:var(--fs-body);color:var(--ink-3);flex-wrap:wrap;gap:10px;
+}
+.footer b{color:var(--primary)}
+.footer a{color:var(--accent);font-weight:700}
+/* 页脚快捷导航：全站结构的一张地图。纯文字链接。
+   放在 footer 末尾（版权信息之后）：导航是「离开前的最后一张地图」，
+   快捷键说明等版权信息读完后才需要它 */
+.foot-nav{
+  flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;
+  padding-top:var(--sp-3);margin-top:8px;border-top:1px dashed var(--hairline);
+  font-size:var(--fs-weak);
+}
+.foot-nav a{
+  color:var(--ink-2);font-weight:600;
+  transition:color .15s;
+}
+.foot-nav a:hover{color:var(--accent)}
+.foot-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.foot-nav .fn-sep{
+  color:var(--line-2);font-weight:700;
+}

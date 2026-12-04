@@ -1,0 +1,229 @@
+/* ============ 附录（四组各一节） ============ */
+/* 金句：编辑部引文排法——大引号、无框、条目顶部细线 */
+.grp-h{
+  display:flex;align-items:center;gap:8px;
+  font-size:var(--fs-meta);font-weight:800;letter-spacing:.16em;color:var(--gc,var(--ink-3));
+  margin-top:var(--sp-3);padding-bottom:var(--sp-1);border-bottom:1px solid var(--line);
+}
+.grp-h::before{
+  content:"";width:7px;height:7px;border-radius:2px;flex-shrink:0;
+  background:var(--gc,var(--ink-3));
+}
+.grp-h::after{content:"";flex:1}
+/* 第八十七轮（2026-12-04，用户口径）：四组查询区撤掉多列/分栏——
+   金句、术语、提示词、出处一律单列顺排。分栏把阅读顺序拆成
+   「先左栏后右栏」，扫读要对位跳栏；单列后读序自上而下，
+   行宽随版心（audit_layout 的行字数信息项盯着行长）。 */
+.quotes{display:block;margin-top:8px}
+/* 组标题底线之下紧贴的首排条目不再画自己的上边线：
+   grp-h 的 border-bottom 与条目 border-top 只隔 1px 底色，
+   2x 屏上读成「一条深线 + 一条浅线的断线」。组标题线就是这一排的
+   分隔线，首排让位。（单列后首排只有一条，补齐规则不再分层。） */
+.grp-h + .qcard{border-top-color:transparent}
+.grp-h + .qcard:hover{border-top-color:transparent}
+.qcard{display:flex;flex-direction:column;cursor:pointer}
+.qcard{
+  border-top:1px solid var(--hairline);
+  /* 附录四组（金句/术语/提示词/出处）条目的上下留白统一为一组值：
+     上 24 / 下 22（降密轮 20/18→+4）。附录是查询区，条目密度本可以高；
+     但金句卡自身有留白呼吸，四组同拍才不像两张表贴在一起。查询区的
+     「行距」就是这组值——翻找时每条之间多这 8px，扫读的落点才分明。 */
+  padding:24px 0 22px;position:relative;
+  transition:border-color .18s;
+}
+.qcard:hover{border-top-color:color-mix(in srgb,var(--qc) 45%,transparent)}
+.qcard:focus-visible,.pl-item:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.qcard .qmark{
+  position:absolute;top:8px;right:0;font-size:34px;line-height:1;
+  color:color-mix(in srgb,var(--qc) 16%,transparent);font-weight:800;
+  font-family:Georgia,serif;pointer-events:none;
+}
+/* 金句文本 92% 避让右上角的大引号（34px 装饰符占卡宽 ~8%）：
+   max-width 是按百分比裁文本行，金句短时右侧永远缺一块；
+   长句折行后第二行以下并不与引号冲突却同样被裁。
+   改成 padding-right：让出的空间一样，但只在第一行生效的位置上
+   视觉成立——引号在 top:8px，只与首行同高，首行让位即可。 */
+.qcard .qt{font-size:var(--fs-read);font-weight:700;color:var(--primary);line-height:var(--lh-lg);margin-bottom:var(--sp-2);padding-right:2em}
+.qcard .qs{font-size:var(--fs-meta);color:var(--ink-3);display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:var(--sp-2)}
+/* 「见 目标05」里的原则编号是站内链接：可点跳转（点击不会触发整卡复制） */
+.qcard .qs .qsrc a{
+  color:var(--qc);font-weight:700;
+  border-bottom:1px solid color-mix(in srgb,var(--qc) 35%,transparent);
+}
+.qcard .qs .qsrc a:hover{border-bottom-color:var(--qc)}
+.qcard .qs .qdot{width:7px;height:7px;border-radius:50%;background:var(--qc);flex-shrink:0}
+/* 复制钮：图标化 + 悬停显现 */
+.qcard .qs .act{
+  margin-left:auto;flex-shrink:0;width:26px;height:26px;border-radius:7px;
+  display:grid;place-items:center;color:var(--ink-3);
+  opacity:0;transition:opacity .15s,background .15s,color .15s;
+}
+.qcard:hover .act,.qcard:focus-within .act{opacity:1}
+.qcard .act:hover{background:var(--bg-soft);color:var(--qc)}
+.qcard .act.done{color:var(--qc);opacity:1}
+@media (pointer:coarse){.qcard .act{opacity:1}}
+.qcard .act svg{width:14px;height:14px}
+.qcard .qs .act:focus-visible,.pl-item .pl-act:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;
+}
+
+/* ============ 术语表 ============ */
+/* 附B 与金句同拍：单列顺排（第八十七轮）。术语按卷分组的组标题
+   （.grp-h）横贯整行，与它所属的那组术语连着读。 */
+.terms{display:block;margin-top:8px}
+.term{
+  border-top:1px solid var(--hairline);
+  /* 四组条目同拍 24/22（降密轮，与 .qcard 同步；第五十一轮曾定 20/18，
+     术语/提示词/出处三组 2026-12-03 补齐）。改一处要四处一起改。 */
+  padding:24px 0 22px;
+  transition:border-color .15s;
+  min-width:0;
+}
+.term:hover{border-top-color:var(--line-2)}
+/* 同金句组：组标题底线之下的首排术语不再画上边线（见 .grp-h 注） */
+.grp-h + .term{border-top-color:transparent}
+.grp-h + .term:hover{border-top-color:transparent}
+/* 术语名与说明的分界 --sp-2（与 .pl-head 同轮同档）：条目上下已是
+   24/22，头下 6px 时术语名贴着说明首行，名与义读成一块。
+   行内 gap 与 .pl-head / .ref-item .rh 同为 8px：三个条目头「题 ↔
+   编号标签」的距离是同一种缝，三处一档。 */
+.term .th{display:flex;align-items:baseline;gap:8px;margin-bottom:var(--sp-2);flex-wrap:wrap}
+.term .th b{font-size:var(--fs-read);color:var(--primary)}
+.term .th .ref,a.ref{
+  font-size:var(--fs-sub);font-weight:800;color:var(--vol-apx);
+  font-family:ui-monospace,Consolas,monospace;letter-spacing:.03em;
+  white-space:nowrap;
+}
+.term .th .tref{display:inline-flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
+/* 分隔点与前一条引用绑成一个不可拆项，换行后不会孤悬在行尾或行首。 */
+.term .th .tref-item{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.term .th .tref-sep{color:var(--line-2);font-weight:700}
+a.ref:hover{color:var(--accent)}
+/* 术语说明：行宽不设上限——单列时由版心接管 */
+.term .td{
+  font-size:var(--fs-body);color:var(--ink-2);line-height:var(--lh-md);
+  overflow-wrap:anywhere;
+}
+
+/* 提示词速查：单列顺排（第八十七轮，与附A/附B 同拍）。
+   早先的分栏流（column-width:440px）撤除：分栏的读序是
+   「先左栏后右栏」，查询时眼睛要跳栏对位。 */
+.prompts{margin-top:8px}
+.pl-item{
+  border-top:1px solid var(--hairline);
+  padding:24px 0 22px;position:relative;cursor:pointer;
+  transition:border-color .15s;
+  min-width:0;
+}
+.pl-item:hover{border-top-color:color-mix(in srgb,var(--vol-shu) 45%,transparent)}
+.pl-item .pl-head{
+  display:flex;align-items:center;gap:8px;
+  /* 头与键值行的分界 --sp-2（降密轮 --sp-1→--sp-2）：四组条目上下
+     已放到 24/22，头下 6px 时场景名贴着第一行「目标」，细线之上
+     反而成了整条最紧的缝——场景名是条目的「题」，题与正文之间
+     要有呼吸。下距与 .term .th 同步改（同为条目头）。 */
+  padding-bottom:var(--sp-2);margin-bottom:var(--sp-2);border-bottom:1px solid var(--hairline);
+}
+.pl-item .sc{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:var(--fs-meta);font-weight:800;color:var(--vol-shu);letter-spacing:.06em;
+}
+.pl-item .sc::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--vol-shu)}
+/* 复制钮：图标化 + 悬停显现（与金句卡同款交互） */
+.pl-item .pl-act{
+  margin-left:auto;flex-shrink:0;width:26px;height:26px;border-radius:7px;
+  display:grid;place-items:center;color:var(--ink-3);
+  opacity:0;transition:opacity .15s,background .15s,color .15s;
+}
+.pl-item:hover .pl-act,.pl-item:focus-within .pl-act{opacity:1}
+.pl-item .pl-act:hover{background:var(--bg-soft);color:var(--vol-shu)}
+.pl-item .pl-act.done{color:var(--vol-shu);opacity:1}
+@media (pointer:coarse){.pl-item .pl-act{opacity:1}}
+.pl-item .pl-act svg{width:14px;height:14px}
+.pl-rows{display:flex;flex-direction:column;gap:7px}
+/* 键列 64px：最长键「交付格式」四字 14px（--fs-tag 第八十六轮 +1 后
+   桌面渲染值）加字距约 59px，跟着字号档放 4px 余量 */
+.pr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:baseline}
+.pk{
+  font-size:var(--fs-tag);font-weight:800;color:var(--vol-shu);letter-spacing:.06em;
+  text-align:right;white-space:nowrap;
+}
+.pv{font-size:var(--fs-body);color:var(--ink-2);line-height:var(--lh-md)}
+
+/* 依据与出处：单列顺排（第八十七轮，与前三组同拍） */
+.refs{margin-top:8px}
+.ref-item{
+  border-top:1px solid var(--hairline);
+  padding:24px 0 22px;
+  transition:border-color .15s;
+  min-width:0;
+}
+.ref-item:hover{border-top-color:var(--line-2)}
+/* 条目头（标题 + 标签）与正文的分界 --sp-2：与 .pl-head / .term .th
+   同轮同档——四组条目头下距统一为一档，查询区的「题 → 正文」节奏
+   三处一致。行内 gap 同为 8px（见 .term .th 注）。 */
+.ref-item .rh{display:flex;align-items:baseline;gap:8px;margin-bottom:var(--sp-2);flex-wrap:wrap}
+/* 附D 条目标题降一档（--fs-lead→--fs-body 加粗）：这是查询区的条目行，
+   不是一张卡的头——原来的 17px 让 31 条出处看起来像 31 张卡片，
+   与附A 金句（同为查询区）的层级也不一致。 */
+.ref-item .rh b{font-size:var(--fs-body);font-weight:800;color:var(--primary);line-height:var(--lh-md)}
+/* 挂靠标签串（「目标07 · 目标08 · …」最多五枚）：整串允许折行，
+   nowrap 收缩到每一枚链接自身——原先 nowrap 放在标签盒上，五枚
+   标签连成 305px 的不可断原子串，320px 视口顶出主栏 5px 产生
+   横向滚动（2026-12-02 实测）。放开后折行落在「 · 」分隔符的
+   空格上，观感是第二行另起一枚标签；单枚「边界07」仍不折断。 */
+.ref-item .rh .tag a{white-space:nowrap}
+/* 证据类型：读者一眼看出这条是同行评审、官方政策还是媒体转述——
+   附D 是可核查清单，来源的分量不同，能分层的清单比混在一起的清单有用。 */
+.ref-item .rh .kind{
+  font-size:var(--fs-micro);font-weight:700;color:var(--ink-3);white-space:nowrap;
+  letter-spacing:.04em;border-radius:4px;padding:1px var(--sp-1);
+  background:var(--bg-soft);
+}
+.ref-item .rh .tag{
+  font-size:var(--fs-micro);font-weight:800;color:var(--vol-apx);
+  font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;
+  border:1px solid color-mix(in srgb,var(--vol-apx) 35%,transparent);border-radius:4px;padding:1px var(--sp-1);
+}
+/* 附D → 原则：编号是路标，可点回它所支撑的那张卡（此前是死文本） */
+.ref-item .rh .tag a{
+  color:var(--vol-apx);text-decoration:none;white-space:nowrap;
+  border-bottom:1px solid color-mix(in srgb,var(--vol-apx) 35%,transparent);
+}
+.ref-item .rh .tag a:hover{border-bottom-color:var(--vol-apx)}
+.ref-item .rb{
+  font-size:var(--fs-weak);color:var(--ink-2);line-height:var(--lh-md);overflow-wrap:anywhere;
+  /* 行宽不设上限：单列时由版心接管 */
+}
+/* 附D 正文的段距：出处条目多是 2–3 段（书目 / 保留数字 / 须分清），
+   段间贴死时像一整块灰。与卡内散文同拍 1em。 */
+.ref-item .rb p + p{margin-top:.75em}
+.ref-item .rb b{color:var(--ink);font-weight:700}
+/* 时效标注：版本号、状态、统计都随时间变——标明「状态截至何时」，
+   读者才知道这条会不会过期。 */
+.ref-item .as-of{
+  margin-top:var(--sp-1);font-size:var(--fs-micro);color:var(--ink-3);
+  letter-spacing:.04em;
+}
+.ref-item .ru{
+  margin-top:var(--sp-1);font-size:var(--fs-sub);line-height:var(--lh-xs);overflow-wrap:anywhere;
+}
+.ref-item .ru a{
+  color:var(--accent);font-weight:600;text-decoration:none;
+  border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
+}
+.ref-item .ru a:hover{border-bottom-color:var(--accent)}
+/* 链接间的「·」分隔符：构建期写成 nbsp+「·」（见 src/sitebuild.py
+   的 _bind_ru_sep）——
+   分隔符贴住前一条链接的行尾，折行永远落在分隔符之后的空格上，
+   下一行以链接开头；「·」不会孤悬行首。 */
+.ref-item .ru .sep{white-space:nowrap}
+/* 标注说明：不是外部出处，不计入「依据」条数，单独一条讲清标注约定。
+   行宽不设上限，宽度随容器走。 */
+.ref-note{
+  margin-top:var(--sp-2);padding:var(--sp-2) 16px;
+  background:var(--bg-soft);border-radius:var(--radius-s);
+  font-size:var(--fs-body);
+}
+.ref-note .rn{color:var(--ink-2);line-height:var(--lh-md)}
+.ref-note .rn b{display:block;font-weight:800;color:var(--primary);margin-bottom:3px}

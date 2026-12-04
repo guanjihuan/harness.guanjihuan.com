@@ -1,0 +1,139 @@
+/* ============ 顶栏 ============ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:var(--topbar-h);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  /* 站名与右侧操作区之间留一道呼吸：窄屏下搜索框会缩到很窄，
+     没有 gap 时它会直接贴上站名（「智能体管理原则与实践|搜索」），
+     读起来像连成一句。space-between 在宽屏下本来就分开，
+     gap 只在窄屏（挤到一起时）起作用。 */
+  gap:var(--sp-2);
+  padding:0 20px;z-index:100;
+}
+/* 站名是顶栏的固定项：任何宽度下都必须看得见。
+   窄屏时让搜索框先退让（见 responsive.css），而不是抹掉站名——
+   站名是「我在哪」的标识，图标只是它的图形替身。 */
+.topbar .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:0 0 auto}
+/* 图标 + 标题是一个链接，点回序页（核心主张） */
+.brand-link{
+  display:flex;align-items:center;gap:11px;min-width:0;flex:0 0 auto;
+  color:inherit;text-decoration:none;
+  border-radius:10px;
+  transition:opacity .15s;
+}
+.brand-link:hover{opacity:.78}
+.brand-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* 左上角品牌标记：现用 icon.jpg（西瓜切片图） */
+.logo-mark{
+  width:32px;height:32px;border-radius:8px;flex-shrink:0;
+  overflow:hidden;background:var(--bg-soft);
+}
+/* 原图是整幅构图（浅蓝底 + 中间一片西瓜），按原比例整幅显示，不做放大裁切 */
+.logo-mark img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+/* 标题中英同一行：中文主名 + 英文副名。
+   窄屏时英文副名先退场（responsive.css），中文主名保留到最后一档。
+   中文主名不截断（没有 ellipsis）：站名被截成「智能体的管理…」比不显示
+   更糟——读者会以为站名就叫这个。宁可让搜索框让位（它是可压缩项），
+   也要把「智能体管理原则与实践」十个字完整显示出来。 */
+.topbar .brand-text{min-width:0;display:flex;align-items:baseline;gap:8px}
+.topbar .t1{
+  font-size:var(--fs-brand);font-weight:800;color:var(--primary);letter-spacing:.02em;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+.topbar .t2{
+  font-size:var(--fs-meta);color:var(--ink-3);letter-spacing:.04em;white-space:nowrap;
+  flex:0 0 auto;
+}
+/* 右侧操作区：搜索框是唯一可压缩项，主题钮固定不缩 */
+.topbar .actions{display:flex;align-items:center;gap:var(--sp-1);flex:0 1 auto;min-width:0}
+.icon-btn{
+  width:34px;height:34px;border-radius:8px;flex-shrink:0;
+  display:grid;place-items:center;color:var(--ink-2);
+  transition:background .15s,color .15s;
+}
+.icon-btn:hover{background:var(--bg-soft);color:var(--ink)}
+.icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.icon-btn svg{width:18px;height:18px;display:block}
+/* 搜索框：宽屏是固定宽度的一栏（不跟着顶栏拉长），窄屏按比例缩，
+   最小 44px——刚好放得下放大镜图标，展开后仍可输入。 */
+.searchbox{position:relative;flex:0 1 300px;width:300px;min-width:44px;max-width:300px}
+/* input 不能只写 width:100%：Chrome 的 searchfield 外观（appearance）
+   给 search input 留了约 58px 的内在宽度下限（min-width:0 压不掉，
+   320 实测），压到 44px 的外盒里会顶出去 14px，盖住主题按钮——
+   appearance:none 退成普通盒子，宽度约束才真正生效。 */
+.searchbox input{width:100%;min-width:0;-webkit-appearance:none;appearance:none}
+@media (min-width:1600px){
+  .searchbox{flex-basis:360px;width:360px;max-width:360px}
+  .topbar{padding:0 32px}
+}
+.searchbox input{
+  width:100%;min-width:0;height:34px;border:1px solid var(--line);border-radius:9px;
+  background:var(--card);color:var(--ink);
+  font:inherit;font-size:var(--fs-strong);padding:0 34px;outline:none;
+  transition:border-color .15s;
+}
+.searchbox input:focus{border-color:var(--secondary)}
+/* 焦点圈：基础规则里的 input:focus-visible 与本文件的 .searchbox input
+   同为 (0,1,1)，而 topbar.css 排在 base.css 之后——不加这条，
+   搜索框上的 outline:none 会把焦点圈整个盖掉，键盘用户只剩
+   一根 1px 的边框变色作提示。 */
+.searchbox input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 隐藏浏览器自带的清除按钮，改用自己的 ✕（避免两个叉） */
+.searchbox input::-webkit-search-cancel-button,
+.searchbox input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.searchbox .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-3);pointer-events:none}
+.searchbox kbd{
+  position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  font-family:ui-monospace,Consolas,monospace;font-size:var(--fs-tag);
+  color:var(--ink-3);border:1px solid var(--line);border-radius:4px;
+  padding:1px var(--sp-1);background:var(--bg-soft);
+}
+/* 有查询词时，用 ✕ 顶掉 / 提示键 */
+.searchbox .sclear{
+  position:absolute;right:7px;top:50%;transform:translateY(-50%);
+  width:21px;height:21px;border-radius:6px;
+  display:none;place-items:center;
+  color:var(--ink-3);font-size:var(--fs-meta);line-height:1;
+}
+.searchbox .sclear:hover{background:var(--bg-soft);color:var(--ink)}
+.searchbox .sclear:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.searchbox.has-q kbd{display:none}
+.searchbox.has-q .sclear{display:grid}
+/* 搜索结果计数 + 命中导航（上一个 / 下一个）。
+   整个 pill 在无结果态仍是纯展示（pointer-events:none 挡住悬停）；
+   有命中时里面是两个真按钮，show 态放开指针事件。 */
+.sres{
+  position:absolute;right:0;top:calc(100% + 7px);
+  padding:3px 10px;border-radius:99px;white-space:nowrap;
+  background:var(--card);border:1px solid var(--line);
+  font-size:var(--fs-sub);font-weight:700;color:var(--ink-2);
+  box-shadow:var(--shadow-s);
+  display:flex;align-items:center;gap:2px;
+  opacity:0;pointer-events:none;transform:translateY(-4px);
+  transition:opacity .15s,transform .15s;
+}
+.sres.show{opacity:1;transform:none;pointer-events:auto}
+/* 步进按钮：小方钮，尺寸踩 44px 可点目标的下半档——顶栏下的悬浮件，
+   再大就喧宾夺主；键盘上另有 Enter/↓/↑ 全套等价路径。 */
+.sres button{
+  width:22px;height:22px;border-radius:6px;border:none;
+  display:grid;place-items:center;
+  background:transparent;color:var(--ink-3);
+  font-size:var(--fs-meta);line-height:1;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.sres button:hover{background:var(--bg-soft);color:var(--ink)}
+.sres button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* 位置数字：等宽，翻页时数字不跳动 */
+.sres .sc{
+  padding:0 var(--sp-1);min-width:3.5em;text-align:center;
+  font-family:ui-monospace,Consolas,monospace;font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--ink-2);
+}
+.sres b{color:var(--accent);font-family:ui-monospace,Consolas,monospace}

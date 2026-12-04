@@ -1,0 +1,109 @@
+/* ============ 基础 ============ */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Inter","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:var(--fs-root);
+  line-height:var(--lh-lg);
+  /* 末行孤字控制：段落最后一行不剩一两个字（CJK 长段尤其明显） */
+  text-wrap:pretty;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ---- 中文排版基本功（渐进增强：不支持这两个属性的浏览器自动忽略） ---- */
+/* 1) 全角标点相邻时挤压：中文正文里「。」「，」相邻出现时，
+      各占一个全角字宽会显得松垮。text-spacing-trim 让它们按
+      半角挤紧，是中文印刷的常规做法。 */
+body{text-spacing-trim:normal}
+/* 2) 中西文之间自动加四分之一空：正文里「兜底05」「2026 年」「AI」
+      「Token」这类混排非常多，手工加空格必漏，交给 CSS 加才不会漏。
+      只给散文类文本开——编号徽章、统计数字用的是等宽字，
+      自动加空会把「目标03」拉散，与卡片编号列对不齐。 */
+.core,.exp,.evi,.aside,.tips li,
+.vol-desc,.vol-logic,.vol-handoff,.banner,
+.chain-lead,.chain-note,.ax-lead,.ax-d,.how-card .exp,
+.qcard .qt,.term .td,.pv,.rb,.ru,.sc,
+.idx-t,.idx-s,.group-label .gl-desc,.vrow .vd,.vrow .vq{
+  text-autospace:normal;
+}
+/* 补漏（2026-12-02 排查）：同样是中英混排的散文与标题位，原清单漏掉了
+   这些——对照块正文、30 天计划卡、步骤说明、页脚、术语名、金句出处行、
+   附录组标题（「附A — …」）、卷副题等。仍不开的三处：.idx-h / .hero-stats
+   / .ax-t 里紧挨着等宽数字或罗马数字章，自动加空会把徽章与相邻中文
+   拉散一个四分之一空。 */
+.duo .d,.step,.plan-card .pb,.footer,.foot-nav a,.hero .byline,
+.term .th b,.qcard .qs,.card .role,.grp-h,
+.pf-t,.pf-s,.no-hit .nh-title,.no-hit .nh-sub,
+.hero .sub,.hero .thesis,.hero .lead,
+.vol-head .tsub,.vol-head .vol-q,.ref-note .rn,.ref-item .as-of{
+  text-autospace:normal;
+}
+/* 代码与公式块例外：等宽排版靠字符对齐，标点一挤压就串列 */
+.formula,code,pre{text-spacing-trim:space-all;text-autospace:no-autospace}
+/* 原则编号是标识符：链接里的编号（「见 目标01」「方法10」）不自动加空——
+   与编号徽章（.no）同口径，01 紧贴「目标」，不排成「目标 01」。
+   路标链接的其余内容（「Git 与备份」等）源文本本就带空格，不受影响。 */
+.qcard .qs a,.ref-link{text-autospace:no-autospace}
+/* 附D 的引文也例外：英文文献名（American Psychologist、Journal of
+   Applied Psychology）本来就按英文排版惯例连写，加四分之一空会
+   把每个词边界撑开，看着像排版出错。中文说明部分照样受益——
+   引文里「见附D」「2026 年」这类中英混排很少，损失可忽略。 */
+.ref-item .rb,.ref-item .ru{text-autospace:no-autospace}
+[id]{scroll-margin-top:calc(var(--topbar-h) + var(--sp-4))}
+/* 卡片与分组标题落在吸顶组标题之下：吸顶条约占 64px，只算顶栏会被盖住标题 */
+.card[id],.group-label[id]{scroll-margin-top:calc(var(--topbar-h) + 88px)}
+::selection{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+
+/* 键盘可达性：所有可聚焦元素给出统一的焦点圈。
+   不在这里写 border-radius：焦点圈会跟着元素自身的圆角走，
+   写死 4px 会让聚焦时的胶囊按钮（CTA / 提示条 / 药丸钮，99px）
+   瞬间变成方角。 */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,
+input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+/* 程序聚焦的落点（锚点跳转后焦点送到卡片 / 小节）：它不在 Tab 序列里，
+   :focus-visible 在鼠标点击后不一定命中；用 :focus 兜底画同一圈焦点，
+   否则读者看得见页面跳了，却看不出跳到了哪一块。 */
+[tabindex="-1"]:focus{outline:2px solid var(--accent);outline-offset:4px}
+/* 尊重系统的「减少动态效果」设置 */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important;
+  }
+}
+
+/* 跳转正文（键盘可达性） */
+.skip{
+  position:fixed;left:16px;top:-60px;z-index:200;
+  padding:9px 16px;border-radius:10px;
+  background:var(--primary);color:var(--bg);
+  font-size:var(--fs-body);font-weight:700;
+  transition:top .18s;
+}
+.skip:focus{top:12px}
+/* 窄屏：顶栏 56px 高，「跳到正文」落进来会正压在品牌区上
+   （390 实测 overlap，logo 与站名全被盖住）。挪到顶栏之下，
+   与抽屉展开用的 topbar-h 落点同一档。 */
+@media (max-width:1020px){
+  .skip:focus{top:calc(var(--topbar-h) + 8px)}
+}
+
+/* 复制提示浮层 */
+.toast{
+  position:fixed;left:50%;bottom:34px;z-index:150;
+  transform:translate(-50%,14px);
+  padding:10px 20px;border-radius:99px;
+  background:var(--primary);color:var(--bg);
+  font-size:var(--fs-body);font-weight:700;letter-spacing:.02em;
+  box-shadow:var(--shadow-m);
+  opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s,bottom .2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}

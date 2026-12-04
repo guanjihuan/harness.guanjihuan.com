@@ -1,0 +1,214 @@
+/* ============ 序页（核心主张 + 五卷地图 + 读法） ============ */
+/* 页首留白 84px：与 .volume 的 84px 相同——两页交替翻阅时首行高度一致，
+   视线不会在翻页的瞬间上下跳一下。
+   （眉标 .ov 已随内容层删去：站名英文在顶栏与副标题各出现一次，
+   眉标是第三次陈述。首屏从四层减到三层，层间留白同时放开。） */
+.hero{padding:84px 0 8px}
+/* 署名行（2026-12-04）：首屏最前一行，拉丁转写。它是作者信息不是站名——
+   与旧眉标的「第三次陈述」口径不冲突。小字、灰、宽字距，压在 h1 之前
+   当一枚印章；间距只占 --sp-2，首屏层级仍是 h1 重心。 */
+.hero .byline{
+  font-size:var(--fs-tag);font-weight:700;color:var(--ink-3);
+  letter-spacing:.14em;margin-bottom:var(--sp-2);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+/* h1 五词分色（构建期把 h1 拆成 <i class=hw>）。
+   渲染成 flex：一项 = 前置分隔符 + 一个词，断行只发生在项与项之间。
+   分隔符随下一个词换行，行尾和行首都不会留下孤零零的「·」。 */
+.hero h1{
+  font-size:var(--fs-hero);font-weight:800;color:var(--primary);line-height:1.2;
+  letter-spacing:.01em;margin-bottom:var(--sp-3);
+  display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.24em;
+}
+.hero h1 .hitem{display:inline-flex;align-items:baseline;white-space:nowrap}
+.hero h1 .hw{font-style:normal;color:var(--hc,var(--primary))}
+.hero h1 .hs{font-style:normal;font-weight:300;color:var(--ink-3);margin-right:.42em}
+/* 侧栏占用正文宽度时，五个词容易排成 4+1，最后一个词独自挂在第二行。
+   这段中间宽度明确走 3+2；更窄的手机仍由 flex 按实际宽度断行。 */
+@container main (min-width:480px) and (max-width:720px){
+  .hero h1{display:grid;grid-template-columns:repeat(3,max-content)}
+}
+.hero .sub{
+  font-size:var(--fs-hsub);font-weight:600;color:var(--ink-2);
+  line-height:var(--lh-lead);margin:0 0 var(--sp-4);letter-spacing:.01em;
+}
+.hero .thesis{
+  font-size:var(--fs-thesis);font-weight:600;color:var(--ink);
+  /* 主张级的大字，行高比正文紧一档（1.6）：字号一大，
+     同样的 1.9 会把两行主张拉开成两段。 */
+  line-height:1.6;margin-bottom:var(--sp-2);
+}
+.hero .thesis b{color:var(--accent);font-weight:800}
+/* 导语压一档：thesis 用主张级大字，导语用 --fs-read 并降为 --ink-3；
+   导语是补充说明，不是第二主张，与 thesis 拉开层级。 */
+.hero p.lead{font-size:var(--fs-read);color:var(--ink-3);margin-bottom:var(--sp-4);line-height:var(--lh-lg)}
+/* 首屏行动按钮：给一个明确的下一步 */
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 var(--sp-4)}
+.hero-cta .cta-primary{
+  padding:10px 22px;border-radius:99px;
+  background:var(--primary);color:var(--bg);
+  font-size:var(--fs-strong);font-weight:700;letter-spacing:.02em;
+  transition:transform .15s,box-shadow .15s;
+}
+.hero-cta .cta-primary:hover{transform:translateY(-1px);box-shadow:var(--shadow-m)}
+.hero-cta .cta-ghost{
+  padding:10px 22px;border-radius:99px;
+  border:1px solid var(--line-2);color:var(--ink-2);
+  font-size:var(--fs-strong);font-weight:700;
+  transition:border-color .15s,color .15s;
+}
+.hero-cta .cta-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---- 统计行：一行数字横排，不是面板 ----
+   上下只留一条细线：这是「地图前的书脊」，不需要面板的重量。
+   数字用 --fs-stat 充当行内视觉锚，标签用 --fs-meta 退后。
+   间距 40→28：六项统计总宽 855px（第八十六轮字号 +1 后实测，1280 视口
+   主栏 920px）——28px 间距下 1280 一行排下，窄于 1240 才折行，
+   折行也整排整齐。行数由 smoke 的 hero_stats_single_row 断言盯着：
+   1280 档六项必须同排，字号再涨把它挤成两行时会先在这里红。 */
+.hero-stats{
+  display:flex;flex-wrap:wrap;gap:var(--sp-2) 28px;
+  padding:var(--sp-3) 0;margin-bottom:var(--sp-3);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.hero-stats .stat{display:flex;align-items:baseline;gap:8px;min-width:0;color:inherit;text-decoration:none;border-radius:6px}
+.hero-stats a.stat:hover{color:var(--accent)}
+.hero-stats .stat .sv{flex-shrink:0;
+  font-size:var(--fs-stat);font-weight:800;color:var(--primary);
+  font-family:ui-monospace,Consolas,monospace;line-height:1.2;
+}
+.hero-stats .stat .sv small{
+  font-size:var(--fs-meta);font-weight:700;color:var(--ink-3);
+  font-family:inherit;margin-left:1px;
+}
+.hero-stats .stat .sk{min-width:0;font-size:var(--fs-meta);color:var(--ink-3);letter-spacing:.06em}
+/* flex 在中等宽度会留下 5+1 / 4+2 的孤项。主栏 ≤900 时明确排成
+   3×2；手机两列，320 以下再收紧列缝，让长标签只在必要时换行。 */
+@container main (max-width:900px){
+  .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2) 28px}
+}
+@container main (max-width:480px){
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sp-4)}
+}
+@container main (max-width:320px){
+  .hero-stats{column-gap:var(--sp-2)}
+}
+
+/* ---- 五卷地图：五行卷目录，卷色脊线 + 直达 ----
+   上边距 72→48：统计行 margin-bottom 18 + hero padding-bottom 8 都
+   叠在这条缝上，实距 48+26=74px，与 axioms→howto 的 72px 同一量级；
+   原 72px 时实距 98px，统计行与地图之间空出一截无内容的过渡带。 */
+.volmap{margin-top:48px}
+.volmap-rows{margin-top:var(--sp-3)}
+.vrow{
+  display:grid;grid-template-columns:34px 92px minmax(0,1fr) auto;
+  gap:2px 20px;align-items:center;
+  padding:15px 4px 15px 14px;
+  border-top:1px solid var(--line);
+  border-left:3px solid var(--vc);
+  transition:background .15s;
+}
+.vrow:last-child{border-bottom:1px solid var(--line)}
+a.vrow:hover{background:var(--card)}
+/* 地图行的卷序号：与卷头徽章同一套语言（卷色底 + 白字等宽数字）
+   底色用 --vcb（实心卷色）而不是 --vc（卷的文字色）——浅色主题下两者
+   同值，暗色主题下 --vc 是浅粉彩，白字压上去只有 2.3–3.0:1（AA 不过线）；
+   --vcb 在暗色下是深一档的实心色，白字 6.5–10:1。 */
+.vrow .vg{
+  font-size:13px;font-weight:800;color:#fff;line-height:1;
+  background:var(--vcb);border-radius:7px;
+  min-width:24px;height:24px;padding:0 5px;
+  display:grid;place-items:center;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+/* 卷名：地图里只放中文卷名。英文副标题（PHILOSOPHY · WHY 等）在卷头
+   已经出现过一次，地图列宽放不下（HARNESS · ENGINEERING GUARDRAILS
+   要 240px+），硬塞就变省略号——速览表里一个截断的英文没有信息量。 */
+.vrow .vt{font-size:var(--fs-read);font-weight:800;color:var(--primary);white-space:nowrap;line-height:1.35}
+/* 问题与提要上下分行：问题是「这一卷回答什么」，提要是「一句话概括」，
+   原来是同一行用「—」连着，两种信息量不同的文字挤在一行里。 */
+.vrow .vmain{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vrow .vq{font-size:var(--fs-body);font-weight:700;color:var(--vc);line-height:var(--lh-md)}
+.vrow .vq b{color:var(--vc)}
+.vrow .vd{font-size:var(--fs-meta);color:var(--ink-2);line-height:var(--lh-sm)}
+.vrow .vcnt{
+  font-size:var(--fs-tag);font-weight:800;color:var(--vc);
+  font-family:ui-monospace,Consolas,monospace;white-space:nowrap;
+}
+/* 窄屏：卷字与卷名同排，问题与提要移到下一行。
+   条数（.vcnt）必须钉回第一行：vmain 占了 2/-1 之后自动放置会把
+   vcnt 推到第三行左下角，孤悬在提要下方 60px 处（390–1080 全区间
+   实测）——「8 条」看起来像凭空多出来的一行。
+   四个格子全部显式钉位，不能只钉 vcnt：Grid 的放置顺序里
+   「显式行 + auto 列」的项先于 auto 项落位——vcnt 只钉 row:1 时
+   它会抢占 (1,1)，把 vg 挤到列 2、vt 挤到列 3（390 实测：卷号徽章
+   被拉宽到 207px 的大色块）。全部钉死后行结构稳定为
+   「卷号 | 卷名 | 条数」+ 次行提要，与宽屏一致。 */
+@container main (max-width:720px){
+  .vrow{grid-template-columns:30px minmax(0,1fr) auto;row-gap:4px;padding:12px 4px 12px 12px}
+  .vrow .vg{grid-column:1;grid-row:1}
+  .vrow .vt{grid-column:2;grid-row:1}
+  .vrow .vcnt{grid-column:3;grid-row:1}
+  .vrow .vmain{grid-column:2 / -1;grid-row:2}
+}
+/* 四条公理：附在地图之后 */
+.axioms{margin-top:64px}
+.ax-head{
+  font-size:var(--fs-tag);font-weight:800;letter-spacing:.18em;color:var(--ink-3);
+  margin-bottom:var(--sp-1);
+}
+.ax-lead{font-size:var(--fs-meta);color:var(--ink-3);line-height:var(--lh-md);margin-bottom:var(--sp-3)}
+.ax-lead b{color:var(--primary)}
+.ax-grid{display:grid;grid-template-columns:1fr;gap:0}
+/* 第九十四轮（2026-12-04，用户口径修正）：一到两行放得下的并列组
+   用网格——四条公理 2×2（每格 ~700px，一条 2-4 行，两排收完）；
+   放不下的长清单（总表、附录）才单列。九十四轮前曾短暂竖排。 */
+@container main (min-width:760px){
+  .ax-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;row-gap:28px}
+}
+.ax{
+  padding:16px 0 2px;border-top:2px solid var(--line-2);
+}
+.ax-t{font-size:var(--fs-strong);font-weight:800;color:var(--primary);margin-bottom:var(--sp-1)}
+.ax-t i{font-style:normal;color:var(--accent);font-family:ui-monospace,Consolas,monospace;font-size:var(--fs-meta);margin-right:6px}
+/* 公理说明：2×2 网格，字号走 --fs-meta；不另设行宽上限，
+   让格子决定实际行长。 */
+.ax-d{font-size:var(--fs-meta);color:var(--ink-2);line-height:var(--lh-sm)}
+
+/* 卷地图 / 读法两节自己已有上边距，节内组标题再带上边距会叠加成
+   过大的分节空白。第一节的组标题取消上边距，只留本节的。 */
+.volmap > .group-label:first-child,
+.howto > .group-label:first-child{margin-top:0}
+/* ---- 读法：三步横排 ----
+   第九十四轮：三栏恢复（用户口径：一两行放得下的并列组用网格）——
+   三条读法各 30-50 字，三栏各 ~470px 一条 2-3 行，一排收完。 */
+.howto{margin-top:72px}
+.howto-cards{display:grid;grid-template-columns:1fr;gap:0;margin-top:var(--sp-1)}
+@container main (min-width:760px){
+  .howto-cards{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
+}
+/* 卡改 flex 列：三卡被网格拉伸成等高，释义长短不一时
+   各自的「下一步」链接会跟着释义尾巴上下错开——三条动作链接
+   不在一条线上，横排读起来像排歪了。go 链接沉底后三条永远同线。 */
+.how-card{padding:14px 0 2px;border-top:2px solid var(--vc);display:flex;flex-direction:column}
+.how-card .no{
+  font-size:var(--fs-micro);font-weight:800;letter-spacing:.14em;color:var(--vc);
+}
+.how-card h3{font-size:var(--fs-read);font-weight:800;color:var(--primary);margin:3px 0 6px}
+.how-card .exp{font-size:var(--fs-meta);color:var(--ink-2);line-height:var(--lh-sm)}
+.how-card .how-go{
+  display:inline-flex;align-items:center;gap:var(--sp-1);
+  /* 沉底：三卡等高，go 链接贴卡底对齐——释义长短不一也不散线 */
+  margin-top:auto;padding-top:10px;
+  align-self:flex-start;
+  color:var(--vc);font-size:var(--fs-meta);font-weight:800;
+  transition:color .15s;
+}
+/* 悬停反馈跟全站其它链接一致（变色 + 箭头微移），不用降透明度——
+   降透明度会把卷色一起洗淡，链接反而变弱。 */
+.how-card .how-go:hover{color:var(--accent)}
+.how-card .how-go svg{width:13px;height:13px;transition:transform .15s}
+.how-card .how-go:hover svg{transform:translateX(2px)}
+/* 「每张卡一屏读全」的 howto-note 已删（第八十七轮）：卡结构自明
+   （核心句在前、细线后是论证层），序页不再预讲一遍。
+   search.js 的 PROSE_SEL 与 smoke 的普收选择器已同步摘除该名字。 */

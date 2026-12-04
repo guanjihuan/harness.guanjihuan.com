@@ -1,0 +1,75 @@
+"""按顺序运行验证闸门；任一失败即停止。
+
+用法：
+    python verify.py                # 全量：构建 + 全部闸门（七道）
+    python verify.py --no-build     # 跳过构建（产物已是最新时）
+    python verify.py --quick        # 快速三闸：内容校验 / HTML 与锚点 / 名称路标
+
+闸门序（与 README「验证」一节一致）：
+    1. build.py            内容校验 + 构建（内含 check.py 全量内容闸）
+    2. check_validity.py   HTML 闭合 + 重复 id + 页内锚点
+    3. audit_reflinks.py   名称路标无残留
+    4. smoke_test.py       行为断言（Playwright）
+    5. audit_search.py     搜索过滤与页面结构
+    6. audit_layout.py --compare  排版审计（对基线，不刷新）
+    7. audit_wheel.py      边界翻页（滚轮 / 触屏）
+
+退出码：全部通过 0，任一失败 = 该闸的退出码。
+"""
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
+
+from console import setup
+
+ENC = setup()
+
+
+def run(label, script, *args):
+    print('── %s ──────────────────────────────' % label)
+    r = subprocess.run([sys.executable, script, *args], capture_output=True,
+                       text=True, encoding=ENC, errors='replace')
+    sys.stdout.write(r.stdout or '')
+    if r.stderr:
+        sys.stderr.write(r.stderr)
+    if r.returncode != 0:
+        print('\n× %s 未过（退出码 %d），后续闸门停跑' % (label, r.returncode))
+        return r.returncode
+    print()
+    return 0
+
+
+def main():
+    argv = set(sys.argv[1:])
+    gates = []
+    if '--quick' in argv:
+        # 内容校验不可省；快速模式跳过构建和后续四道浏览器闸门
+        gates.append(('内容校验', 'src/check.py'))
+    elif '--no-build' in argv:
+        gates.append(('内容校验（跳过构建）', 'src/check.py'))
+    else:
+        gates.append(('构建 + 内容校验', 'build.py'))
+    gates += [
+        ('HTML 闭合 / 重复 id / 页内锚点', 'tools/check_validity.py'),
+        ('名称路标审计', 'tools/audit_reflinks.py'),
+    ]
+    if '--quick' not in argv:
+        gates += [
+            ('行为断言', 'tools/smoke_test.py'),
+            ('搜索审计', 'tools/audit_search.py'),
+            ('排版审计（对基线）', 'tools/audit_layout.py', '--compare'),
+            ('边界翻页审计（滚轮 / 触屏）', 'tools/audit_wheel.py'),
+        ]
+
+    for gate in gates:
+        rc = run(*gate)
+        if rc:
+            return rc
+    print('══ 全部 %d 道闸通过 ══' % len(gates))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

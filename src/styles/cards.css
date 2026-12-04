@@ -1,0 +1,415 @@
+/* ============ 原则条目（纸面编辑部） ============ */
+/* 卡片不再是盒子：一条细线 + 留白划出边界，卷色只落在编号上。
+   卡片本体去边框、去底色、去阴影。
+   第七十九轮（2026-12-03，用户口径）：全站一律单列——两列并排网格
+   （cards 的 auto-fit 两栏）与组级 cards wide 合并废除，所有组都是
+   一条竖列，卡占整行；高差/空洞问题随并排一并消失。 */
+.cards{display:block}
+
+/* 卡片作为容器：卡宽即版心（单列），正文行宽随版心走 */
+.card{
+  container:card / inline-size;
+  border-top:1px solid var(--line);
+  /* 卡与卡之间靠这条分隔线 + 上下留白分段：上 34 / 下 36（降密轮 +4/+4，
+     第七十一轮；留白轮曾 +2/+2 到 30/32）。五十六张卡的「密不密」
+     第一印象由它决定——PPT 的一页只放一个主张，卡与卡的分界
+     要先于卡内任何层级被看见。 */
+  padding:34px 0 36px;
+  position:relative;
+  display:flex;flex-direction:column;
+}
+/* 目标卡（锚点跳转 / 搜索命中跳转）：卷色左线提示落点。
+   再加一段一次性淡金扫过（左侧卷色淡出为透明）：静态的 3px 线
+   在长卡上不够「你落在这」——动画把视线引到卡头，动画结束后
+   回到静态线，不打扰后续阅读。系统动效偏好下自动失效。 */
+.card:target{box-shadow:-3px 0 0 0 var(--vc);border-top-color:transparent;animation:land-pulse 1.2s ease-out}
+@keyframes land-pulse{from{background-color:color-mix(in srgb,var(--vc) 9%,var(--card))}to{background-color:transparent}}
+.card:target > .top{padding-left:14px}
+.card:target > .parts{padding-left:14px}
+
+/* 卡头：编号 + 标题同栏 + 复制钮。
+   头部下间距 --sp-3（旧 --sp-2）：卡头是卡片的「章」，与正文的分界
+   要比正文块与块之间（--sp-2）宽一档，标题才压得住整张卡。 */
+.card .top{
+  display:flex;align-items:flex-start;gap:var(--sp-2);margin-bottom:var(--sp-3);
+}
+/* 编号徽章：同排卡片的标题严格对齐。
+   两字编号（「目标01」）实测 45px，比改名前的「道01」宽 11px——
+   min-width 若还停在 44px，带 ★ 的那张卡（边界01 ★）会多占 22px，
+   标题左边界就错开了。宽度按最宽的编号定，★ 不占横向空间：
+   绝对定位到编号右上角做角标（贴在编号末位字符上方，不越出编号框，
+   免得压到标题起始处）。
+   宽度按下限定，不写死 width：字号阶梯（tokens.css）随视口缩放，
+   「目标01」的自然宽跟着字号档浮动——写死 57px 曾在手机上折成
+   「目标 / 01」两行（2026-12-03 实测 56 张卡全中）。改 min-width
+   + nowrap 后盒子随字号档浮动（桌面档自然宽：62 轮前 57 / 六十二轮 58
+   / 八十六轮 63——min-width 跟着桌面档自然宽走，窄屏自然宽超下限时
+   盒子自己长，不需另写），同一档宽度里所有徽章同宽，标题左边界仍然
+   全站对齐；audit_layout 的 offsets 断言按档校验，不受影响。
+   下次字号轮再 +1 时：--fs-sub 每涨 0.5px，桌面自然宽约 +2px，
+   min-width 同步 +2（63 → 65 …），量法见 audit_layout 的 badge 一节。 */
+.card .no{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:var(--fs-sub);font-weight:800;color:var(--vc);
+  letter-spacing:.06em;flex-shrink:0;
+  /* margin-top 2px + 行高 1.9：徽章行盒（15×1.9=28.5）上移 2px 后的
+     行盒底 ≈ 标题行盒（21×1.45=30.45）的行盒底，两行基线齐平
+     （第八十六轮字号 +1 后实测：4px 时行盒底差 2px，2px 收到 <1px；
+     第六十二轮前的旧巧合值是 12.5px×1.9+4px，字号换档后重算过）。
+     行高若继承自 body 而 body 的行高一改，基线就散了——写死它，
+     这条对齐才是约定而不是意外。再动 --fs-sub / --fs-title 时
+     这里要跟着重算（行盒底差 >2px 就该调 margin-top）。 */
+  margin-top:2px;
+  line-height:1.9;
+  white-space:nowrap;
+  min-width:63px;box-sizing:border-box;
+  padding:0 var(--sp-1);border-radius:5px;text-align:center;
+  background:color-mix(in srgb,var(--vc) 10%,transparent);
+  position:relative;
+}
+.card .no .star{
+  position:absolute;right:2px;top:-5px;
+  font-size:9px;line-height:1;
+  color:var(--vc);opacity:.9;
+}
+.card .tt{flex:1;min-width:0}
+.card h3,.card h4{font-size:var(--fs-title);font-weight:800;color:var(--primary);line-height:1.45}
+/* 「位置」副题：--fs-sub 次要色，标题之下让出 --sp-1 呼吸。
+   不再画「位置」小徽章：每张卡挂一枚同名标签，重复的标签不再是信息，
+   是噪音——层级靠字号与颜色就够。 */
+.card .role{
+  margin-top:var(--sp-1);font-size:var(--fs-sub);color:var(--ink-3);line-height:var(--lh-xs);
+}
+/* 卡头与 role 之间的次级分隔：role 属于「这条卡是谁」，core 属于
+   「这条卡说什么」——两句之间给 --sp-2 呼吸，core 的卷色底才压得住。
+   （间距挂在 .tt 上：.top 是 flex 行，卡头下距在 .top 的 margin-bottom。） */
+.card .copy{
+  flex-shrink:0;width:26px;height:26px;border-radius:7px;
+  display:grid;place-items:center;color:var(--ink-3);
+  opacity:0;transition:opacity .15s,background .15s,color .15s;
+}
+.card:hover .copy,.card:focus-within .copy{opacity:1}
+.card .copy:hover{background:var(--bg-soft);color:var(--vc)}
+.card .copy.done{color:var(--vc);opacity:1}
+/* 触屏没有 hover：有指针 coarse 的设备上常显 */
+@media (pointer:coarse){.card .copy{opacity:1}}
+.card .copy svg{width:14px;height:14px}
+
+/* 卡内竖排：核心句与图示 → 细线 → 论证层（释义 / 实践 / 边界）→「相关」 */
+.card .parts{display:flex;flex-direction:column}
+
+/* ---- 核心句：每张卡最重要的主张，用卷色薄底与竖线独立成层 ---- */
+.card .core{
+  font-size:var(--fs-read);font-weight:600;color:var(--ink);
+  line-height:var(--lh-lg);margin-bottom:var(--sp-3);
+  padding:var(--sp-2) var(--sp-3);
+  border-left:3px solid var(--vc);border-radius:0 var(--radius-s) var(--radius-s) 0;
+  background:color-mix(in srgb,var(--vc) 7%,var(--card));
+  /* 防末行孤字，不用 balance：核心句多在 1～1.5 行之间——
+     balance 会把两行均分成各半（实测首行只排到 50%），右侧大片空白，
+     看起来是「没排满就换行」。pretty 只把断行决策推迟一行以避开
+     孤字末行，首行照常排满（同一句实测首行 93%）。 */
+  text-wrap:pretty;
+}
+.card .core em{
+  font-style:normal;color:var(--vc);font-weight:800;
+  background:linear-gradient(to top,color-mix(in srgb,var(--vc) 18%,transparent) 0 32%,transparent 32%);
+}
+/* 正文里的加粗不只改字重，也略提墨色，避免重点淹没在大段灰字里。 */
+.exp b,.duo .d b:not(.t){color:var(--ink);font-weight:750}
+/* 卡片释义：行宽不设上限，单列卡宽就是它的行宽，能排满就排满。
+   .exp / .evi / .aside 共用 --fs-body 与 --lh-md，纵向节奏保持一致。 */
+.card .exp{
+  font-size:var(--fs-body);color:var(--ink-2);line-height:var(--lh-md);margin-bottom:var(--sp-2);
+}
+
+/* 散文里的多段：全局 reset 把 p 的 margin 清成了 0，渲染器把 ::: exp
+   里的空行渲染成多个 <p>，段与段之间因此完全贴死——长释义（目标08 有
+   三段）糊成一整块，读不出段落边界。补回段距：1em 与行高 1.85 相配，
+   段间约空一行的 55%（降密轮 .75→1em）：段落是论证的换挡，
+   PPT 式的「一段一个意思」要先看得见「这里是两段」。 */
+.exp p + p,.evi p + p,.aside p + p{margin-top:1em}
+/* 散文里的 Markdown 列表：全局 reset 把 ul/ol 的 padding 清成了 0，
+   列表项会与正文重叠。补回缩进与项目符号——多数场合仍应改用 tips 块
+   （带编号徽章的那种），这里只是别让列表坏掉。 */
+.exp ul,.exp ol,.evi ul,.evi ol{margin:var(--sp-1) 0;padding-left:1.5em}
+.exp ul,.evi ul{list-style:disc}
+.exp ol,.evi ol{list-style:decimal}
+.exp li,.evi li{margin:3px 0}
+
+/* ---- 散文里的编号路标（.ref-link）----
+   括号剥不掉的编号（「那是方法01 所说的“放”」「标准详见兜底05」）
+   由构建期转成站内链接。样式与「相关」药丸同一套语言：卷色点不出来
+   （编号所在块的卷色未必与目标一致），统一用 --vc（本卡卷色）做
+   悬停反馈，静默态用次要色 + 细下边线——可点但安静，不打断阅读。 */
+.core .ref-link,.exp .ref-link,.evi .ref-link,.aside .ref-link,
+.tips .ref-link,.duo .ref-link,.plan .ref-link,.step .ref-link,
+.vol-desc .ref-link,.vol-logic .ref-link,.vol-handoff .ref-link,
+.banner .ref-link,.how-card .ref-link,.term .td .ref-link,.rb .ref-link,
+.role .ref-link,.rn .ref-link,.gl-desc .ref-link,.ax-d .ref-link{
+  font:inherit;color:var(--ink-2);
+  border-bottom:1px solid var(--line-2);
+  transition:color .12s,border-color .12s;
+}
+.core .ref-link:hover,.exp .ref-link:hover,.evi .ref-link:hover,
+.aside .ref-link:hover,.tips .ref-link:hover,.duo .ref-link:hover,
+.plan .ref-link:hover,.step .ref-link:hover,
+.vol-desc .ref-link:hover,.vol-logic .ref-link:hover,
+.vol-handoff .ref-link:hover,.banner .ref-link:hover,.how-card .ref-link:hover,
+.term .td .ref-link:hover,.rb .ref-link:hover,
+.role .ref-link:hover,.rn .ref-link:hover,
+.gl-desc .ref-link:hover,.ax-d .ref-link:hover{
+  color:var(--vc);border-bottom-color:var(--vc);
+}
+
+/* ---- 详解区：核心句与图示之后、由一条细线引出的论证层 ----
+   常显（内容不折叠）：层级靠这条 hairline 与留白表达——
+   线上是「主张」（核心句 + 图示件），线下是「论证」（释义 / 实践 /
+   边界 / 清单）。用 --hairline 而非卡片的 --line：它是卡内层级记号，
+   不能与卡与卡之间的分界线同等力度。主张与论证的间距加到 --sp-4：
+   这条线是卡内最大的层级切换，留白先于颜色说明「换了层」。
+   线上的过渡留白再加一档（padding-top --sp-2→--sp-3）：
+   56 张卡的卡内平均高度 640px，线上下的留白差就是「主张 / 论证」
+   两个世界的边界感，紧了会读成连续正文。降密轮（第七十一轮）：
+   线下块与块的 gap 从 --sp-2 放到 --sp-3——释义 / 实践 / 边界
+   三种块在软底 / 竖线的材质切换之外，还要有整档的呼吸差。 */
+.card .detail{
+  margin-top:var(--sp-4);padding-top:var(--sp-3);
+  border-top:1px solid var(--hairline);
+  display:flex;flex-direction:column;gap:var(--sp-3);
+}
+.card .detail > .exp{margin-bottom:0}
+.card .detail > .evi{margin-top:0}
+.card .detail > .aside{margin-top:0}
+.card .detail > .tips{margin:0}
+/* 第七十九轮：宽卡论证层分两栏（card-deep / column-count）随并排网格
+   一并废除——全站单列后卡宽即版心，论证层永远单栏 flex 流，
+   不再有 min-width:1100 的分栏闸与 .exp/.tips 的跨栏规则。 */
+
+/* ============ 卡内小件 ============ */
+/* 卡内散文块：行宽不设上限——卡宽就是它的行宽，能排满就排满。 */
+.evi{
+  background:var(--bg-soft);border-radius:var(--radius-s);
+  padding:var(--sp-2) var(--sp-3);font-size:var(--fs-body);color:var(--ink-2);line-height:var(--lh-md);
+  margin-top:var(--sp-2);
+}
+/* 软底块的内衬放一档（降密轮 --sp-2→上 --sp-3 下 --sp-3）：块内文字
+   贴边 12px 时，三行字的块上下都是硬边，视觉上「塞满」；18px 让
+   底色成为衬，不是壳。左右维持 --sp-3，只动纵向。 */
+.evi,.aside{padding-top:var(--sp-3);padding-bottom:var(--sp-3)}
+.evi .lbl{
+  display:inline-flex;align-items:center;margin:0 var(--sp-1) var(--sp-1) 0;
+  padding:1px var(--sp-1);border-radius:4px;
+  background:color-mix(in srgb,var(--vc) 12%,var(--card));
+  font-size:var(--fs-micro);font-weight:800;color:var(--vc);letter-spacing:.12em;
+}
+/* 边界提醒：用于“此路不通 / 需要注意”的插入段落 */
+.aside{
+  border-left:3px solid var(--gold);
+  background:color-mix(in srgb,var(--gold) 6%,var(--card));
+  border-radius:0 var(--radius-s) var(--radius-s) 0;
+  padding:var(--sp-2) var(--sp-3);margin-top:var(--sp-2);
+  font-size:var(--fs-body);color:var(--ink-2);line-height:var(--lh-md);
+}
+.aside .lbl{
+  display:inline-flex;align-items:center;margin:0 var(--sp-1) var(--sp-1) 0;
+  padding:1px var(--sp-1);border-radius:4px;
+  /* 底色只掺 9%：13% 时浅色主题金底把 --gold 的对比度压到 4.59，
+     11.5px 的小字贴着 AA 边线；降到 9% 留出余量。 */
+  background:color-mix(in srgb,var(--gold) 9%,var(--card));
+  font-size:var(--fs-micro);font-weight:800;color:var(--gold);letter-spacing:.12em;
+}
+.aside b{color:var(--ink)}
+/* 卡内编号列表（替代长段落）
+   行宽不设上限：条目自带 46px 缩进，行长由卡宽决定。
+   底色用 --bg-soft（不是 --bg）：卡片本体无底色，页面底色就是 --bg，
+   清单若也用 --bg，圆角盒子等于不存在——一列要点读起来只是一段
+   没有分隔的长文。软底块是卡内小件统一的材料（与「实践」块同款）。 */
+.tips{
+  /* 降密轮：条目间隙 --sp-1→--sp-2——序号徽章贴着上一条的底边时，
+     两条要点读成一条；软底块本身已隔开，间隙再叠一档。 */
+  list-style:none;margin:4px 0 var(--sp-2);display:flex;flex-direction:column;gap:var(--sp-2);
+  font-size:var(--fs-body);
+}
+.tips li{
+  position:relative;padding:var(--sp-2) var(--sp-2) var(--sp-2) 48px;
+  background:var(--bg-soft);border-radius:var(--radius-s);
+  font-size:var(--fs-body);color:var(--ink-2);line-height:var(--lh-md);
+}
+.tips li b{color:var(--ink);font-weight:800}
+/* 固定 24×24 而不是 min-width：两位序号（10）会把 min-width 撑成椭圆，
+   同一份清单里前九条是圆、第十条是椭圆。缩字号与字距让它装得下两位数。 */
+.tips .tn{
+  position:absolute;left:var(--sp-2);top:var(--sp-2);
+  display:grid;place-items:center;width:24px;height:24px;
+  font-family:ui-monospace,Consolas,monospace;
+  font-size:var(--fs-micro);font-weight:800;line-height:1;letter-spacing:-.03em;color:#fff;
+  background:var(--vcb);border-radius:50%;
+}
+/* 卡底原本有一行「相关」互链药丸。2026-12-02 整块撤除：
+   每张卡底挂三条编号互链，读起来像一张网而不是一句话——
+   读者要判断「这条跟那条什么关系」，成本高于收益。
+   跨卷跳转改由侧栏、总表与卷间过渡承担。 */
+
+/* 对照块（duo）：两格并排（第九十四轮恢复，用户口径：一两行放得下的
+   并列组用网格）——每格 30-90 字，两栏各 ~730px 一格 1-3 行，
+   全块 2-6 行收完。格间用竖细线分段；窄卡折单列，改横线。 */
+.duo{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:var(--sp-1);
+  overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-s);
+  background:var(--card);
+}
+.duo .d{
+  min-width:0;padding:var(--sp-2) var(--sp-3);
+  font-size:var(--fs-body);line-height:var(--lh-md);color:var(--ink-2);
+}
+.duo .d + .d{border-left:1px solid var(--line)}
+@container card (max-width:480px){
+  .duo{grid-template-columns:1fr}
+  .duo .d + .d{border-left:0;border-top:1px solid var(--line)}
+}
+.duo .d b.t{
+  display:flex;align-items:center;gap:var(--sp-1);
+  padding-bottom:var(--sp-1);margin-bottom:var(--sp-1);
+  border-bottom:1px solid var(--hairline);
+  font-size:var(--fs-strong);font-weight:800;line-height:var(--lh-sm);color:var(--ink);
+}
+.duo .d b.t::before{
+  content:"";width:8px;height:8px;border-radius:2px;flex-shrink:0;
+  background:var(--vc);
+}
+/* twin：并列互补（非对错对照），标题用本卷色 */
+.duo .d.twin b.t{color:var(--vc)}
+
+/* 光谱条：从左到右是一条连续光谱（易验证 → 难验证 / 弱 → 强），
+   必须严格一行——折行会让读者误以为是两段不同的量表。
+   列数随格数走（--spn 由渲染器写入，上限 6）：四格量表排 6 列
+   会空出两格，看起来像渲染坏了。窄屏退 3 列 / 2 列折行。 */
+.spectrum{margin-top:var(--sp-2)}
+.sp-cap{display:flex;justify-content:space-between;font-size:var(--fs-meta);font-weight:700;color:var(--ink-3);margin-bottom:8px;letter-spacing:.05em}
+.sp-track{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.sp-cell{color:#fff;border-radius:9px;padding:11px 5px;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+.sp-cell .a{font-size:var(--fs-lead);font-weight:800;line-height:1.3}
+.sp-cell .b{font-size:var(--fs-sub);opacity:.92;margin-top:3px;line-height:1.35}
+@container card (min-width:600px){
+  .sp-track{grid-template-columns:repeat(var(--spn,6),1fr)}
+}
+@container main (min-width:1150px){
+  .sp-cell .a{font-size:var(--fs-lead2,21px)}
+  .sp-cell .b{font-size:var(--fs-meta)}
+  .sp-cell{padding:13px var(--sp-1)}
+}
+/* 极窄卡（390 手机减去内衬）：六格折成两行三列，仍是同一把尺子的
+   连续刻度（顺序不变），不算「两段量表」 */
+@container card (max-width:340px){
+  .sp-track{grid-template-columns:repeat(2,1fr)}
+}
+
+/* 公式块 */
+/* pre-wrap：渲染器按行输出 \n，若折叠成空格就成了一坨读不懂的代码
+   overflow-wrap（而非已废弃的 word-break:break-word）：只在整词放不下
+   时才断行，不改内在尺寸计算，网格里的卡宽不受影响。 */
+.formula{
+  background:var(--code-bg);color:var(--code-fg);
+  border-radius:var(--radius-s);padding:14px var(--sp-3);margin-top:var(--sp-2);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:var(--fs-body);line-height:1.7;overflow-x:auto;
+  white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;
+}
+.formula .cm{color:#8F887B}
+.formula .st{color:#D9B77E}
+.formula .fn{color:#8FB7DE}
+/* 亮色主题：代码块底是深底反白（token 注释），三个语法定色也随主题
+   调档——墨面主题里注释是暗底上的暖灰，纸底上同值会沉底。 */
+[data-theme="light"] .formula .cm{color:#A8A29A}
+[data-theme="light"] .formula .st{color:#EFC48E}
+[data-theme="light"] .formula .fn{color:#7FB8E8}
+
+/* 步骤链：六步并排一行（第九十四轮恢复，用户口径：一两行放得下的
+   并列组用网格）——每步 8-16 字，六栏一行收完，跨格方向箭头画顺序。
+   列数按「步数」显式声明，不用 auto-fit：auto-fit 按容器宽度算列数，
+   六步在 1150px 的卡里会排成 5+1——第 6 步孤零零换行，比六列更难看。
+   步数变了就同步改这条规则。窄卡折三列 / 两列时不画箭头。 */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:var(--sp-2)}
+.step{
+  position:relative;background:var(--bg-soft);border-radius:var(--radius-s);
+  padding:10px var(--sp-1);text-align:center;font-size:var(--fs-meta);line-height:var(--lh-sm);color:var(--ink-2);
+  /* 两行说明时按行宽均分，别让最后一行只剩两个字 */
+  text-wrap:balance;
+}
+.step-link{display:none}
+@container card (min-width:660px){
+  .steps{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .step{padding:var(--sp-2) 8px}
+}
+/* 足够宽的六步横排才画方向箭头；三列 / 两列折行时不跨行乱指。 */
+@container card (min-width:900px){
+  .steps{gap:var(--sp-3)}
+  .step-link{
+    display:block;position:absolute;left:100%;top:50%;width:var(--sp-3);
+    transform:translateY(-50%);color:var(--vc);font-size:var(--fs-read);line-height:1;
+    text-align:center;pointer-events:none;
+  }
+}
+@container card (max-width:340px){
+  .steps{grid-template-columns:repeat(2,1fr)}
+}
+.step b{display:block;font-size:var(--fs-body);color:var(--ink);margin-bottom:2px}
+.step .sn{
+  display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  background:var(--vcb);color:#fff;font-size:var(--fs-sub);font-weight:800;margin-bottom:var(--sp-1);
+}
+
+/* 能力地图：五项「能力 → 落点」一格一项，末格 tail（担责）整行收尾。
+   材料与卡内小件同一套（--bg-soft 圆角），箭头与落点用本卡卷色——
+   「转移到哪」是这条图示要一眼看到的东西。
+   第九十四轮：宽卡五列恢复（用户口径：一两行放得下的并列组用网格）——
+   每项 6-15 字，五栏一行收完。窄卡退化为纵向一列，五格读成能力阶梯。 */
+.map{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-2)}
+.map .mi{
+  background:var(--bg-soft);border-radius:var(--radius-s);
+  padding:var(--sp-2);
+}
+.map .mrow{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.map .mk{font-size:var(--fs-body);font-weight:800;color:var(--ink);line-height:var(--lh-md)}
+.map .ma{color:var(--vc);font-weight:400}
+.map .mv{font-size:var(--fs-body);font-weight:800;color:var(--vc);line-height:var(--lh-md)}
+.map .mn{margin-top:3px;font-size:var(--fs-meta);color:var(--ink-3);line-height:var(--lh-sm)}
+/* tail：不在清单里、单独记在责任锚点上的那一项——金色调 + 左竖线，与 .aside
+   「边界提醒」同一套语言（全站不用虚线盒子）。整行横排：能力 → 落点
+   与说明同行，读作一句话。 */
+.map .mi.tail{
+  grid-column:1/-1;
+  display:flex;align-items:baseline;gap:var(--sp-1) var(--sp-2);flex-wrap:wrap;
+  background:color-mix(in srgb,var(--gold) 6%,var(--card));
+  border-left:3px solid var(--gold);
+}
+.map .mi.tail .mn{margin-top:0}
+/* cols=3 的紧凑变体（三锚点一问一格）：无 d 注时只留一行 k→v。 */
+.map.map-3{gap:8px}
+@container card (min-width:900px){
+  .map{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .map.map-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* 比例条：5% 一侧的标签会折行，条高按内容撑开，不再写死高度把字挤出条外。
+   配色走卡片自带的卷色 --vc / --vcb，不写死某一卷。 */
+.ratio{
+  display:flex;gap:4px;min-height:64px;margin-top:var(--sp-2);
+
+  border-radius:10px;overflow:hidden;
+}
+.ratio .r5{
+  flex:0 0 20%;
+  background:color-mix(in srgb,var(--vc) 18%,var(--card));
+  color:var(--vc);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px var(--sp-1);text-align:center;
+}
+.ratio .r95{
+  flex:1;background:var(--vcb);color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px var(--sp-1);text-align:center;
+}
+.ratio .pct{font-size:var(--fs-pct);font-weight:800;line-height:1.2}
+.ratio .lbl2{font-size:var(--fs-sub);opacity:.92;margin-top:2px;line-height:1.4;text-wrap:balance}

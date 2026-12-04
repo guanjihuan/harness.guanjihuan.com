@@ -1,0 +1,89 @@
+/* ============ 页间导航（7 页书卷模式） ============ */
+/* 页面可见性由 JS 的 hidden 属性控制；无 JS / 打印 / 连续视图都回退为全部显示。
+   7 页粒度下不再需要页码栏（23 点翻页条已删）——页间移动靠：
+   滚轮 / 触屏滑动（页边界继续同向操作即翻页）、桌面固定侧栏与移动抽屉、
+   键盘 ←/→、每页页脚的「下一卷」卡。 */
+
+/* 分页模式下，页顶继续下滑这个手势归「上一页」：关掉浏览器的下拉刷新，
+   否则同一手势可能既刷新又翻页。连续视图（搜索 / ?view=all）会撤掉
+   body.paged，那里保留浏览器默认的下拉刷新与滚动回弹。 */
+html:has(body.paged){overscroll-behavior-y:none}
+
+/* 翻页提示条：右下角小字，不占版面。
+   胶囊底是必须的：它是 fixed 元素，滚到页底时正文长行（总表、宽卡
+   的整行文本）会从它底下穿过——无底色的小字叠在正文上，两边都读不成
+   （2026-12-03 截图实锤）。胶囊（卡底 + 细边 + 圆角）把它从正文
+   「垫」起来，与回顶按钮同一套材料。
+   回顶按钮在分页模式下上移到 76px（blocks.css），两者不打架。 */
+.kbhint{
+  position:fixed;right:26px;bottom:26px;z-index:89;
+  display:flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:99px;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow-s);
+  color:var(--ink-3);font-size:var(--fs-micro);font-weight:700;letter-spacing:.06em;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+/* 提示条不透明：半透明会让底下穿过的正文透出来，两边都读不成。
+   接近页底时淡出（.near-end 由 progress.js 挂）：页底处它说的是
+   「滚到页底续滚翻页」——人已经在页底，页脚的「下一页 →」与回顶
+   按钮也在同一角，三个浮动件叠在一起，胶囊成了纯遮挡；让位后
+   页脚导航才是页底的正确出口。 */
+body.paged .kbhint{opacity:1}
+body.paged .kbhint.near-end{opacity:0}
+.kbhint kbd{
+  font-family:ui-monospace,Consolas,monospace;font-size:var(--fs-tag);
+  color:var(--ink-2);border:1px solid var(--line-2);border-radius:4px;
+  padding:1px 7px;background:var(--card);
+}
+@media (max-width:1020px){.kbhint{display:none}}
+
+/* 每页页脚：下一站导航（卷色大字 + 一句提要），给「读完这卷去哪」一个明确落点 */
+.page-foot{margin-top:72px}
+.pf-nav{
+  display:flex;gap:var(--sp-4);
+  border-top:1px solid var(--line);
+  padding-top:var(--sp-4);
+}
+.pf{
+  flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;
+  transition:opacity .15s;
+}
+a.pf:hover{opacity:.72}
+.pf-empty{visibility:hidden}
+.pf-dir{font-size:var(--fs-micro);font-weight:800;letter-spacing:.16em;color:var(--ink-3)}
+.pf-t{font-size:var(--fs-groupt);font-weight:800;color:var(--vc,var(--primary));line-height:1.4}
+.pf-s{font-size:var(--fs-meta);color:var(--ink-3);line-height:var(--lh-sm)}
+.pf:last-child{text-align:right}
+.pf-nav:has(> .pf-empty) .pf:not(.pf-empty){flex-basis:100%}
+.pf-nav:has(> .pf-empty) .pf:not(.pf-empty):last-child{text-align:right}
+@media (max-width:640px){
+  .pf-nav{flex-direction:column;gap:var(--sp-3)}
+  .pf:last-child{text-align:left}
+}
+
+/* 页面：flex 列，最小高度撑满一屏——
+   内容少的页把页脚导航沉到屏幕底部；内容多的页照常向下长 */
+.page{
+  display:flex;flex-direction:column;
+  min-height:calc(100vh - var(--topbar-h) - 40px);
+}
+/* 连续视图（搜索中 / ?view=all）：所有页都在屏幕上，
+   「下一卷」没有意义（下一节就在下面），页脚导航藏起来。
+   同理 min-height 也该撤掉——否则连续文档里每一页都撑出一屏空白。 */
+body:not(.paged) .page{min-height:0}
+body:not(.paged) .page-foot{display:none}
+.page[hidden]{display:none!important}
+
+/* 切页入场：一段短促淡入（opacity 220ms），给「翻页了」一个可感的
+   落位提示。只动 opacity 不动 transform——transform 会在动画期间
+   生成包含块，页内的吸顶组标题（.group-label position:sticky）会
+   失去吸附，动画一过又跳回来。类由 pager.js 在切页时挂上、
+   animationend 自摘；prefers-reduced-motion 把全局动画压成 0.01ms，
+   此处自动失效。 */
+@keyframes page-in{from{opacity:0}to{opacity:1}}
+body.paged .page.entering{animation:page-in .22s ease-out}
+
+/* 页脚导航沉底：.page 是 flex 列，剩余空间全归页脚的 margin-top:auto */
+.page > *{flex:0 0 auto}
+.page > .page-foot{margin-top:auto;padding-top:40px}

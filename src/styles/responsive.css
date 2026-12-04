@@ -1,0 +1,181 @@
+/* ============ 移动端 ============ */
+/* 侧栏折叠由视口决定；正文排版则一律按“正文实际宽度”重排。
+   字号不在这里处理——字号的窄屏适配已经收进 tokens.css 的
+   clamp 阶梯（每档字号自带窄端/宽端两值），这里只管版面：
+   栏数、留白、换行位置。原先这里另有一份 h1 / sub / thesis /
+   卡标题的窄屏字号覆盖值，与令牌各写一份、改一处要同步两处。 */
+.menu-toggle{display:none}
+@media (max-width: 1020px){
+  .sidebar{
+    position:fixed;left:0;top:var(--topbar-h);z-index:95;
+    transform:translateX(-105%);
+    /* 关着的抽屉不能只靠位移移出屏幕：它仍在无障碍树里，
+       键盘 Tab 会掉进一个看不见的目录。visibility 让它真正退出。 */
+    visibility:hidden;
+    transition:transform .25s,visibility 0s .25s;
+    background:var(--card);box-shadow:var(--shadow-m);
+  }
+  .sidebar.open{
+    transform:none;visibility:visible;
+    transition:transform .25s,visibility 0s;
+  }
+  /* 抽屉打开时压低正文的存在感；遮罩本身不接焦点，关闭仍由顶栏按钮、
+     外部点击与 Esc 承担。背景锁滚避免「滚目录却把正文翻页」。 */
+  body.drawer-open{overflow:hidden}
+  .drawer-scrim{
+    display:block;position:fixed;inset:var(--topbar-h) 0 0;z-index:90;
+    background:rgba(22,20,15,.32);backdrop-filter:blur(2px);
+    -webkit-backdrop-filter:blur(2px);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .2s,visibility 0s .2s;
+  }
+  .sidebar.open + .drawer-scrim{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transition:opacity .2s,visibility 0s;
+  }
+  .menu-toggle{display:grid}
+  .layout{display:block}
+  .main{padding:0 20px 80px}
+  .volume{padding-top:40px}
+  /* 卷头压紧：保留标题 + 第N问（认出在哪一卷） */
+  .vol-head{padding-bottom:16px}
+  /* 徽章窄屏不另起一套：桌面端已是 28px 小徽章（volume.css，字 15px），
+     这里若放大字号，32px 的「附」字塞在 28px 高的盒里上下贴边
+     （scrollHeight 34 > 28，实测），徽章还被撑宽到 45px——
+     整列徽章（数字卷 + 附）形状就乱了。删掉旧的 32px 放大规则
+     （那是给 7f84a16 之前 48px 大徽章定的，徽章改小后没同步），
+     徽章随桌面端原样走。 */
+  /* 窄屏卷头：英文标签整段退场（它已并入卷名行，藏掉即整行让位），
+     「第N问」降到卡标题字号——窄屏的层级只保「卷名 → 第N问」两级 */
+  .vol-head .en{display:none}
+  .vol-head .vol-q{font-size:var(--fs-body)}
+  .vol-desc{margin-top:14px}
+  .vol-logic{margin-top:var(--sp-2)}
+  /* 组标题：窄屏降一级 */
+  .group-label{margin:36px 0 16px}
+  .group-label .gl-line{display:none}
+  /* 组标题下的说明文字（.gl-desc）是 flex-shrink:0——它不肯缩。
+     窄屏遇到长说明（如方法篇「高度 · 深度 · 广度」那条，本组三条…），
+     整行被顶出版心，横向溢出。窄屏让它单独占一行并允许内部换行，
+     标题与计数仍在第一行。 */
+  .group-label{flex-wrap:wrap;row-gap:2px}
+  .group-label .gl-desc{flex:1 1 100%;min-width:0;overflow-wrap:anywhere;order:3}
+  .group-label .gl-n{order:2}
+  /* 序页与总表 */
+  /* 页首留白与 .volume 的 40px 一致：翻页时首行不跳 */
+  .hero{padding:40px 0 4px}
+  /* 卷地图行：窄屏改成三列（卷号 / 卷名 / 条数），问题与提要并到
+     卷名下面那一格。原规则写的是 `.vrow .vq{grid-column:2 / -1}`——
+     .vq 是 .vmain（flex 列）里的 span，不是 .vrow 的网格项，
+     grid-column 对它无效，于是问题那行掉到第二行，与宽屏排法不一致。
+     容器查询那套（hero.css）写的是 .vrow .vmain，这里对齐它。
+     四格全部显式钉位（hero.css 窄屏规则）：只钉 vcnt 的话它会抢占
+     (1,1) 把卷号徽章挤到列 2（Grid 先放「显式行 + auto 列」项）。 */
+  .vrow{grid-template-columns:30px minmax(0,1fr) auto;row-gap:4px}
+  .vrow .vg{grid-column:1;grid-row:1}
+  .vrow .vt{grid-column:2;grid-row:1}
+  .vrow .vcnt{grid-column:3;grid-row:1}
+  .vrow .vmain{grid-column:2 / -1;grid-row:2}
+  .footer{flex-direction:column;gap:14px}
+}
+@media (max-width: 860px){
+  .searchbox kbd{display:none}
+}
+/* 顶栏退让次序：英文副名 → 搜索框，中文站名永远留着。
+   原来 ≤640px 是把整块 brand-text 藏掉——顶栏只剩一个西瓜图标，
+   「我在哪 / 这是什么站」的信息全没了。改成按重要性退让：
+   英文副名先走（它是补充信息），搜索框再缩，中文站名一步不退。
+   断点定在 560px：再窄下去搜索框会被压到只剩一个放大镜，
+   那时副名就该让位给搜索框本身。 */
+@media (max-width: 560px){
+  .topbar .t2{display:none}
+  /* 窄屏顶栏没有足够空间同时保留完整站名和输入文字：搜索框平时仍是
+     一枚图标，聚焦或已有查询时展开为顶栏下方的整行浮层。不能直接在
+     顶栏里加宽并盖住品牌——站名完整显示是硬约定。 */
+  .searchbox:focus-within,.searchbox.has-q{
+    position:absolute;top:calc(100% + var(--sp-1));
+    left:var(--sp-2);right:var(--sp-2);
+    width:auto;min-width:0;max-width:none;flex:none;z-index:110;
+  }
+  .searchbox:focus-within input,.searchbox.has-q input{
+    height:40px;padding:0 40px 0 38px;
+  }
+  .searchbox:focus-within .si,.searchbox.has-q .si{left:14px}
+  .searchbox:focus-within .sclear,.searchbox.has-q .sclear{
+    right:9px;width:28px;height:28px;
+  }
+  .searchbox:focus-within .sres,.searchbox.has-q .sres{top:calc(100% + 8px)}
+}
+@media (max-width:640px){
+  /* 顶栏留白压紧：横向的每一像素都让给站名与搜索 */
+  .topbar{padding:0 12px}
+  .topbar .brand,.brand-link{gap:8px}
+  .logo-mark{width:28px;height:28px;border-radius:7px}
+  /* 搜索框平时可收到图标宽：极端挤压下剩 44px 仍放得下放大镜；
+     侧空收到 28px，挤出来的宽度全给输入文本。≤560px 的聚焦 / 有词
+     展开规则在上方单独处理；561–640px 则由 flex-basis 300px +
+     flex-shrink 按空间自然收缩，44px 是下限不是常态。 */
+  .searchbox input{padding:0 28px}
+  .searchbox .si{left:9px}
+  .searchbox .sclear{right:5px}
+  .card{padding:14px 0 16px}
+  /* 附A–D 单列后窄屏无需再退列（原 quotes/terms 1fr 与
+     prompts/refs columns:auto 两条已随单列化删除） */
+}
+/* 320px 档：中文站名增至十字后，品牌区 + 搜索图标 + 主题钮
+   刚好挤掉右侧内边距。只在这一档收紧顶栏 gap 与左右 padding，
+   不缩站名、不藏图标，也不继续压搜索框的 44px 下限。
+   input 的侧 padding 也要收：640 档的 0 28px 是给「放大镜 9px +
+   文本留白」定的，但 padding 是 input 自己的盒子——44px 外盒装下
+   28+28px 的 padding 后只剩负数，Chrome 按 searchfield 的最小内容
+   盒把它顶到 58px，右缘盖住主题按钮（320 实测）。340 以下收到
+   0 16px：左侧仍容得下 9px 处的 15px 放大镜，右侧留给 ✕ 清除钮
+   （它只在有查询词时出现；≤560px 有查询词时搜索框已展开为整行浮层）。 */
+@media (max-width:340px){
+  .topbar{padding:0 10px;gap:6px}
+  .searchbox input{padding:0 16px}
+}
+/* 300px 等更窄窗口：中文站名和两个操作钮都不能再压缩，让出品牌图标
+   （28px + 8px 间距）才能消除主题钮越界；搜索框也能多得一点宽度。 */
+@media (max-width:310px){
+  .topbar{padding:0 8px}
+  .logo-mark{display:none}
+}
+/* ≤360px 的未聚焦空框只有几十像素，左侧 padding 容不下图标与占位文字。
+   这个状态只保留居中的放大镜；一旦聚焦或输入，上方浮层规则会把输入框
+   展开，并把图标恢复到左侧。 */
+@media (max-width:360px){
+  .searchbox:not(:focus-within):not(.has-q) input::placeholder{color:transparent}
+  .searchbox:not(:focus-within):not(.has-q) .si{
+    left:50%;transform:translate(-50%,-50%);
+  }
+}
+
+/* ============ 宽屏增强 ============ */
+@media (min-width:1800px){
+  /* 2K 及以上：字号微调。
+     调令牌而不是调 body{font-size}——尺寸令牌全是 px，body 的字号只影响
+     「没有显式字号」的元素，而全站几乎每个元素都显式写了字号，
+     那条规则等于没做：标题与核心句被单独拉大，卡内其余正文
+     （释义 / 实践 / 边界）留在原尺寸，同一张卡的字号比例在宽屏上
+     单方面走样。改令牌则全站等比放大，比例不变。
+     这里覆盖的是 tokens.css 阶梯的**宽端**：阶梯的宽端停在 1100px
+     （侧栏 + 正文都宽裕的窄桌面），再往上没有第二档。
+     覆盖值写成 clamp 而非定值，且起点与阶梯的宽端接得上——
+     1800px 处不跳级，1800→2400 之间继续缓慢变大。
+     第六十二轮字号 +1：起点全部从新宽端（+1 后的值）重新接起，
+     上限也各 +1——宽屏的「微调增量」是同一设计意图的延续，
+     原先 +0.5/+1 的增量保持不变。
+     第八十六轮字号再 +1：同法重接（起点 = 新阶梯桌面渲染值
+     16.5/18/19/21，上限再 +1）；volt/hero 是显示层大字，不跟。 */
+  :root{
+    --fs-body:clamp(16.5px, calc(12px + 0.25vw), 18px);
+    --fs-read:clamp(18px, calc(13.5px + 0.25vw), 19.5px);
+    --fs-lead:clamp(19px, calc(14.5px + 0.25vw), 20.5px);
+    --fs-title:clamp(21px, calc(16.5px + 0.25vw), 22px);
+    --fs-volt:clamp(32px, calc(20px + 0.667vw), 36px);
+    --fs-hero:clamp(52px, calc(34px + 1vw), 58px);
+  }
+}
+/* 原 terms/quotes 的换列下限（380/340）随第八十七轮附录单列化一并撤除：
+   附录条目不再按主栏宽度换列数。 */

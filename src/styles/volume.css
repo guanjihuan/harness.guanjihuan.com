@@ -1,0 +1,147 @@
+/* ============ 卷章（每卷一页） ============ */
+/* 卷头：编辑部章头——大标题 + 英文小字 + 本卷问题，下方卷色线收边 */
+.volume{padding-top:84px}
+.vol-head{
+  padding-bottom:36px;
+  border-bottom:2px solid var(--vc);
+}
+.vol-head .vh-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+/* 主名 / 副题 / 英文标签三层依次向下堆叠 */
+.vol-head .vol-head-main{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+/* 卷名行内的英文标签与主名基线对齐；窄屏（≤1020）藏在 responsive.css */
+.vol-head h2 .en{vertical-align:baseline}
+/* 卷序号：44px 的数字作版面重心太弱（横画细、视觉重量不足），
+   也与下方的「第N问」重复表达序号。降格成一枚卷色徽章，
+   让卷名成为卷头唯一的视觉重心。 */
+.vol-head .glyph{
+  font-size:15px;font-weight:800;color:#fff;line-height:1;
+  /* 底色用 --vcb（实心卷色）：浅色主题下与 --vc 同值，暗色主题下
+     --vc 是浅粉彩，白字压上去不过 AA 线（详见 hero.css 的 .vrow .vg）。 */
+  background:var(--vcb);
+  min-width:28px;height:28px;border-radius:8px;
+  display:grid;place-items:center;padding:0 var(--sp-1);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.02em;
+  /* 与卷名首行齐顶（标题 32px，徽章 28px）：center 会让徽章悬在
+     标题与副题之间，看着像标题的一部分；top 才像一枚独立编号章。 */
+  align-self:flex-start;margin-top:4px;
+}
+.vol-head h2{font-size:var(--fs-volt);font-weight:800;color:var(--primary);letter-spacing:.02em;line-height:1.25}
+/* 英文标签收进卷名行（基线对齐）：卷头原来四行各占一行
+   （卷名 32 → 副题 20 → 第N问 19 → 英文 12），副题与第N问只差 1px，
+   两行「次重点」打架，卷名之外没有第二重心。现在英文退成卷名行内
+   的小字注脚，字号序列一路递减 32 → 20 → 12，每一层都比上一层弱，
+   卷名是唯一重心。 */
+.vol-head .en{
+  font-size:var(--fs-tag);color:var(--ink-3);letter-spacing:.22em;font-weight:700;
+  margin-left:var(--sp-3);
+  white-space:nowrap;
+}
+/* 卷名副题（volumes.yaml 的 title 破折号后半）：主名说「这是哪一卷」，
+   副题说「这一卷讲什么」。
+   第八十七轮降一档（--fs-title 21 → --fs-lead 19，色 ink-2 → ink-3）：
+   第八十六轮字号 +1 后副题与卡标题同为 21px——往下滚一屏，卡头大字与
+   卷头副题一样高，副题不再「属于卷头」。降一档后卷头三行递减
+   32 → 19 → 18（第N问只比副题小半档但换卷色，层次仍分得开），
+   卷头副题不再与卡标题同字号，焦点回到卡。 */
+.vol-head .tsub{
+  margin-top:3px;
+  font-size:var(--fs-lead);font-weight:600;color:var(--ink-3);
+  letter-spacing:0;line-height:1.5;
+}
+/* 「第N问」：这一卷的纲——卷色加粗，但比副题小半档，
+   层级压在副题之下（卷名 → 副题 → 第N问），不再与副题同字号打架。 */
+.vol-head .vol-q{
+  display:inline-block;margin-top:10px;
+  font-size:var(--fs-read);font-weight:700;color:var(--vc);
+}
+.vol-head .vol-q::before{content:"—— ";color:var(--line-2)}
+/* 卷导语：紧跟卷头，正文流。行宽不设上限，由版心接管。
+   色用 --ink-2 而非 --ink：导语是「这一卷讲什么」的预告，
+   与卡片正文（--ink-2）同档，粗体标签（--ink）负责层级。 */
+.vol-desc{
+  font-size:var(--fs-read);color:var(--ink-2);line-height:var(--lh-lg);
+  margin-top:36px;
+}
+.vol-desc b{color:var(--ink)}
+/* 本卷逻辑：卷导语下的一条「路线图」——左边卷色竖线，无边框盒子。
+   padding 左 16 与组横幅/卷末交接同轨（三块同一套「左线引文」材料）。 */
+.vol-logic{
+  margin-top:var(--sp-4);padding:2px 0 2px 16px;
+  border-left:3px solid var(--vc);
+  font-size:var(--fs-body);color:var(--ink-2);line-height:var(--lh-md);
+}
+.vol-logic .vl-tag{
+  display:inline-flex;padding:1px var(--sp-1);margin-right:var(--sp-1);
+  border-radius:4px;background:color-mix(in srgb,var(--vc) 11%,var(--card));
+  font-size:var(--fs-micro);font-weight:800;letter-spacing:.12em;
+  color:var(--vc);line-height:var(--lh-xs);
+}
+.vol-logic .vl-text{display:inline}
+.vol-logic .vl-text b{color:var(--primary)}
+
+/* 卷内组：组标题是章内小节——大号、吸顶。
+   组与组的间距 80px（降密轮 72→80）：一卷里 3–5 组，组间距是仅次于
+   卷头的大节拍；PPT 的「换一页」感由它承担——组间空一大截，
+   读者才知道上一组讲完了。卡距 34/36，两级节奏差 80 vs 34 要拉开。 */
+.group-label{
+  display:flex;align-items:baseline;gap:14px;
+  margin:80px 0 28px;
+  flex-wrap:wrap;
+}
+/* 桌面端：分组标题吸顶——长卷里始终知道自己在哪一节。
+   吸顶态的上下 margin 收拢（72/28 → 56/24）：吸顶条是「位置指示器」，
+   不是节与节之间的大留白——静态时它属于上一节的收尾，吸住时它属于
+   视口顶端，两态的节奏感各自成立。 */
+@media (min-width:1021px){
+  .group-label{
+    position:sticky;top:calc(var(--topbar-h) + 2px);z-index:6;
+    background:color-mix(in srgb,var(--bg) 94%,transparent);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    padding:var(--sp-2) 0 10px;margin:64px 0 24px;
+  }
+}
+.group-label .gl-txt{
+  font-size:var(--fs-groupt);font-weight:800;color:var(--primary);letter-spacing:.02em;
+  display:inline-flex;align-items:center;gap:8px;flex-shrink:1;min-width:0;
+  line-height:1.4;overflow-wrap:anywhere;
+}
+/* 小节题前的短色条是定位标记：长页滚动时先看到结构，再读正文。 */
+.group-label .gl-txt::before{
+  content:"";width:4px;height:1em;border-radius:2px;flex-shrink:0;
+  background:var(--vc,var(--accent));
+}
+.group-label .gl-desc{
+  font-size:var(--fs-meta);color:var(--ink-3);font-weight:600;flex-shrink:0;
+  /* --fs-meta 小字按行高阶梯落在 --lh-sm（1.75）：吸顶条内它与组标题同排，
+     继承 body 的 1.9 会把吸顶条撑高，且与同档的 .vrow .vd / .chain-note
+     在页与页之间行距不一致。 */
+  line-height:var(--lh-sm);
+}
+.group-label .gl-n{
+  padding:1px var(--sp-1);border-radius:4px;background:var(--bg-soft);
+  font-size:var(--fs-tag);font-weight:700;color:var(--ink-3);letter-spacing:.02em;
+  font-family:ui-monospace,Consolas,monospace;flex-shrink:0;line-height:var(--lh-xs);
+}
+.group-label .gl-line{flex:1 1 30px;height:1px;background:var(--line);min-width:0;align-self:center}
+
+/* 组横幅（术卷「放大野心」的导读） */
+.banner{
+  margin:0 0 28px;padding:2px 0 2px 16px;
+  border-left:3px solid var(--vc);
+  font-size:var(--fs-body);color:var(--ink-2);line-height:var(--lh-md);
+}
+.banner b{color:var(--primary)}
+
+/* 卷末交接：这一卷把什么交给下一卷。
+   材料与卷逻辑/组横幅同款（左卷色竖线引文，无框无底）：它是卷与卷的
+   「过场句」，不是一张卡——全站唯一带完整边框+底色的块曾让它看起来
+   像第五种卡内小件，层级反而抬高了一档。字号保持 --fs-read（交接句
+   要「合上这卷前最后一眼」，比正文块大半档是对的），只把「壳」卸掉。 */
+.vol-handoff{
+  margin-top:88px;padding:var(--sp-2) var(--sp-4) var(--sp-2) 16px;
+  border-left:3px solid var(--vc);
+  font-size:var(--fs-read);color:var(--ink-2);line-height:var(--lh-lg);
+}
+.vol-handoff b{color:var(--vc)}

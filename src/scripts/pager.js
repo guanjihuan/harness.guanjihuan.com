@@ -1,0 +1,540 @@
+/* ============ 分页：一卷一页，卷内滚动 ============ */
+/* 页面元数据在 src/sitebuild.py 的 pages 中构建；模板把内容切成
+   <section class="page" data-page="pg-…">，这里只管切换与状态。
+   三种模式：
+   - 分页（默认）：同一时刻只显示一页；侧栏 + 键盘 ←/→ + 每页页脚 + 滚轮
+     或触屏滑动（滚到页边界继续同向操作即翻页，见下方「边界续滚」）负责翻页。
+   - 连续（搜索 / ?view=all）：所有页面全部显示，滚动位置语义回到单页站。
+     搜索需要跨全站过滤，分页会把「别页的命中」藏掉，所以搜索时强制连续，
+     清除后回到原页。
+   - 打印 / 无 JS：CSS 兜底显示全部（.page{display:block}），本模块不掺和。 */
+(function () {
+  var pages = [].slice.call(document.querySelectorAll('.page[data-page]'));
+  if (!pages.length) return;
+  /* 入场动画结束自摘类：类残留会让下一次切页的强制 reflow 白做。
+     动画若因页面被 hidden 取消，animationend 不触发、类会留下；
+     无害——show() 重入时先 remove 再 reflow，下次播放不受影响。 */
+  document.addEventListener('animationend', function (e) {
+    if (e.target.classList && e.target.classList.contains('entering')) {
+      e.target.classList.remove('entering');
+    }
+  });
+  var KEY = 'harness:page';
+  var cur = 0;            // 当前页下标
+  var continuous = false; // 连续视图开着（搜索中 / ?view=all）
+  /* 进入连续视图时正在看的那一页。等搜索过滤完成、版面稳定后由
+     anchorSearch() 落位——马上滚的话，过滤还会再改变一次版面。 */
+  var pendingAnchor = null;
+
+  /* ---- 显示状态 ---- */
+  function apply() {
+    pages.forEach(function (sec, i) {
+      var show = continuous || i === cur;
+      sec.hidden = !show;
+    });
+    document.body.classList.toggle('paged', !continuous);
+    /* 切页时先点亮当前页的第一条；随后 sidebar.js 按页内滚动位置
+       更新到具体小节，连续视图也走同一套滚动判定。 */
+    syncSidebar();
+    persist();
+    /* 切页后进度条要立刻跟上（切页本身不产生 scroll 事件） */
+    window.dispatchEvent(new Event('scroll'));
+  }
+
+  function persist() {
+    /* 连续视图（搜索中）不写也不删：读到的是当前页的位置，
+       搜完回到这一页才对。删掉就等于「搜一次就丢了阅读位置」。 */
+    if (continuous) return;
+    try {
+      localStorage.setItem(KEY, pages[cur].getAttribute('data-page'));
+    } catch (e) {}
+  }
+
+  function show(i, opts) {
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    var changed = i !== cur || continuous;
+    continuous = false;
+    pendingAnchor = null;
+    cur = i;
+    apply();
+    /* 切页即回到页首：分页的意义就是「每页从干净的一屏开始」 */
+    if (changed && !(opts && opts.keepScroll)) window.scrollTo(0, 0);
+    /* 切页落位提示：给刚亮起的页挂一个一次性入场类，CSS 播一段
+       短促的淡入（仅 opacity，不用 transform——transform 会让页内的
+       吸顶组标题在动画期间失去吸附）。animationend 自摘；
+       若 animation 被系统动效偏好压成 0.01ms，animationend 照常触发，
+       类不会残留。连续视图切换（搜索开合）不给提示——那里页没有换，
+       只是视图形态变了。 */
+    if (changed && !(opts && opts.keepScroll) && document.body.classList.contains('paged')) {
+      var pg = pages[cur];
+      if (pg) {
+        pg.classList.remove('entering');
+        /* 强制 reflow 让同类重启：连按 → 快速翻页时动画要从头播 */
+        void pg.offsetWidth;
+        pg.classList.add('entering');
+      }
+    }
+  }
+
+  function pageIdxById(id) {
+    for (var i = 0; i < pages.length; i++) {
+      if (pages[i].getAttribute('data-page') === id) return i;
+    }
+    return -1;
+  }
+
+  /* ---- 进入连续视图：搜索开启时、或 URL 带 ?view=all ---- */
+  function setContinuous(on, keepPos) {
+    if (!!on === continuous) return;
+    if (on) {
+      /* 记住进入连续视图时正在看的那一页：清完搜索回到它。
+         keepPos 只由搜索传入；?view=all 是打开新视图，不需要页内锚点。 */
+      pendingAnchor = keepPos ? pages[cur] : null;
+      continuous = true;
+      apply();
+      return;
+    }
+    continuous = false;
+    pendingAnchor = null;
+    apply();
+    /* 退出连续视图：回到当前页的顶部。
+       只滚到当前页的位置，不是文档 0——连续视图下用户可能已经
+       滚到别的页去了，回 0 会跳到第一页，看着像「搜索完丢了位置」。 */
+    var pg = pages[cur];
+    if (pg) {
+      var top = pg.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+    }
+  }
+  /* 搜索过滤完成后调用：回到进入搜索前那一页的页首。
+     前面的页展开后，文档坐标整体变了，继续用原 scrollY 会落到别的卷；
+     也不保留页内偏移——原位置的卡片若已被过滤掉，按旧偏移会停在
+     该卷剩下的半截内容里，不如从卷首看本卷有哪些命中。 */
+  function anchorSearch(hasHits) {
+    var pg = pendingAnchor;
+    pendingAnchor = null;
+    if (!pg || !continuous || !hasHits || pg.hidden) return;
+    var top = pg.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+  }
+  window.__pager = { setContinuous: setContinuous, anchorSearch: anchorSearch };
+
+  /* ---- 侧栏：当前页对应的条目点亮（data-page 由模板写好） ----
+     同一页可能对应多条侧栏目（序页：核心主张 + 原则总表）：
+     只点亮第一条，避免一排「全亮」的假当前态。
+     卷组标题（.nav-volhead）是另一层：每页恰有一条，单独点亮，
+     表示「你在这一卷里」。 */
+  function syncSidebar() {
+    var links = document.querySelectorAll('.nav-group li a[data-page]');
+    var heads = document.querySelectorAll('.nav-volhead[data-page]');
+    var curPage = pages[cur].getAttribute('data-page');
+    var lit = !continuous;
+    for (var i = 0; i < links.length; i++) {
+      var on = lit && links[i].getAttribute('data-page') === curPage;
+      if (on) lit = false;   // 只亮第一条
+      links[i].classList.toggle('on', on);
+      if (on) links[i].setAttribute('aria-current', 'page');
+      else links[i].removeAttribute('aria-current');
+    }
+    for (var j = 0; j < heads.length; j++) {
+      var hon = !continuous && heads[j].getAttribute('data-page') === curPage;
+      heads[j].classList.toggle('on', hon);
+      /* 卷头也是「当前页」的入口，与页链接同一种角色，用 aria-current="page"；
+         同一批链接上混着 "page" 与 "true" 两种取值，读屏器报读不一致。 */
+      if (hon) heads[j].setAttribute('aria-current', 'page');
+      else heads[j].removeAttribute('aria-current');
+    }
+  }
+
+  /* ---- 事件 ---- */
+  /* 键盘翻页：←/→。输入框里不抢；搜索开着时交给搜索（连续视图不需要翻页）。
+     isComposing：中文输入法组词里的方向键不是翻页意图。
+     代码块（.formula 有 overflow-x:auto）里方向键是「左右滚动代码」的意思，
+     Home/End 也是块内定位——不抢，否则读者想看代码右边那截，一按就翻页了。 */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.isComposing || e.keyCode === 229) return;
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('.formula, pre, code')) return;
+    if (t && t.isContentEditable) return;
+    if (continuous) return;
+    if (e.key === 'ArrowLeft') { show(cur - 1); }
+    else if (e.key === 'ArrowRight') { show(cur + 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(pages.length - 1); }
+  });
+
+  /* ---- 连续滚轮：页底续滚 = 下一页，页顶续滚 = 上一页 ----
+     分页把文档切成一页一屏后，滚轮滚到页边界就「哑火」——想读下一卷
+     必须改用侧栏 / 键盘 / 页脚卡，滚动这个最顺手的动作反而在页与页
+     之间断掉。这里把它接回去：在边界上继续同向滚一小段（阈值 160px，
+     归一成像素），就翻到相邻页——整站读起来接近一份连续长文档。
+
+     翻页落点跟着滚动方向走，动量不断：
+     - 向下翻：落到下一页顶部，残余惯性顺势滚入正文；
+     - 向上翻：落到上一页**底部**（不是顶部——向上翻读的是上一页的
+       结尾），残余惯性继续向上穿过上一页。
+
+     三道闸门，防止「想滚没翻成」和「不想滚翻个不停」：
+     1. 阈值 160px（按 deltaMode 归一：Firefox 按行、其余按像素）——
+        滚轮一格 100–120px 不翻，两格内累计到就翻。累计跨手势存活
+        （2 秒内不清）：慢速逐格滚到页底的读者，两格间隔超过手势
+        窗口也能翻；超过 2 秒视为没这回事，重新计。
+     2. 一次手势最多翻一页。翻页即上锁，解锁条件：事件流安静 300ms
+        （触控板一次甩动的惯性尾巴能持续一两秒、每秒几十个事件，
+        「翻页后冷却几百毫秒」挡不住它——冷却一过残余动量又在新页底
+        凑够阈值，实测 dao→fa→shu 连翻），或反方向滚（往回读不算
+        延续）。关键陷阱：惯性尾巴的大半事件发生在**页中间**（把新页
+        从页顶推回页底），它们也必须推进手势时钟——只给边界事件记账，
+        时钟停在翻页那帧，600ms 后尾巴第一次摸到页底就被误判成
+        新手势，锁形同虚设。
+     3. 翻页后冷却 600ms：手势锁之外的保险——刚翻完就甩第二下
+        （事件流没安静够 300ms 不解锁，但用户可能只停了 350ms 就
+        再甩），冷却保证两次翻页至少隔半秒。
+
+     两处让位：
+     - 连续视图（搜索 / ?view=all）不参与——那是单页滚动语义；
+     - 事件目标在侧栏里不参与——滚轮在侧栏上滚的是目录列表，就算
+       目录已滚到头链到文档，也不该带着正文翻页。
+
+     实现细节：监听必须 passive（非 passive 的 document 级 wheel 会
+     拖累整站滚轮的合成器加速），于是不能 preventDefault，拦不住本次
+     事件自带的默认滚动。若同步翻页，默认滚动会落在「翻完之后」的
+     文档上——新页顶再往下 dy，落点歪掉。所以翻页延到 rAF：本帧里
+     默认滚动已在页边界空转（滚不动），rAF 再 instant 定位到落点；
+     排队期间的后续事件用 wheelPending 挡住，不会一帧翻两次。 */
+  var lastFlip = 0;      // 上次滚轮翻页的时刻（冷却计时）
+  var wheelPending = 0;  // 0 = 无待翻页；1 = 待下一页；-1 = 待上一页
+  var wa = { dir: 0, amt: 0, t: 0, locked: false };
+
+  function doBoundaryFlip(dir) {
+    wheelPending = 0;
+    if (continuous) return;
+    var target = cur + dir;
+    if (target < 0 || target >= pages.length) return;
+    lastFlip = Date.now();
+    /* keepScroll：落点由下面的 instant 滚动决定（show 默认回页顶，
+       会跟向上翻「落在上一页底部」打架） */
+    show(target, { keepScroll: true });
+    var h = document.documentElement;
+    var top = dir > 0 ? 0 : h.scrollHeight;   // 向上翻：钳到上一页底部
+    try {
+      window.scrollTo({ top: top, behavior: 'instant' });
+    } catch (err) {
+      window.scrollTo(0, top);
+    }
+  }
+
+  document.addEventListener('wheel', function (e) {
+    if (continuous || wheelPending) return;
+    if (e.ctrlKey) return;                                // Ctrl+滚轮 = 缩放
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;  // 横向轻扫不是翻页
+    if (e.target.closest && e.target.closest('.sidebar')) return;
+    var now = Date.now();
+    var goingDown = e.deltaY > 0;
+    /* deltaMode 归一：1 = 行（Firefox 一格 3 行），2 = 页，0 = 像素 */
+    var dy = Math.abs(e.deltaY);
+    if (e.deltaMode === 1) dy *= 40;
+    else if (e.deltaMode === 2) dy *= document.documentElement.clientHeight;
+    /* 手势时钟推进：每个事件都要记，页中间的也不例外（见上第 2 条） */
+    if (!wa.dir || (goingDown ? wa.dir < 0 : wa.dir > 0)) {
+      wa.dir = goingDown ? 1 : -1;
+      wa.amt = 0;
+      wa.locked = false;
+    } else if (now - wa.t > 300) {
+      wa.locked = false;                 // 事件流安静过 300ms：手势结束
+      if (now - wa.t > 2000) wa.amt = 0; // 安静超 2 秒：累计也作废
+    }
+    wa.t = now;
+    if (wa.locked) return;               // 这股手势流已经翻过一页
+    var h = document.documentElement;
+    var atTop = window.scrollY <= 0;
+    var atBottom = window.scrollY >= h.scrollHeight - h.clientHeight - 1;
+    /* 页中间不掺和：那里滚轮的语义就是页内滚动 */
+    if (goingDown ? !atBottom : !atTop) return;
+    var target = cur + (goingDown ? 1 : -1);
+    if (target < 0 || target >= pages.length) return;
+    if (now - lastFlip < 600) return;    // 冷却：翻页至少隔半秒
+    wa.amt += dy;
+    if (wa.amt < 160) return;
+    wa.amt = 0;
+    wa.locked = true;
+    wheelPending = goingDown ? 1 : -1;
+    requestAnimationFrame(function () { doBoundaryFlip(wheelPending); });
+  }, { passive: true });
+
+  /* ---- 触屏：页底继续上滑 = 下一页，页顶继续下滑 = 上一页 ----
+     触摸滚动不发 wheel 事件，上面那套接不到手机。这里监听同一份
+     「在边界上继续往页外拖」的意图，抬手时翻页。落点与滚轮一致：
+     向下翻到下一页顶部，向上翻到上一页底部。
+
+     判定：
+     1. 只有手指落下时就已经在对应边界上，这次滑动才计翻页距离。
+        从页中一路拖到页底、最后多带出去的一截是滚动惯性，不是
+        「读完还要翻」的独立意图；到边界后抬手再滑一次才翻。
+     2. 累计拖过 72px，或快速一甩（≥24px 且整段平均速度 ≥0.45px/ms）。
+        慢拖给足距离，快甩不必拖满；
+     3. 一次触摸最多翻一页；反向拖动清零；横向滑动（代码块 / 表格）
+        不参与；双指缩放、侧栏抽屉、输入框与文字选择不参与。
+     监听器全部 passive：不阻止原生滚动与回弹，只在抬手后接管落点。 */
+  var touch = {
+    active: false, id: null, y: 0, sx: 0, sy: 0,
+    axis: '', dir: 0, amt: 0, speed: 0, t0: 0,
+    startTop: false, startBottom: false
+  };
+
+  function touchAtEdge(dir) {
+    var h = document.documentElement;
+    if (dir > 0) {
+      /* iOS 地址栏收放时 clientHeight（布局视口）与 innerHeight（视觉视口）
+         可能不一致；取较大的高度算底边，实际滚到底时一定满足。 */
+      var vh = Math.max(h.clientHeight, window.innerHeight || 0);
+      return window.scrollY >= h.scrollHeight - vh - 2;
+    }
+    return window.scrollY <= 2;
+  }
+
+  function resetTouch() {
+    touch.active = false;
+    touch.id = null;
+    touch.axis = '';
+    touch.dir = 0;
+    touch.amt = 0;
+    touch.speed = 0;
+    touch.t0 = 0;
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    resetTouch();
+    if (continuous || e.touches.length !== 1) return;
+    if (document.body.classList.contains('drawer-open')) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('.sidebar, input, textarea, select, [contenteditable="true"]')) return;
+    var p = e.touches[0];
+    touch.active = true;
+    touch.id = p.identifier;
+    touch.sx = p.clientX;
+    touch.y = touch.sy = p.clientY;
+    touch.startTop = touchAtEdge(-1);
+    touch.startBottom = touchAtEdge(1);
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    if (!touch.active) return;
+    if (continuous || e.touches.length !== 1 || e.touches[0].identifier !== touch.id) {
+      resetTouch();
+      return;
+    }
+    var p = e.touches[0];
+    var now = Date.now();
+    var dy = p.clientY - touch.y;
+    var totalX = p.clientX - touch.sx;
+    var totalY = p.clientY - touch.sy;
+    touch.y = p.clientY;
+
+    /* 轴向锁定：横向占主导的手势留给代码块 / 表格的横向滚动 */
+    if (!touch.axis) {
+      if (Math.abs(totalX) > 12 && Math.abs(totalX) > Math.abs(totalY)) touch.axis = 'x';
+      else if (Math.abs(totalY) > 12 && Math.abs(totalY) >= Math.abs(totalX)) touch.axis = 'y';
+    }
+    if (touch.axis !== 'y') return;
+
+    /* 正在划选文字时不翻页 */
+    var sel = window.getSelection && window.getSelection();
+    if (sel && !sel.isCollapsed && String(sel).length) {
+      touch.amt = 0;
+      touch.speed = 0;
+      touch.t0 = 0;
+      return;
+    }
+
+    var dir = dy < 0 ? 1 : (dy > 0 ? -1 : 0);  // 手指上移 = 向下滚
+    if (!dir) return;
+    if (dir !== touch.dir) {
+      touch.dir = dir;
+      touch.amt = 0;
+      touch.speed = 0;
+      touch.t0 = 0;
+    }
+    /* 这次滑动不是从对应边界开始的：它首先是页内滚动，哪怕中途
+       到达边界也不翻——避免长滑拖过页底时被当成翻页。
+       当前已离开边界同样不计数。 */
+    var startedAtEdge = dir > 0 ? touch.startBottom : touch.startTop;
+    if (!startedAtEdge || !touchAtEdge(dir)) {
+      touch.amt = 0;
+      touch.speed = 0;
+      touch.t0 = 0;
+      return;
+    }
+    if (!touch.t0) touch.t0 = now;
+    touch.amt += Math.abs(dy);
+    touch.speed = touch.amt / Math.max(1, now - touch.t0);
+  }, { passive: true });
+
+  document.addEventListener('touchend', function (e) {
+    if (!touch.active) return;
+    var dir = touch.dir;
+    var amt = touch.amt;
+    var speed = touch.speed;
+    var axis = touch.axis;
+    var now = Date.now();
+    resetTouch();
+    if (continuous || axis !== 'y' || !dir) return;
+    if (now - lastFlip < 600) return;
+    if (amt < 72 && !(amt >= 24 && speed >= 0.45)) return;
+    if (!touchAtEdge(dir)) return;
+    var target = cur + dir;
+    if (target < 0 || target >= pages.length) return;
+    doBoundaryFlip(dir);
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', resetTouch, { passive: true });
+
+  /* ---- 锚点跳转落到对应页：#d05 要激活 d05 所在的那一页 ---- */
+  /* byUser：由 hashchange（点链接 / 地址栏跳转）触发时，把焦点送到落点，
+     读屏器才会播报「跳到了哪张卡」。首次载入不抢焦点——那会把浏览器
+     恢复的滚动位置和焦点一起打乱。
+     firstLoad：首载带 #（刷新 / 从外链进来）时传真——落锚走 instant。
+     smooth 在这里是「刷新即滑动」的元凶：浏览器先按七页全展开的旧布局
+     把视口摆到锚点的旧坐标，切页后 smooth 再拖回真实落点，两股叠加
+     播成一整屏的动画（实测 #d03 刷新 5460→1467，历时一秒余）。
+     用户点路标（hashchange）不传，保持 smooth——那里有「从哪来」的
+     语义，动画是反馈。 */
+  function openFromHash(byUser, firstLoad) {
+    var id = (location.hash || '').slice(1);
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    /* 搜索中点了带锚点的链接：先清搜索。搜索开着时其他页是「被过滤」
+       而不是「被分页藏起来」，不清搜索就切页，跳过去的是一片空白。
+       wasContinuous 必须先记下：clear() 会同步退出连续视图；若事后再读
+       continuous，同卷目标会掉进「既没切页、也不重滚」的分支，清完搜索
+       后目标仍在屏外。 */
+    var wasContinuous = continuous;
+    if (continuous && window.__search && window.__search.clear) {
+      window.__search.clear({ keepFocus: true });
+    }
+    var sec = el.closest ? el.closest('.page[data-page]') : null;
+    if (!sec) return;
+    var i = pageIdxById(sec.getAttribute('data-page'));
+    if (i < 0) return;
+    /* 目标不在当前页（或处于连续视图）：先切页再滚过去。
+       浏览器原生的锚点滚动只此一回、且发生在目标还被 hidden 挡着的
+       时候——切页改变了文档流（其余页收起），必须自己重新滚一次。
+       内容层无折叠，切页本身不再引起二次布局变化，一次就位。 */
+    if (wasContinuous || continuous || i !== cur || firstLoad) {
+      continuous = false;
+      cur = i;
+      apply();
+      afterNativeAnchorScroll(function () { scrollToAnchor(el, { instant: !!firstLoad }); });
+    } else if (byUser) {
+      /* 同一页内的锚点跳转：浏览器自己会滚，但分组标题是 position:sticky，
+         原生锚点滚动把目标解析成「吸住之后的位置」——点第一组却停在上一组
+         附近（实测点「立场」落到 scrollY 1916，正是第二组的区间）。
+         这里按元素在文档流里的自然位置自己滚一次（见 motion.js 的
+         scrollToAnchor），并排在原生那次之后，让它落准。 */
+      afterNativeAnchorScroll(function () { scrollToAnchor(el); });
+    }
+    if (byUser) focusLanding(el);
+  }
+
+  /* 把焦点送到落点，供读屏器播报。
+     焦点放在落点本身（卡片 / 小节 / 卷头），读屏器会从它的标题开始念；
+     若只聚焦卡内第一个按钮，念到的是「复制…链接」，读者还不知道落在哪。
+     tabindex=-1 只加一次，且只影响程序聚焦，不进入 Tab 序列。
+
+     聚焦必须不动滚动位置：focus() 即便带 preventScroll，对刚被 focus 的
+     元素仍可能触发一次「把它滚进视口」，实测分组标题的落点被挪了 20px
+     （scroll-margin-top 是 144，落点变成 124，读者看到标题压在吸顶条下）。
+     故聚焦前后记下 scrollY，若被改动就滚回去。 */
+  function focusLanding(el) {
+    var target = el;
+    if (!target.matches('a,button,input') && !target.hasAttribute('tabindex')) {
+      target.setAttribute('tabindex', '-1');
+    }
+    var before = window.scrollY;
+    try {
+      target.focus({ preventScroll: true });
+    } catch (e) {
+      target.focus();
+    }
+    if (window.scrollY !== before) {
+      window.scrollTo(0, before);
+    }
+  }
+
+  window.addEventListener('hashchange', function () { openFromHash(true); });
+
+  /* 浏览器的滚动恢复（前进 / 后退 / 刷新把 scrollY 摆回「旧布局的同一
+     数值」）在分页站上必落错位：恢复值是按上次会话的文档算的，这里
+     刷新后只显示一页，位置全错——「回到上次所在页」由 localStorage
+     的 harness:page 负责，滚动位置一律归零重读。设 manual 关掉它，
+     首载带 # 的落位交给 openFromHash 的 instant 定锚（见上）。 */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  /* ---- 每页页脚导航：下一站（卷名 + 一句提要） ---- */
+  /* 页名与提要从页内读：卷页读卷头的 h2 与「本卷问题」，序/附录用固定文案。
+     直接从 DOM 读，避免构建期再写一份。 */
+  function pageMeta(sec) {
+    var t = sec.querySelector('.vol-head h2');
+    var q = sec.querySelector('.vol-q');
+    if (t) {
+      /* 卷名与副题分在两个元素里（.tmain / .tsub），取 .tmain 作页名；
+         没有分拆时退回按「—」切。 */
+      var tm = sec.querySelector('.vol-head h2 .tmain');
+      var name = tm ? tm.textContent.trim() : t.textContent.trim();
+      var em = name.indexOf('—');
+      if (em > 0) name = name.slice(0, em).trim();
+      return {
+        name: name,
+        sub: q ? q.textContent.trim() : ''
+      };
+    }
+    /* 序页 / 附录页优先使用 data-page-title；
+       缺失时再兜底到第一个 .gl-txt。 */
+    var dt = sec.getAttribute('data-page-title');
+    if (dt) return { name: dt.trim(), sub: '' };
+    var gl = sec.querySelector('.gl-txt');
+    if (gl) return { name: gl.textContent.trim(), sub: '' };
+    return { name: '第 ' + (pages.indexOf(sec) + 1) + ' 页', sub: '' };
+  }
+  pages.forEach(function (sec, i) {
+    var foot = sec.querySelector('.page-foot');
+    if (!foot) return;
+    var prev = i > 0 ? pages[i - 1] : null;
+    var next = i + 1 < pages.length ? pages[i + 1] : null;
+    var html = '<nav class="pf-nav" aria-label="本页翻页">';
+    /* href 用 section 自身的 id（pg-…）——它一定存在；无 JS 时也能落到那一页 */
+    html += prev
+      ? '<a class="pf" href="#' + prev.getAttribute('data-page') + '" data-goto-page="' + prev.getAttribute('data-page') + '"><span class="pf-dir">← 上一页</span><span class="pf-t">' + pageMeta(prev).name + '</span></a>'
+      : '<span class="pf pf-empty"></span>';
+    html += next
+      ? '<a class="pf" href="#' + next.getAttribute('data-page') + '" data-goto-page="' + next.getAttribute('data-page') + '"><span class="pf-dir">下一页 →</span><span class="pf-t">' + pageMeta(next).name + '</span><span class="pf-s">' + pageMeta(next).sub + '</span></a>'
+      : '<span class="pf pf-empty"></span>';
+    html += '</nav>';
+    foot.innerHTML = html;
+  });
+  /* 页脚导航的点击：滚回页首并切页（href 只是无 JS 兜底） */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-goto-page]') : null;
+    if (!a) return;
+    var i = pageIdxById(a.getAttribute('data-goto-page'));
+    if (i < 0) return;
+    e.preventDefault();
+    history.replaceState(null, '', '#' + a.getAttribute('href').slice(1));
+    show(i);
+  });
+
+  /* ---- 初始页：URL 锚点 > localStorage > 第一页 ---- */
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var si = saved ? pageIdxById(saved) : -1;
+  if (si >= 0) cur = si;
+  /* 先应用一次分页状态，再由 openFromHash(..., true) 处理首载 hash 定锚；
+     这样无 hash、hash 无效和目标就在当前页时，初始状态都一致。 */
+  apply();
+  if (location.hash) openFromHash(false, true);
+  if (/[?&]view=all/.test(location.search)) setContinuous(true);
+})();

@@ -1,0 +1,107 @@
+<!-- ===== 序（一页：核心主张 → 五卷地图 → 读法 → 原则总表） ===== -->
+<!-- 分页模式：每个 .page 是一个阅读单元，同一时刻只显示一页（pager.js 管）；
+     搜索与 ?view=all 退回连续视图。page-foot 的页脚导航由 pager.js 现算填充。 -->
+<section class="page" id="pg-hero" data-page="pg-hero" data-page-title="序 · 核心主张">
+  <div class="hero" id="hero">
+{% if site.meta.author_en %}
+    <div class="byline">{{ site.meta.author_en }}</div>
+{% endif %}
+{% if site.hero.h1_spans %}
+    <h1>{{ site.hero.h1_spans | safe }}</h1>
+{% else %}
+    <h1>{{ site.hero.h1 }}</h1>
+{% endif %}
+{% if site.hero.sub_md %}
+    <div class="sub">{{ site.hero.sub_md | md }}</div>
+{% endif %}
+    <div class="thesis">{{ site.hero.thesis_md | md }}</div>
+{% if site.hero.lead_md %}
+    <p class="lead">{{ site.hero.lead_md | md }}</p>
+{% endif %}
+    <div class="hero-cta">
+      <a class="cta-primary" href="#g-dao-1">从目标篇读起</a>
+      <a class="cta-ghost" href="#index">先看总表</a>
+    </div>
+    <div class="hero-stats">
+{% for st in site.hero.stats %}
+{% if st.href %}
+      <a class="stat" href="{{ st.href }}" aria-label="{{ st.label }}：{{ st.num }}{{ st.unit }}，跳到对应章节"><span class="sv">{{ st.num }}<small>{{ st.unit }}</small></span><span class="sk">{{ st.label }}</span></a>
+{% else %}
+      <div class="stat"><span class="sv">{{ st.num }}<small>{{ st.unit }}</small></span><span class="sk">{{ st.label }}</span></div>
+{% endif %}
+{% endfor %}
+    </div>
+  </div>
+
+  <!-- ===== 五卷地图：五行卷目录（数据由 volumes.yaml 派生） ===== -->
+  <div class="volmap" id="volmap">
+    <div class="group-label"><h2 class="gl-txt">{{ site.volmap.label }}</h2><span class="gl-line"></span></div>
+{% if site.volmap.lead_md %}
+    <p class="chain-lead">{{ site.volmap.lead_md | md }}</p>
+{% endif %}
+    <div class="volmap-rows">
+{% for c in site.volmap.vrows %}
+      <a class="vrow" href="#vol-{{ c.vol }}" aria-label="跳到{{ c.short }}" style="--vc:var(--vol-{{ c.vol }});--vcb:var(--volbg-{{ c.vol }})">
+        <span class="vg">{{ c.glyph }}</span>
+        <span class="vt">{{ c.title }}</span>
+        <span class="vmain"><span class="vq">第{{ c.cn }}问 · {{ c.q }}</span><span class="vd">{{ c.desc }}</span></span>
+        <span class="vcnt">{{ c.count }} 条</span>
+      </a>
+{% endfor %}
+    </div>
+{% if site.volmap.note_md %}
+    <div class="chain-note">{{ site.volmap.note_md | md }}</div>
+{% endif %}
+{% if site.volmap.axioms %}
+    <div class="axioms">
+      <div class="ax-head">{{ site.volmap.axioms.label }}</div>
+{% if site.volmap.axioms.lead_md %}
+      <p class="ax-lead">{{ site.volmap.axioms.lead_md | md }}</p>
+{% endif %}
+      <div class="ax-grid">
+{% for a in site.volmap.axioms['items'] %}
+        <div class="ax"><div class="ax-t"><i>{{ loop.index }}</i>{{ a.title }}</div><div class="ax-d">{{ a.text | reflink }}</div></div>
+{% endfor %}
+      </div>
+    </div>
+{% endif %}
+  </div>
+
+  <!-- ===== 阅读路径：三步横排 ===== -->
+  <div class="howto" id="howto">
+    <div class="group-label"><h2 class="gl-txt">{{ site.howto.label }}</h2><span class="gl-line"></span></div>
+    <div class="howto-cards">
+{% for c in site.howto.cards %}
+      <div class="how-card" style="--vc:var(--vol-{{ c.vol }});--vcb:var(--volbg-{{ c.vol }})">
+        <div class="no">{{ c.no }}</div>
+        <h3>{{ c.title }}</h3>
+        <div class="exp">{{ c.exp | reflink }}</div>
+{% if c.go %}
+        <a class="how-go" href="{{ c.go.href }}">{{ c.go.text }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+{% endif %}
+      </div>
+{% endfor %}
+    </div>
+  </div>
+
+  <!-- ==================== 原则总表 ==================== -->
+  <div id="index">
+    <div class="group-label"><h2 class="gl-txt">{{ site.index.label }}</h2><span class="gl-n">{{ total }} 条</span><span class="gl-line"></span></div>
+    <div class="idx">
+{% set idx_group = namespace(prev='') %}
+{% for v in idx_vols %}
+      <div class="idx-vol" style="--ic:var(--vol-{{ v.id }});--icb:var(--volbg-{{ v.id }})">
+        <div class="idx-h"><span class="idx-chip">{{ v.glyph }}</span>{{ v.title }}{% if v.tag %}<span class="idx-tag">· {{ v.tag }}</span>{% endif %}<span class="idx-n">{{ v.count }} 条</span></div>
+{% for r in v.rows %}
+{% if r.group != idx_group.prev %}
+{% set idx_group.prev = r.group %}
+        <div class="idx-ghead">{{ r.group }}</div>
+{% endif %}
+        <a class="idx-row" href="#{{ r.id }}"><span class="idx-no">{{ r.no }}</span><span class="idx-main"><span class="idx-t">{{ r.title }}</span><span class="idx-s">{{ r.summary }}</span></span></a>
+{% endfor %}
+      </div>
+{% endfor %}
+    </div>
+  </div>
+  <div class="page-foot" data-pf="pg-hero"></div>
+</section>
