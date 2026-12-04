@@ -109,6 +109,87 @@ async def run_touch(browser, base):
         r = await cur_page(pg)
         print('页底横滑 →', r, '(期望 pg-hero)')
         ok &= (r == 'pg-hero')
+
+        # 5. 下拉刷新拦截：页顶下拖必须被 preventDefault（微信 X5 / UC / QQ
+        #    等无视 overscroll-behavior 的内核靠它挡下拉刷新）；其余手势一个
+        #    都不许拦——阅读滚动、页中滚动、横向滚动，以及连续视图里的下拉
+        #    刷新，都要保持浏览器默认行为。
+        #    记录器挂在 window 上：touchmove 冒泡到 window 时，document 上的
+        #    监听（pager.js 的追踪器与后装的拦截器）都已跑完，读到的
+        #    defaultPrevented 才是最终值；挂在 document 上会排在拦截器之前。
+        await pg.evaluate("""() => {
+            window.__tm = [];
+            window.addEventListener('touchmove', e => {
+                window.__tm.push(e.defaultPrevented);
+            }, {passive: true});
+        }""")
+
+        async def prevented():
+            """(被 preventDefault 的 touchmove 数, touchmove 总数)"""
+            tm = await pg.evaluate("window.__tm.slice()")
+            return sum(1 for x in tm if x), len(tm)
+
+        # 5a. 页底上滑到下一页页顶，再页顶下拖：全部被拦 + 翻回上一页
+        await pg.wait_for_timeout(700)
+        await to_bottom()
+        await swipe(200, 650, 200, 530)
+        r0 = await cur_page(pg)
+        await pg.wait_for_timeout(700)
+        await pg.evaluate("window.__tm.length = 0")
+        await swipe(200, 220, 200, 360)
+        n_blocked, n_total = await prevented()
+        r = await cur_page(pg)
+        print('页顶下拖 →', r, 'touchmove 被拦', n_blocked, '/', n_total,
+              '(期望 pg-hero、全部被拦：下拉刷新不触发)')
+        ok &= (r0 == 'pg-vol-dao' and r == 'pg-hero'
+               and n_total > 0 and n_blocked == n_total)
+
+        # 5b. 页顶上滑（阅读滚动）：一个都不拦，页面照常滚下去
+        await pg.wait_for_timeout(700)
+        await pg.evaluate("window.scrollTo(0, 0)")
+        await pg.wait_for_timeout(150)
+        await pg.evaluate("window.__tm.length = 0")
+        await swipe(200, 500, 200, 250)
+        n_blocked, n_total = await prevented()
+        y = await pg.evaluate("window.scrollY")
+        print('页顶上滑阅读 → 被拦', n_blocked, '/', n_total, 'scrollY =', y,
+              '(期望 0 个被拦、y > 0)')
+        ok &= (n_total > 0 and n_blocked == 0 and y > 0)
+
+        # 5c. 页中滚动：不拦
+        await pg.evaluate("window.scrollTo(0, 300)")
+        await pg.wait_for_timeout(150)
+        await pg.evaluate("window.__tm.length = 0")
+        await swipe(200, 500, 200, 300)
+        n_blocked, n_total = await prevented()
+        y = await pg.evaluate("window.scrollY")
+        print('页中滚动 → 被拦', n_blocked, '/', n_total, 'scrollY =', y,
+              '(期望 0 个被拦、y > 300)')
+        ok &= (n_total > 0 and n_blocked == 0 and y > 300)
+
+        # 5d. 页顶横滑：不拦（代码块 / 表格的横向滚动）
+        await pg.evaluate("window.scrollTo(0, 0)")
+        await pg.wait_for_timeout(150)
+        await pg.evaluate("window.__tm.length = 0")
+        await swipe(120, 400, 340, 380, hold=0.02)
+        n_blocked, n_total = await prevented()
+        print('页顶横滑 → 被拦', n_blocked, '/', n_total, '(期望 0 个被拦)')
+        ok &= (n_total > 0 and n_blocked == 0)
+
+        # 5e. 连续视图（?view=all / 搜索开着）：页顶下拖保持浏览器默认
+        await pg.evaluate("window.__pager.setContinuous(true)")
+        await pg.wait_for_timeout(200)
+        await pg.evaluate("window.scrollTo(0, 0)")
+        await pg.wait_for_timeout(150)
+        await pg.evaluate("window.__tm.length = 0")
+        await swipe(200, 220, 200, 360)
+        n_blocked, n_total = await prevented()
+        paged = await pg.evaluate("document.body.classList.contains('paged')")
+        print('连续视图页顶下拖 → 被拦', n_blocked, '/', n_total, 'paged =', paged,
+              '(期望 0 个被拦：下拉刷新 / 回弹保持默认)')
+        ok &= (not paged and n_total > 0 and n_blocked == 0)
+        await pg.evaluate("window.__pager.setContinuous(false)")
+        await pg.wait_for_timeout(200)
     finally:
         await ctx.close()
     return ok

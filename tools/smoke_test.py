@@ -760,33 +760,55 @@ async def probe(page, url):
 
     # 搜索中点击同卷路标也要重新定位。clear() 会同步退出连续视图，
     # 若 pager 在 clear 后才判断状态，同卷目标会留在屏外（曾实测 1714px）。
-    await page.goto(url + '#d03', wait_until='load')
-    await page.wait_for_selector('#d03 .ref-link[href="#d04"]', state='attached')
-    d03_title = await page.text_content('#d03 h4')
-    await page.fill('#searchInput', d03_title)
-    await page.wait_for_timeout(400)
-    # 这个点击曾走 locator.click 死循环：旧版分栏流（card-deep 的
-    # column-count:2，第七十九轮已废除）里 inline 路标跨栏断成两个
-    # fragment，hit-target 预检的中点落在两栏 gap 上被 <p> 拦截。
-    # 底层 mouse.click 保留：真实 hit-testing + 真实导航，
-    # 不依赖 locator 的滚动/命中预检，单栏下同样稳。
-    frag = await page.evaluate("""() => {
-      const el = document.querySelector('#d03 .ref-link[href="#d04"]');
-      document.documentElement.style.scrollBehavior = 'auto';
-      window.scrollTo(0, window.scrollY + el.getBoundingClientRect().y - 300);
-      const r = el.getClientRects()[0];
-      document.documentElement.style.scrollBehavior = '';
-      return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+    # 测哪一对同卷卡由产物现场决定：文案修订会增删路标，写死一对
+    # （曾是目标03 → 目标04）会在内容改动后无故失败。
+    pair = await page.evaluate("""() => {
+      for (const a of document.querySelectorAll('.card .ref-link[href^="#"]')) {
+        const src = a.closest('.card');
+        const tgt = document.querySelector(a.getAttribute('href'));
+        if (!src || !tgt || src === tgt || !tgt.classList.contains('card')) continue;
+        const sp = src.closest('.page[data-page]');
+        if (!sp || sp !== tgt.closest('.page[data-page]')) continue;
+        // 目标不取该页最后一张卡：页底那一张未必滚得到「距顶 144px」的落点
+        const cards = sp.querySelectorAll('.card');
+        if (cards[cards.length - 1] === tgt) continue;
+        return {src: src.id, tgt: tgt.id, page: sp.id};
+      }
+      return null;
     }""")
-    await page.wait_for_timeout(100)
-    await page.mouse.click(frag['x'], frag['y'])
-    await _wait_scroll_settled(page)
-    out['reflink_same_page_search'] = await page.evaluate("""() => ({
-      page: document.getElementById('d04').closest('.page').id,
-      landed: 100 <= document.getElementById('d04').getBoundingClientRect().top
-        && document.getElementById('d04').getBoundingClientRect().top < 300,
-      searchCleared: document.getElementById('searchInput').value === ''
-    })""")
+    if pair:
+        sel = '#%s .ref-link[href="#%s"]' % (pair['src'], pair['tgt'])
+        await page.goto(url + '#' + pair['src'], wait_until='load')
+        await page.wait_for_selector(sel, state='attached')
+        src_title = await page.text_content('#%s h4' % pair['src'])
+        await page.fill('#searchInput', src_title)
+        await page.wait_for_timeout(400)
+        # 这个点击曾走 locator.click 死循环：旧版分栏流（card-deep 的
+        # column-count:2，第七十九轮已废除）里 inline 路标跨栏断成两个
+        # fragment，hit-target 预检的中点落在两栏 gap 上被 <p> 拦截。
+        # 底层 mouse.click 保留：真实 hit-testing + 真实导航，
+        # 不依赖 locator 的滚动/命中预检，单栏下同样稳。
+        frag = await page.evaluate("""(sel) => {
+          const el = document.querySelector(sel);
+          document.documentElement.style.scrollBehavior = 'auto';
+          window.scrollTo(0, window.scrollY + el.getBoundingClientRect().y - 300);
+          const r = el.getClientRects()[0];
+          document.documentElement.style.scrollBehavior = '';
+          return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+        }""", sel)
+        await page.wait_for_timeout(100)
+        await page.mouse.click(frag['x'], frag['y'])
+        await _wait_scroll_settled(page)
+        out['reflink_same_page_search'] = await page.evaluate("""([tgt, page]) => {
+          const el = document.getElementById(tgt);
+          const top = el.getBoundingClientRect().top;
+          return {samePage: el.closest('.page').id === page,
+                  landed: 100 <= top && top < 300,
+                  searchCleared: document.getElementById('searchInput').value === ''};
+        }""", [pair['tgt'], pair['page']])
+    else:
+        out['reflink_same_page_search'] = {'samePage': False, 'landed': False,
+                                           'searchCleared': False}
 
     # 8. 结构：标题层级 / 失效锚点 / 无名按钮 / 可访问名
     out['headings'] = await page.evaluate(
@@ -923,7 +945,7 @@ EXPECT = {
     # 四链列举后，断言从「存在 #s07 转链」放宽为「存在任意转链」）。
     'reflink_cross_page': {'page': 'pg-vol-shu', 'visible': True, 'landed': True,
                             'focused': True, 'focusHasRing': True},
-    'reflink_same_page_search': {'page': 'pg-vol-dao', 'landed': True,
+    'reflink_same_page_search': {'samePage': True, 'landed': True,
                                  'searchCleared': True},
     'fold_buttons': 0,
     'd01_prose_visible': True,

@@ -6,8 +6,13 @@
 
 /* 分页模式下，页顶继续下滑这个手势归「上一页」：关掉浏览器的下拉刷新，
    否则同一手势可能既刷新又翻页。连续视图（搜索 / ?view=all）会撤掉
-   body.paged，那里保留浏览器默认的下拉刷新与滚动回弹。 */
+   body.paged，那里保留浏览器默认的下拉刷新与滚动回弹。
+   写两处：html:has(...) 是传播给视口的标准路径；body.paged 是不认
+   :has() 的老内核的兜底——根元素值为 auto 时视口取 body 的值。
+   微信 X5 / UC / QQ 等无视 overscroll-behavior 的内核由 pager.js 的
+   非 passive touchmove 拦截兜底（见该文件「下拉刷新拦截」）。 */
 html:has(body.paged){overscroll-behavior-y:none}
+body.paged{overscroll-behavior-y:none}
 
 /* 翻页提示条：右下角小字，不占版面。
    胶囊底是必须的：它是 fixed 元素，滚到页底时正文长行（总表、宽卡

@@ -278,7 +278,8 @@
         慢拖给足距离，快甩不必拖满；
      3. 一次触摸最多翻一页；反向拖动清零；横向滑动（代码块 / 表格）
         不参与；双指缩放、侧栏抽屉、输入框与文字选择不参与。
-     监听器全部 passive：不阻止原生滚动与回弹，只在抬手后接管落点。 */
+     追踪器全部 passive：不阻止原生滚动与回弹，只在抬手后接管落点；
+     唯一的例外是下面按需挂上的下拉刷新拦截器。 */
   var touch = {
     active: false, id: null, y: 0, sx: 0, sy: 0,
     axis: '', dir: 0, amt: 0, speed: 0, t0: 0,
@@ -297,6 +298,7 @@
   }
 
   function resetTouch() {
+    disarmPtrBlocker();
     touch.active = false;
     touch.id = null;
     touch.axis = '';
@@ -304,6 +306,51 @@
     touch.amt = 0;
     touch.speed = 0;
     touch.t0 = 0;
+  }
+
+  /* ---- 下拉刷新拦截：页顶下拖的手势归「翻上一页」 ----
+     同一个手势在浏览器眼里还是下拉刷新。pager.css 的
+     overscroll-behavior-y:none 在 Chrome / Firefox / Safari 16+ 已经
+     把它关掉，但微信 X5、UC、QQ 等国内内核与部分 iOS 浏览器无视该
+     属性——下拖被抢去刷新页面，「翻上一页」根本轮不到执行。这里用
+     preventDefault 兜底，把页顶下拖的默认滚动 / 回弹 / 刷新逐帧掐掉。
+
+     拦截器按需安装、用完即摘（resetTouch 统一摘：touchend /
+     touchcancel / 中途改双指 / 下一个 touchstart 开头的兜底）：
+     - 落指时已在页顶（touchstart 装）：此时滚动还没开始，touchmove
+       的 cancelable 仍为 true，本手势第一帧下拖就掐得住——这是主路径；
+     - 页内滚动途中到顶仍继续下拖（touchmove 装）：覆盖「一滑到顶
+       还往下拽」。Chrome 里滚动一旦开始，后续 touchmove 的 cancelable
+       就是 false，preventDefault 会被忽略（只留一条控制台警告），
+       但 Chrome 本来就认 overscroll-behavior，用不着这条；它是给
+       「无视 CSS、且 touchmove 仍可取消」的内核准备的。
+     非 passive 监听会让合成器在每个 touchmove 前等主线程，所以它只在
+     可能下拖的那几帧挂着：手势第一帧是上滑（阅读滚动）或横向滑动就摘，
+     回到合成器 fast path；人在页顶下拖才留着。连续视图（搜索 /
+     ?view=all）下 touchstart 直接 return，页顶下拖保持浏览器默认的
+     下拉刷新与回弹。
+
+     拦截条件全部取自追踪器同帧写好的状态（document 上的监听按注册
+     顺序执行，拦截器永远排在 passive 追踪器后面）：轴向已锁纵、当前
+     帧在下拖、人还在页顶——横向滚动、阅读上滑、页中间的滚动都不拦。
+     长按划词、拖选择柄改选区也是 touchmove 的默认行为，有选区时让路。 */
+  var ptrArmed = false;
+  function ptrBlocker(e) {
+    if (!touch.active || touch.axis !== 'y' || touch.dir !== -1 || !touchAtEdge(-1)) return;
+    if (!e.cancelable) return;            // 滚动已开始：拦不住，也别留警告
+    var sel = window.getSelection && window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    e.preventDefault();
+  }
+  function armPtrBlocker() {
+    if (ptrArmed) return;
+    ptrArmed = true;
+    document.addEventListener('touchmove', ptrBlocker, { passive: false });
+  }
+  function disarmPtrBlocker() {
+    if (!ptrArmed) return;
+    ptrArmed = false;
+    document.removeEventListener('touchmove', ptrBlocker);
   }
 
   document.addEventListener('touchstart', function (e) {
@@ -319,6 +366,9 @@
     touch.y = touch.sy = p.clientY;
     touch.startTop = touchAtEdge(-1);
     touch.startBottom = touchAtEdge(1);
+    /* 落指即在页顶：预装拦截器。滚动还没开始，本手势第一帧下拖的
+       touchmove 仍可取消，preventDefault 立刻生效 */
+    if (touch.startTop) armPtrBlocker();
   }, { passive: true });
 
   document.addEventListener('touchmove', function (e) {
@@ -339,7 +389,10 @@
       if (Math.abs(totalX) > 12 && Math.abs(totalX) > Math.abs(totalY)) touch.axis = 'x';
       else if (Math.abs(totalY) > 12 && Math.abs(totalY) >= Math.abs(totalX)) touch.axis = 'y';
     }
-    if (touch.axis !== 'y') return;
+    if (touch.axis !== 'y') {
+      if (touch.axis === 'x') disarmPtrBlocker();   // 横向滚动：用不着拦截器
+      return;
+    }
 
     /* 正在划选文字时不翻页 */
     var sel = window.getSelection && window.getSelection();
@@ -352,6 +405,9 @@
 
     var dir = dy < 0 ? 1 : (dy > 0 ? -1 : 0);  // 手指上移 = 向下滚
     if (!dir) return;
+    /* 拦截器跟着这一帧的方向走：上滑是阅读滚动，摘掉；下拖且人在页顶，装上 */
+    if (dir > 0) disarmPtrBlocker();
+    else if (touchAtEdge(-1)) armPtrBlocker();
     if (dir !== touch.dir) {
       touch.dir = dir;
       touch.amt = 0;
