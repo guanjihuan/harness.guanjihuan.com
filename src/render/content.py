@@ -43,9 +43,14 @@ FrontLoader.add_implicit_resolver(
 
 
 def parse_frontmatter(text):
-    """拆出 YAML frontmatter 与正文。"""
+    """拆出 YAML frontmatter 与正文。
+
+    行尾先归一成 LF：Windows 编辑器存成 CRLF 时，`---` 后面跟的是 `\\r`，
+    下面的 startswith 会失配，报一句与原因无关的「缺少 frontmatter」。
+    """
+    text = text.replace('\r\n', '\n')
     if not text.startswith('---\n'):
-        raise SystemExit('缺少 frontmatter')
+        raise SystemExit('缺少 frontmatter（文件须以 --- 开头）')
     end = text.index('\n---\n', 3)
     fm = yaml.load(text[4:end], Loader=FrontLoader)
     body = text[end + len('\n---\n'):]

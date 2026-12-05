@@ -277,9 +277,9 @@ async def audit(p, base):
     res = {}
     for w in WIDTHS:
         pg = await p.new_page(viewport={'width': w, 'height': 900})
-        await pg.goto(base + '/index.html', wait_until='networkidle')
+        await pg.goto(base + '/index.html', wait_until='load')
         await pg.evaluate("() => localStorage.clear()")
-        await pg.reload(wait_until='networkidle')
+        await pg.reload(wait_until='load')
         for pid in PAGES:
             # 量之前先显示该页：隐藏元素 rect 全是 0，拿它做偏移差会得到假数据
             await pg.evaluate(
@@ -345,6 +345,7 @@ async def main():
         print('\n=== 卡片标题偏移不一致（徽章列宽不齐）===')
         for vw in sorted(bad_vw):
             print('  %dpx 档出现过的偏移：%s' % (vw, bad_vw[vw]))
+        failed.append('title-offset')
     elif by_vw:
         parts = ['%dpx 档 %dpx' % (vw, next(iter(ds)))
                  for vw, ds in sorted(by_vw.items())]
@@ -453,11 +454,12 @@ async def main():
         for key, o in orders[:8]:
             print('%-22s 卡 %-6s 块 %-8s 从第 %d 栏跳回第 %d 栏'
                   % (key, o['id'], o['cls'], o['from'], o['to']))
+        failed.append('column-order')
     else:
         print('分栏流阅读顺序：正确（无倒序）')
 
-    # 硬报两类：溢出与截断（版面坏了）；同排卡高差超门槛已在上面记入 failed。
-    # 每行字数、栏高差、行尾空洞是信息项，只报不拦。
+    # 硬报：溢出与截断（版面坏了）、同排卡高差超门槛、卡片标题偏移不齐、
+    # 分栏流阅读顺序倒序。每行字数、栏高差、行尾空洞是信息项，只报不拦。
     if n_ov or n_cl:
         failed.append('overflow/clipped')
     if compare and os.path.exists(BASE_JSON):

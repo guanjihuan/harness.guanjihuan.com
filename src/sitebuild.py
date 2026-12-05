@@ -4,8 +4,7 @@
 - 侧栏（按卷 / 小节）
 - 原则总表
 - 所有计数（原则条数 / 各卷 / 各小节 / 附录——一律现算，不写死）
-- 页序列与页间导航（书卷模式：序 → 五卷各一页 → 附录一页，共 7 页）
-- hero 统计与五卷地图行
+- hero 统计、五卷地图行与无结果面板的建议词
 - 通读时长（howto 文案的 {read_minutes}）与「内容校订」年月
 """
 import base64
@@ -13,6 +12,7 @@ import datetime
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -109,6 +109,34 @@ def sync_dist(html):
     for name in names:
         _copy_atomic(os.path.join(assets, name), os.path.join(dist, name))
     print('dist/  发布目录已更新：index.html + icon.jpg + og.png')
+
+
+def content_revised():
+    """「内容校订」日期：content/ 最后一次改动的那天，不是构建那天。
+
+    用构建时刻当校订日期有个漏洞：内容一个字没动，只是重新构建或重新
+    发布一次，页脚与 JSON-LD 的 dateModified 就跟着往前走，页面等于
+    谎报了一次校订。这里取 content/ 最近一次提交的日期；工作区里
+    content/ 还有没提交的改动（正在改稿）时取当天；拿不到 git（导出的
+    源码包、没装 git）时退回当天。
+    """
+    today = datetime.date.today()
+
+    def git(*args):
+        return subprocess.run(['git', *args], cwd=ROOT, capture_output=True,
+                              text=True, encoding='utf-8', errors='replace',
+                              timeout=10)
+
+    try:
+        # 有未提交改动（含新加的卡）：这次构建就是校订
+        if git('status', '--porcelain', '--', 'content').stdout.strip():
+            return today
+        out = git('log', '-1', '--format=%cs', '--', 'content').stdout.strip()
+        if out:
+            return datetime.date.fromisoformat(out.splitlines()[0])
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    return today
 
 
 def _similar(a, b):
@@ -303,40 +331,6 @@ def build():
             suggestions.append(m.group(0))
     site['no_hit'] = {'suggestions': suggestions[:4]}
 
-    # ---- 页序列（书卷模式的权威定义）----
-    # 一页 = 一卷（或序 / 附录），页内连续滚动：
-    #   序（主张 + 五卷地图 + 读法 + 总表）→ 目标 → 边界 → 方法 → 兜底 → 趋势 → 附录
-    # prev/next 由序列现算；侧栏与页脚都从这里派生。
-    # 搜索时会退出分页（连续视图），因此锚点跳转仍全部可用。
-    pages = []
-    pages.append({'id': 'pg-hero', 'anchor': 'hero', 'kind': 'hero',
-                  'label': '核心主张', 'crumb': '序', 'title': '序 · 核心主张'})
-    for v in volumes:
-        if v['id'] == 'apx':
-            continue
-        pages.append({
-            'id': 'pg-vol-%s' % v['id'],
-            'anchor': 'vol-%s' % v['id'],
-            'kind': 'vol',
-            'vol': v['id'],
-            'glyph': v['glyph'],
-            'label': v['short'],
-            'crumb': '%s · %s' % (v['glyph'], v['short']),
-            'title': '%s · %s' % (v['glyph'], v['short']),
-            'first_card': (v['groups'][0].get('cards') or [None])[0] if v['groups'] else None,
-        })
-    apx_groups = (site.get('appendix', {}).get('groups') or [])
-    pages.append({
-        'id': 'pg-apx', 'anchor': 'vol-apx', 'kind': 'apx',
-        'label': '附录 · 速查', 'crumb': '附 · 速查', 'title': '附录 · 速查',
-        'groups': apx_groups,
-    })
-    for i, pg in enumerate(pages):
-        pg['n'] = i + 1
-        pg['prev'] = pages[i - 1] if i else None
-        pg['next'] = pages[i + 1] if i + 1 < len(pages) else None
-    site['pages'] = pages
-
     # ---- 侧栏 ----
     # 序 + 五卷 + 附录，每卷一条页链接；子项是卷内各组的锚点（页内跳转）。
     CN_GRP = {1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七'}
@@ -463,8 +457,8 @@ def build():
         })
 
     # ---- 组装渲染上下文 ----
-    # 「内容校订」年月 = 构建时刻（模板里的 {revised} 占位符）。
-    today = datetime.date.today()
+    # 「内容校订」年月 = 内容层最后一次改动的时间（模板里的 {revised} 占位符）。
+    today = content_revised()
     revised = '%d 年 %d 月' % (today.year, today.month)
     # JSON-LD 的 dateModified 要 ISO 形状（schema.org 校验器与搜索引擎都按它解析）
     revised_iso = today.isoformat()
@@ -476,7 +470,6 @@ def build():
         'volumes': volumes,
         'by_id': by_id,
         'appendix': appendix,
-        'pages': pages,
         'idx_vols': idx_vols,
         'total': total,
         'vol_count': vol_count,

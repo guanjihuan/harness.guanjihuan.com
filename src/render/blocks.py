@@ -274,10 +274,9 @@ def render_map(b):
         return '\n'.join(out)
 
     cols = b.get('cols')
-    # cols 是内容层给的列数（int 或数字串），不进 esc——只放行纯数字形状
-    cls = ''
-    if str(cols).isdigit() and int(cols) != 5:
-        cls = ' map-%d' % int(cols)
+    # cols 是内容层给的列数：样式只有默认五列与 map-3 两种（cards.css），
+    # 其它数字没有对应的类名，渲染出来仍是五列——只认 3，其余按默认走。
+    cls = ' map-3' if str(cols) == '3' else ''
     out = ['<div class="map%s">' % cls]
     for it in b['items']:
         out.append(_chip(it, ''))

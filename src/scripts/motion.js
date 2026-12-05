@@ -45,14 +45,10 @@ function anchorFlowTop(el) {
   return top;
 }
 
-/* 同一份计算的别名：sidebar.js 判定「当前小节」时也用它，
-   两处坐标必须同源——侧栏亮的那一节与锚点落到的位置才会一致。
-   名字对不上时（调用方写 anchorTop、这里叫 anchorFlowTop），
-   侧栏每滚一下就抛「anchorTop is not defined」，
-   整条锚点跳转与侧栏高亮一起失效。 */
-function anchorTop(el) {
-  return anchorFlowTop(el);
-}
+/* sidebar.js 判定「当前小节」时也用 anchorFlowTop，两处坐标同源——
+   侧栏亮的那一节与锚点落到的位置才会一致。名字只有这一个：
+   早前调用方写 anchorTop、这里叫 anchorFlowTop，每滚一下就抛
+   「anchorTop is not defined」，锚点跳转与侧栏高亮一起失效。 */
 
 /* 滚到锚点目标。落点与 CSS 的 scroll-margin-top 对齐（顶栏 + 88px = 144px），
    让目标停在吸顶条之下，和浏览器原生锚点落点一致，但不受 sticky 干扰。

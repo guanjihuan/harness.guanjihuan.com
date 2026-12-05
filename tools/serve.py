@@ -23,11 +23,17 @@ ROOT = repo_root()
 DIST = os.path.join(ROOT, 'dist')
 
 
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    """不往控制台刷请求日志：审计工具的输出要干净。"""
+
+    def log_message(self, *args, **kwargs):
+        pass
+
+
 def start():
     if not os.path.isfile(os.path.join(DIST, 'index.html')):
         raise FileNotFoundError('dist/index.html 不存在，先运行 python build.py')
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=DIST)
-    handler.log_message = lambda *a, **k: None
+    handler = functools.partial(QuietHandler, directory=DIST)
     httpd = socketserver.TCPServer(('127.0.0.1', 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, 'http://127.0.0.1:%d' % httpd.server_address[1]

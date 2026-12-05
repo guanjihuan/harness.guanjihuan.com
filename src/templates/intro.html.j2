@@ -41,7 +41,7 @@
 {% endif %}
     <div class="volmap-rows">
 {% for c in site.volmap.vrows %}
-      <a class="vrow" href="#vol-{{ c.vol }}" aria-label="跳到{{ c.short }}" style="--vc:var(--vol-{{ c.vol }});--vcb:var(--volbg-{{ c.vol }})">
+      <a class="vrow" href="#vol-{{ c.vol }}" aria-label="跳到{{ c.title }}" style="--vc:var(--vol-{{ c.vol }});--vcb:var(--volbg-{{ c.vol }})">
         <span class="vg">{{ c.glyph }}</span>
         <span class="vt">{{ c.title }}</span>
         <span class="vmain"><span class="vq">第{{ c.cn }}问 · {{ c.q }}</span><span class="vd">{{ c.desc }}</span></span>

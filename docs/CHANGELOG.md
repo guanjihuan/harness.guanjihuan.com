@@ -1,6 +1,6 @@
 # 设计演进史
 
-逐轮改动明细见 git 历史；压缩前的最近一版可用 `git show 83c15fd^:docs/CHANGELOG.md` 查看。当前结构与维护约定见 [README](../README.md)。
+本仓库的 git 历史只有两个提交，逐轮改动明细不在这里；下表按阶段记结果。当前结构与维护约定见 [README](../README.md)。
 
 ## 大事记
 

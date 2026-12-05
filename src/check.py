@@ -14,13 +14,13 @@ setup()
 
 from derive import EXPECTED_VOL_ORDER, STAT_SOURCES
 from render.content import load_all_principles, load_yaml, read
-from render.reflinks import build_name_index
+from render.reflinks import APX_ANCHORS as APX_ANCHOR_BY_LETTER, build_name_index
 
 VOL_PREFIX = {'dao': '目标', 'fa': '边界', 'shu': '方法', 'qi': '兜底', 'shi': '趋势'}
-APX_ANCHORS = {'apx-quote', 'apx-term', 'apx-prompt', 'apx-src'}
-# 附录组的字母写法 ↔ 锚点：正文里常写「附D」，模板里是 #apx-src
-APX_GROUP_BY_LETTER = {'A': 'apx-quote', 'B': 'apx-term',
-                        'C': 'apx-prompt', 'D': 'apx-src'}
+# 附录组的字母写法 ↔ 锚点：正文里常写「附D」，模板里是 #apx-src。
+# 映射只有一份（reflinks.py）：构建转链与这里的校验用的是同一张表。
+APX_GROUP_BY_LETTER = dict(APX_ANCHOR_BY_LETTER)
+APX_ANCHORS = set(APX_GROUP_BY_LETTER.values())
 # evi / aside 的标签词表：只允许这三种，避免标签语义漂移
 EVI_LABELS = {'实践', '延伸', '边界'}
 # 附C 每个提示词必须包含的固定槽位
@@ -35,6 +35,19 @@ def main():
     volumes = load_yaml('content/volumes.yaml')
     appendix = load_yaml('content/appendix.yaml')
     site = load_yaml('content/site.yaml')
+
+    # 必填字段缺了先补空串：后面的检查都按 p['id'] / v['groups'] 直接取，
+    # 缺一个字段不该让校验器自己抛 KeyError（1a / 4a 会把它报成错误）。
+    for p in principles:
+        for key in ('id', 'no', 'title', 'short', 'summary', 'volume', 'group'):
+            if p.get(key) is None:
+                p[key] = ''
+    for v in volumes:
+        for key in ('id', 'glyph', 'short', 'title'):
+            if v.get(key) is None:
+                v[key] = ''
+        if v.get('groups') is None:
+            v['groups'] = []
 
     by_id = {p['id']: p for p in principles}
     # 编号 → id：「目标01」与「d01」互转，术语表 / 附录 / 正文引用都走它
@@ -51,6 +64,14 @@ def main():
     dup = {i for i in ids if ids.count(i) > 1}
     if dup:
         errors.append('重复的 id: %s' % ', '.join(sorted(dup)))
+
+    # 1a. frontmatter 必填字段。缺了不会报「哪张卡缺什么」，只会在渲染时
+    #     抛 KeyError，或把空值印到页面上——这里先拦下。
+    for p in principles:
+        for key in ('id', 'no', 'title', 'short', 'summary', 'volume', 'group'):
+            if not str(p[key]).strip():
+                errors.append('%s 缺少 frontmatter 字段 %s（必填）'
+                              % (p['id'] or '（无 id）', key))
 
     # 1b. 废除字段不再出现：nav 曾是侧栏导航名（现由 short 承担），
     #     无任何消费者——写它只会让人以为改它有效。发现即报，防回潮。
@@ -98,7 +119,19 @@ def main():
     # 计数（按 volume 统计）与渲染（按 g.cards 渲染）就会分叉。
     actual = {}
     for v in volumes:
+        # 4a. 卷的必填字段：模板直接取 glyph / title，缺了会抛 KeyError
+        #     （short 由 8 段检查）
+        for key in ('id', 'glyph', 'title'):
+            if not str(v[key]).strip():
+                errors.append('卷 %s 缺少 %s（必填）' % (v['id'] or '（无 id）', key))
+        if v['id'] != 'apx' and not v['groups']:
+            errors.append('卷 %s 没有任何分组' % v['id'])
         for g in v['groups']:
+            # 全站单列（第七十九轮起）：容器只有 cards 一种。写成 card / grid
+            # 时页面不报错，只是整组没有样式。
+            if g.get('container') != 'cards':
+                errors.append('卷 %s 的组 %s 的 container 是 %r——全站单列，容器一律写 cards'
+                              % (v['id'], g.get('id'), g.get('container')))
             for cid in g.get('cards', []):
                 if cid in grouped:
                     errors.append('%s 出现在多个分组' % cid)
@@ -182,12 +215,24 @@ def main():
             if b['type'] == 'map':
                 n = len(b.get('items') or [])
                 # cols 显式给了列数（紧凑变体）就按它核；缺省 5 项五列。
+                # 样式只有默认五列与 map-3 两种（cards.css），别的数字没有
+                # 对应的类名，写了也白写。
                 declared = b.get('cols')
-                cols = int(declared) if str(declared or '').isdigit() else MAP_COLS
+                if declared is not None and str(declared) != '3':
+                    errors.append(
+                        '%s 的 map 块写了 cols: %r——样式只有默认五列与 cols: 3 两种'
+                        '（cards.css）' % (p['id'], declared))
+                cols = 3 if str(declared) == '3' else MAP_COLS
                 if n != cols:
                     errors.append(
                         '%s 的 map 块有 %d 项，但样式按 %d 列排（cards.css）——'
                         '项数改了要同步改列数（或写 cols）' % (p['id'], n, cols))
+            if b['type'] == 'ratio':
+                for it in (b.get('items') or []):
+                    if it.get('cls') not in ('r5', 'r95'):
+                        errors.append(
+                            '%s 的 ratio 块有未知宽度类 %r——样式只定义了 r5 / r95'
+                            '（cards.css）' % (p['id'], it.get('cls')))
 
     # 8. 逻辑骨架：每条原则都要说清自己的位置，每卷都要有问句与内部逻辑
     for p in principles:
@@ -417,6 +462,8 @@ def main():
         for tag in r.get('tags', []):
             tagged_principles.add(tag)
     for p in principles:
+        if not p['id']:
+            continue          # 缺 id 的卡由 1a 报，这里读不了文件
         txt = read('content/principles/%s.md' % p['id'])
         if '附D' not in txt:
             continue
@@ -464,11 +511,28 @@ def main():
 
     # 14. 侧栏序列的锚点必须存在（书卷模式侧栏由构建派生，只校验
     #     附录组的锚点对齐 site.yaml 与模板——模板里渲染成 id，两处须同源）
-    for g in (site.get('appendix', {}).get('groups') or []):
+    apx_groups = site.get('appendix', {}).get('groups') or []
+    for g in apx_groups:
         rid = (g.get('href') or '').lstrip('#')
+        no = str(g.get('no') or '')
         if rid not in APX_ANCHORS:
             errors.append('附录侧栏组「%s」的锚点 %s 不在已知附录锚点中'
-                          % (g.get('no'), g.get('href')))
+                          % (no, g.get('href')))
+        # 组名「附A」与锚点必须对上：写成 附A → #apx-term 时，侧栏与正文里
+        # 「见附A」的转链都指到术语表去了。
+        letter = no[-1:] if no.startswith('附') else ''
+        if letter in APX_GROUP_BY_LETTER and APX_GROUP_BY_LETTER[letter] != rid:
+            errors.append('附录侧栏组「%s」的锚点 %s 与字母不符（附%s 应为 #%s）'
+                          % (no, g.get('href'), letter, APX_GROUP_BY_LETTER[letter]))
+    # 四个附录组一个都不能少：少了侧栏缺一条，模板也会少渲染一节
+    listed = {(g.get('href') or '').lstrip('#') for g in apx_groups}
+    labels = site.get('appendix', {}).get('labels') or {}
+    for letter, anchor in sorted(APX_GROUP_BY_LETTER.items()):
+        if anchor not in listed:
+            errors.append('附录组 附%s（#%s）没有出现在 site.yaml 的 appendix.groups 里'
+                          % (letter, anchor))
+        if not (labels.get(anchor) or {}).get('text'):
+            errors.append('site.yaml 的 appendix.labels 缺少 %s 的标题' % anchor)
 
     # 15. evi / aside 的标签只能取三种，避免标签语义漂移
     for p in principles:
@@ -614,10 +678,10 @@ def main():
                 no = pfx + seg[1]
                 if no not in no_to_id:
                     errors.append('%s 引用的编号 %s 不存在' % (where, no))
-        # 「附D」「附录 C」：四组附录锚点必须真实存在
-        for m in re.finditer(r'附(?:录)?\s*([A-D])', text):
-            if m.group(1) not in APX_GROUP_BY_LETTER:
-                errors.append('%s 引用的附录组「附%s」不存在' % (where, m.group(1)))
+        # 「附D」「附录 C」只认 A–D 四个组（与 reflinks 转链同一张表），字母
+        # 与锚点的对应由 14 段守着。正文里若写了「附E」，转链与这里都当普通
+        # 文字——新增附录组时三处要一起改：appendix.yaml 的 groups、模板里的
+        # 小节 id、reflinks.APX_ANCHORS。
         # 明确的名称指引也要闭合：包括「见甲篇『A』与乙篇『B』」整串。
         # 普通引文（「实践」「高度」）不在这里报错；只有作者明确写了
         # 「见 / 参照 / 由……推出」，查不到名称才说明改名留下了死路。

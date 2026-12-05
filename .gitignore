@@ -3,3 +3,6 @@ src/render/__pycache__/
 tools/__pycache__/
 __pycache__/
 .vscode/settings.json
+# 过程产物只留磁盘：截图（shots_new.py 的输出）与调研草稿
+shots/current/
+tools/research/

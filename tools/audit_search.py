@@ -14,7 +14,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from console import setup
-from serve import ROOT
 import serve
 
 setup()
@@ -39,7 +38,7 @@ async def run(base):
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width': 1440, 'height': 900})
-        await pg.goto(base + '/index.html', wait_until='networkidle')
+        await pg.goto(base + '/index.html', wait_until='load')
 
         # 搜索词不写死：写死的词会在改稿后测错东西却仍显示通过（教训表第一条）。
         # 从产物现场取一张卡片标题里的连续中文片段——标题是卡的「官方名」，
@@ -83,7 +82,7 @@ async def run(base):
         if not (r['cards'] and r['idxrow']):
             bad.append('搜索「%s」应命中卡片与总表行，实测 卡%d/行%d'
                        % (term, r['cards'], r['idxrow']))
-        if not any(v in r['res'] for v in ('项',)):
+        if '项' not in r['res']:
             bad.append('结果面板应报「N 项」，实测 %r' % r['res'])
 
         # --- 高亮片段是否都来自本次搜索词 ---

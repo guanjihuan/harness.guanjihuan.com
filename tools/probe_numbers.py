@@ -16,7 +16,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from console import setup
-from serve import ROOT
 import serve
 
 setup()
@@ -31,9 +30,9 @@ async def main():
             b = await p.chromium.launch()
             for w in WIDTHS:
                 pg = await b.new_page(viewport={'width': w, 'height': 900})
-                await pg.goto(base + '/index.html', wait_until='networkidle')
+                await pg.goto(base + '/index.html', wait_until='load')
                 await pg.evaluate("() => localStorage.clear()")
-                await pg.reload(wait_until='networkidle')
+                await pg.reload(wait_until='load')
                 # 全部页面可见：隐藏元素的 rect 是 0，量不到宽度
                 await pg.evaluate("""() => {
                     [...document.querySelectorAll('.page[data-page]')].forEach(s => {

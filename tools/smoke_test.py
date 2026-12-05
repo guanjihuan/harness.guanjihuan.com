@@ -449,10 +449,7 @@ async def probe(page, url):
 
     # 6. 锚点跳转（五卷地图）：从序页点地图行 → 落到对应卷页。
     #    reload 后恢复了上次所在页（localStorage），先回到首页再点。
-    await page.evaluate("() => window.__pager.setContinuous(false)")
-    await page.evaluate("() => { const s = document.querySelector('.page[data-page]'); window.__pager.setContinuous(false); }")
     await page.evaluate("() => history.replaceState(null, '', '#hero')")
-    await page.evaluate("() => window.__pager.setContinuous(false)")
     await page.reload(wait_until='load')
     await page.wait_for_selector('#d01', state='attached')
     await page.evaluate('window.scrollTo(0,0)')
@@ -1033,6 +1030,11 @@ async def main():
         b = await p.chromium.launch()
         errs = []
         pg = await b.new_page(viewport={'width': 1440, 'height': 900})
+        # 页面带一个第三方访客统计脚本，与被测行为无关：断网或对方不可达时
+        # 它会在控制台留下一条加载失败，「页面报错」断言就红了。测试里把它
+        # 换成空脚本，测试结果只取决于产物本身。
+        await pg.route('**/stats.guanjihuan.com/**', lambda route: route.fulfill(
+            status=200, content_type='application/javascript', body=''))
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         got = await probe(pg, base + '/index.html')

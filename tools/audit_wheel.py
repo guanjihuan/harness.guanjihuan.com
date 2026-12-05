@@ -13,7 +13,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from console import setup
-from serve import ROOT
 import serve
 
 setup()
@@ -45,7 +44,7 @@ async def run_touch(browser, base):
         has_touch=True, is_mobile=True, device_scale_factor=2)
     try:
         pg = await ctx.new_page()
-        await pg.goto(base + '/index.html', wait_until='networkidle')
+        await pg.goto(base + '/index.html', wait_until='load')
         await pg.wait_for_timeout(300)
         cdp = await ctx.new_cdp_session(pg)
 
@@ -200,7 +199,7 @@ async def run(base):
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width': 1440, 'height': 900})
-        await pg.goto(base + '/index.html', wait_until='networkidle')
+        await pg.goto(base + '/index.html', wait_until='load')
         await pg.wait_for_timeout(300)
 
         async def wheel(y, n=1, gap=60):
@@ -309,7 +308,7 @@ async def run(base):
         print('搜索中滚动 →', r, '(期望不变：', before, ')；paged =', body_paged)
         ok &= (r == before and not body_paged)
 
-        # --- 9. 清搜索回到原页，滚轮恢复 ---
+        # --- 8. 清搜索回到原页，滚轮恢复 ---
         await pg.click('#sClear')
         await pg.wait_for_timeout(300)
         body_paged = await pg.evaluate("document.body.classList.contains('paged')")
@@ -317,7 +316,7 @@ async def run(base):
         print('清搜索后 →', r, 'paged =', body_paged, '(期望回到搜索前页', before, '、分页恢复)')
         ok &= (body_paged and r == before)
 
-        # --- 10. 末页页底续下滚：无事发生 ---
+        # --- 9. 末页页底续下滚：无事发生 ---
         await pg.evaluate("location.hash='#pg-apx'")
         await pg.wait_for_timeout(400)
         await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
@@ -328,7 +327,7 @@ async def run(base):
         print('末页页底续下滚 →', r, '(期望 pg-apx：无处可翻)')
         ok &= (r == 'pg-apx')
 
-        # --- 11. 反向滚动打断累计：下滚一格、上滚一格、再下滚一格——不翻 ---
+        # --- 10. 反向滚动打断累计：下滚一格、上滚一格、再下滚一格——不翻 ---
         await pg.evaluate("location.hash='#pg-vol-dao'")
         await pg.wait_for_timeout(400)
         await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
@@ -341,7 +340,7 @@ async def run(base):
         print('反向打断后单格 →', r, '(期望 pg-vol-dao：累计被反向清零)')
         ok &= (r == 'pg-vol-dao')
 
-        # --- 12. 侧栏上滚不翻页：侧栏滚到头继续滚，主文档不动 ---
+        # --- 11. 侧栏上滚不翻页：侧栏滚到头继续滚，主文档不动 ---
         await pg.evaluate("document.querySelector('.sidebar').scrollTop = 1e9")
         await pg.wait_for_timeout(100)
         await pg.evaluate("window.scrollTo(0, 0)")

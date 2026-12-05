@@ -1,6 +1,6 @@
 /* ============ 分页：一卷一页，卷内滚动 ============ */
-/* 页面元数据在 src/sitebuild.py 的 pages 中构建；模板把内容切成
-   <section class="page" data-page="pg-…">，这里只管切换与状态。
+/* 模板把内容切成 <section class="page" data-page="pg-…">（序 → 五卷各一页
+   → 附录一页），这里只管切换与状态。
    三种模式：
    - 分页（默认）：同一时刻只显示一页；侧栏 + 键盘 ←/→ + 每页页脚 + 滚轮
      或触屏滑动（滚到页边界继续同向操作即翻页，见下方「边界续滚」）负责翻页。
@@ -57,8 +57,17 @@
     pendingAnchor = null;
     cur = i;
     apply();
-    /* 切页即回到页首：分页的意义就是「每页从干净的一屏开始」 */
-    if (changed && !(opts && opts.keepScroll)) window.scrollTo(0, 0);
+    /* 切页即回到页首：分页的意义就是「每页从干净的一屏开始」。
+       必须 instant：html{scroll-behavior:smooth} 会把 window.scrollTo(0, 0)
+       变成动画——新页比旧页高时，浏览器先按旧 scrollY 摆位（不夹），
+       再花半秒从那个不相干的位置滚回页首（实测 dao→fa：1500 → 0）。 */
+    if (changed && !(opts && opts.keepScroll)) {
+      try {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } catch (err) {
+        window.scrollTo(0, 0);
+      }
+    }
     /* 切页落位提示：给刚亮起的页挂一个一次性入场类，CSS 播一段
        短促的淡入（仅 opacity，不用 transform——transform 会让页内的
        吸顶组标题在动画期间失去吸附）。animationend 自摘；
@@ -479,12 +488,18 @@
     /* 目标不在当前页（或处于连续视图）：先切页再滚过去。
        浏览器原生的锚点滚动只此一回、且发生在目标还被 hidden 挡着的
        时候——切页改变了文档流（其余页收起），必须自己重新滚一次。
-       内容层无折叠，切页本身不再引起二次布局变化，一次就位。 */
-    if (wasContinuous || continuous || i !== cur || firstLoad) {
+       内容层无折叠，切页本身不再引起二次布局变化，一次就位。
+       跨页跳转用 instant：旧 scrollY 属于另一页，新页比旧页高时浏览器
+       不夹它，smooth 会从那个不相干的位置滑到落点（与 show() 同一问题）。
+       同一页内的跳转保持 smooth——那里才有「从哪来」的语义。 */
+    var pageChanged = i !== cur;
+    if (wasContinuous || continuous || pageChanged || firstLoad) {
       continuous = false;
       cur = i;
       apply();
-      afterNativeAnchorScroll(function () { scrollToAnchor(el, { instant: !!firstLoad }); });
+      afterNativeAnchorScroll(function () {
+        scrollToAnchor(el, { instant: !!firstLoad || pageChanged });
+      });
     } else if (byUser) {
       /* 同一页内的锚点跳转：浏览器自己会滚，但分组标题是 position:sticky，
          原生锚点滚动把目标解析成「吸住之后的位置」——点第一组却停在上一组
