@@ -214,11 +214,9 @@ a.ref:hover{color:var(--accent)}
   border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
 }
 .ref-item .ru a:hover{border-bottom-color:var(--accent)}
-/* 链接间的「·」分隔符：构建期写成 nbsp+「·」（见 src/sitebuild.py
-   的 _bind_ru_sep）——
-   分隔符贴住前一条链接的行尾，折行永远落在分隔符之后的空格上，
-   下一行以链接开头；「·」不会孤悬行首。 */
-.ref-item .ru .sep{white-space:nowrap}
+/* 链接间的「·」分隔符由构建期写成 nbsp+「·」（见 src/sitebuild.py 的
+   _bind_ru_sep）：分隔符贴住前一条链接的行尾，折行永远落在分隔符之后的
+   空格上，下一行以链接开头；「·」不会孤悬行首。这里没有对应的样式规则。 */
 /* 标注说明：不是外部出处，不计入「依据」条数，单独一条讲清标注约定。
    行宽不设上限，宽度随容器走。 */
 .ref-note{

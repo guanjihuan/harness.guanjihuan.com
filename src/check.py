@@ -12,6 +12,7 @@ from console import setup
 
 setup()
 
+import i18n
 from derive import EXPECTED_VOL_ORDER, STAT_SOURCES
 from render.content import load_all_principles, load_yaml, read
 from render.reflinks import (APX_ANCHORS as APX_ANCHOR_BY_LETTER, NUM,
@@ -19,15 +20,21 @@ from render.reflinks import (APX_ANCHORS as APX_ANCHOR_BY_LETTER, NUM,
 # 块类型表与 gap / 颜色白名单：与渲染器同一份，不在这里另抄一遍
 from render.blocks import FORMULA_PART_TYPES, RENDERERS, _COLOR_RE, _GAP_RE
 
-VOL_PREFIX = {'dao': '目标', 'fa': '边界', 'shu': '方法', 'qi': '兜底', 'shi': '趋势'}
+# 词表与卷前缀只写在 i18n 里（config('zh') 不读英文内容，中文校验不依赖
+# 英文稿）：标签、提示词槽位、出处类型、时效格式原先在这里各抄一份，
+# 改词表要改两处，漏一处就出现「构建认这个词、校验不认」。
+ZH = i18n.config('zh')
+VOL_PREFIX = i18n.ZH_VOL_PREFIX
+# 卷 id → 卡片 id 的前缀字母：q01 必须挂在兜底篇（qi）
+VOL_ID_PREFIX = {'dao': 'd', 'fa': 'f', 'shu': 's', 'qi': 'q', 'shi': 't'}
 # 附录组的字母写法 ↔ 锚点：正文里常写「附D」，模板里是 #apx-src。
 # 映射只有一份（reflinks.py）：构建转链与这里的校验用的是同一张表。
 APX_GROUP_BY_LETTER = dict(APX_ANCHOR_BY_LETTER)
 APX_ANCHORS = set(APX_GROUP_BY_LETTER.values())
 # evi / aside 的标签词表：只允许这三种，避免标签语义漂移
-EVI_LABELS = {'实践', '延伸', '边界'}
+EVI_LABELS = set(ZH['labels'])
 # 附C 每个提示词必须包含的固定槽位
-PROMPT_SLOTS = ('目标', '边界', '交付格式', '验收标准')
+PROMPT_SLOTS = ZH['slots']
 
 
 def main():
@@ -92,7 +99,6 @@ def main():
             errors.append('principles/%s 的文件名不是任何卡片的 id（文件名须=id）' % fn)
 
     # 2. 编号与 id 一致（id 前缀 <-> 卷前缀 <-> 编号三者互相钉死）
-    ID_TO_VOL = {v: k for k, v in VOL_PREFIX.items()}   # 目标→dao …
     for p in principles:
         if len(p['id']) < 2 or p['id'][0] not in 'dfsqt':
             errors.append('%s: id 前缀非法（须为 d/f/s/q/t + 两位数字）' % p['id'])
@@ -107,8 +113,8 @@ def main():
             if not p['no'].startswith(want):
                 errors.append('%s: 编号 %s 与卷 %s 不符' % (p['id'], p['no'], p['volume']))
             # id 前缀 <-> 卷：q01 必须挂在兜底篇（qi），不能挂在别的卷
-            if ID_TO_VOL.get(want) and p['id'][0] != {'dao': 'd', 'fa': 'f',
-                    'shu': 's', 'qi': 'q', 'shi': 't'}.get(p['volume']):
+            if (p['volume'] in VOL_ID_PREFIX
+                    and p['id'][0] != VOL_ID_PREFIX[p['volume']]):
                 errors.append('%s: id 前缀 %s 与卷 %s 不符（前缀须与卷一致）'
                               % (p['id'], p['id'][0], p['volume']))
 
@@ -438,11 +444,7 @@ def main():
     #       附D 是「可核查清单」：读者要能一眼分出这条是同行评审、
     #       官方政策、媒体报道还是轶事——来源分量不同，混在一列里
     #       清单就没有筛选功能。类型写错比不写更糟，故用词表卡住。
-    REF_KINDS = {
-        '同行评审研究', '元分析', '综述与专著', '研究报告', '预印本', '官方政策',
-        '厂商公告', '媒体报道', '公开演讲与访谈', '轶事与史料', '实务教程',
-        '通俗读物',
-    }
+    REF_KINDS = set(ZH['kinds'])
     for i, r in enumerate(appendix['refs']):
         k = r.get('kind')
         if not k:
@@ -456,7 +458,7 @@ def main():
     # 11b3. 附D 的时效标注：已填写的 as_of 必须符合「YYYY 年 M 月」。
     #        是否需要标注由内容审查决定；静态文献（论文、专著、官方政策）
     #        通常不填。这里只校验格式，不推断哪些条目必须填写。
-    _AS_OF_RE = re.compile(r'^\d{4} 年 \d{1,2} 月$')
+    _AS_OF_RE = re.compile(ZH['as_of'])
     for i, r in enumerate(appendix['refs']):
         a = r.get('as_of')
         if a is not None and not _AS_OF_RE.match(str(a)):

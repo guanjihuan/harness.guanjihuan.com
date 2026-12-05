@@ -58,6 +58,14 @@ class Patterns:
         self.series_tail = r'(?:%s%s?%s)+' % (sep, vol, NUM)
         self.full_re = re.compile(r'%s%s%s' % (vol, self.gap, NUM))
         self.series_re = re.compile(r'(%s%s%s)(%s)' % (vol, self.gap, NUM, self.series_tail))
+        # 转链用的形状：前缀与数字之间一律允许空白，中文「方法 09」也认。
+        # 校验仍用上面那一份（中文不带空格）：校验若也认空格，「趋势 20 年」
+        # 「方法 3 步」这类行文会被误报成死引用。转链多认一种写法没有代价——
+        # 查不到就原样留在文字里，不会变成死链。check.py 的注释写的就是这个
+        # 分工（「带空格的写法只交给转链」），此前转链其实并不认。
+        self.link_full_re = re.compile(r'%s\s*%s' % (vol, NUM))
+        self.link_series_re = re.compile(r'(%s\s*%s)(%s)'
+                                         % (vol, NUM, self.series_tail))
         self.seg_re = re.compile(r'%s(%s?%s)' % (sep, vol, NUM))
         self.apx_re = re.compile(apx)
         self.name_re = re.compile(name)
@@ -209,7 +217,7 @@ def make_linker(no2id, name2id=None, pat=None):
         # 快速判定：这段里有没有需要处理的东西。名称路标也算——
         # 正文改写成名称之后，一段里往往只有「见『某某』」而没有编号，
         # 早退条件若只看编号与附组，名称路标就永远轮不到被处理。
-        # 编号与前缀之间允许一个空格（「目标 01」），与 full_re 同一形状。
+        # 编号与前缀之间允许空白（「目标 01」），形状见 link_full_re。
         if not pat.quick_re.search(html):
             return html
         out = []
@@ -220,9 +228,9 @@ def make_linker(no2id, name2id=None, pat=None):
                 out.append(seg)
                 continue
             stash.clear()           # 每段独立，占位符不跨段
-            seg = pat.series_re.sub(lambda m: stash.append(
+            seg = pat.link_series_re.sub(lambda m: stash.append(
                 expand_series(m)) or PLACE.format(len(stash) - 1), seg)
-            seg = pat.full_re.sub(link_full, seg)
+            seg = pat.link_full_re.sub(link_full, seg)
             seg = pat.apx_re.sub(link_apx, seg)
             seg = _link_names(seg, name2id, pat)
             seg = re.sub(r'\x01(\d+)\x02', lambda m: stash[int(m.group(1))], seg)

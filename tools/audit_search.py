@@ -49,7 +49,7 @@ async def run(b, base):
     # --- 搜索：观察哪些块被隐藏 ---
     await pg.fill('#searchInput', term)
     await pg.wait_for_timeout(500)
-    r = await pg.evaluate("""() => {
+    r = await pg.evaluate("""(term) => {
       const q = s => { const e=document.querySelector(s); return e ? e.style.display||'shown' : 'MISSING'; };
       const vis = s => Array.from(document.querySelectorAll(s)).filter(e=>e.style.display!=='none').length;
       return {
@@ -66,8 +66,20 @@ async def run(b, base):
         orphanCards: Array.from(document.querySelectorAll('.card')).filter(e =>
           e.style.display !== 'none' && e.closest('.volume')
           && e.closest('.volume').style.display === 'none').length,
+        /* 序章三节各自留不留：节内被过滤标为可见的命中块数、标题是否命中 */
+        hero: ['#volmap', '#howto', '#index'].map(sel => {
+          const s = document.querySelector(sel);
+          if (!s) return {sel, missing: true};
+          const label = s.querySelector(':scope > .group-label');
+          const blocks = Array.from(s.querySelectorAll(
+            '.card, .qcard, .term, .pl-item, .banner, .ref-item, .hero, .how-card,' +
+            ' .vrow, .idx-row, .axioms, .chain-lead, .chain-note, .ref-note'));
+          return {sel, shown: s.style.display !== 'none',
+                  vis: blocks.filter(e => e.style.display !== 'none').length,
+                  labelHit: !!label && label.textContent.toLowerCase().includes(term.toLowerCase())};
+        }),
       };
-    }""")
+    }""", term)
     print('搜索「%s」:' % term, r)
     # 有命中：无结果面板隐藏，卡片与总表行仍可见，结果文本含计数
     if r['noHit'] != 'none':
@@ -88,6 +100,18 @@ async def run(b, base):
     if r['orphanCards']:
         bad.append('搜索「%s」有 %d 张命中的卡片所在的卷被整卷隐藏'
                    % (term, r['orphanCards']))
+    # 序章三节（#volmap / #howto / #index）的去留必须与命中一致：
+    # 藏着却含可见命中块 = 计数照报、屏幕上一处都找不到；留着却什么都不剩
+    # = 空标题。这两节原先只打印不断言，只核了 #index。
+    for h in r['hero']:
+        if h.get('missing'):
+            bad.append('产物里找不到 %s' % h['sel'])
+            continue
+        want = h['vis'] > 0 or h['labelHit']
+        if h['shown'] != want:
+            bad.append('搜索「%s」时 %s %s，但节内可见命中块 %d 个、标题%s命中'
+                       % (term, h['sel'], '显示' if h['shown'] else '隐藏',
+                          h['vis'], '有' if h['labelHit'] else '无'))
 
     # --- 高亮片段是否都来自本次搜索词 ---
     # 探针词取自卡片标题，命中时必然有高亮；mark 为 0 说明高亮整体失效，

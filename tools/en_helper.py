@@ -22,7 +22,6 @@ import yaml
 
 import i18n
 from render.content import PRINCIPLES_DIR, FrontLoader, load_all_principles, load_yaml
-from render.reflinks import build_name_index
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -33,7 +32,7 @@ def glossary():
     return i18n.glossary()
 
 
-def en_no(zh_no, gloss=None):
+def en_no(zh_no):
     """「目标01」→「Goals 01」。"""
     return i18n.en_no(zh_no)
 
@@ -42,7 +41,6 @@ def _names(gloss):
     """中文登记名 → (英文名, 是否原则)。"""
     zh = load_all_principles()
     apx = load_yaml('content/appendix.yaml')
-    idx, _ = build_name_index(zh, apx.get('terms') or [])
     out = {}
     for p in zh:
         g = gloss['principles'][p['id']]
@@ -51,14 +49,14 @@ def _names(gloss):
     for t in apx['terms']:
         if t['name'] not in out:
             out[t['name']] = (gloss['terms'][t['id']], False)
-    return idx, out
+    return out
 
 
 def brief(ids):
     gloss = glossary()
     zh = {p['id']: p for p in load_all_principles()}
     apx = load_yaml('content/appendix.yaml')
-    _, names = _names(gloss)
+    names = _names(gloss)
     for pid in ids:
         p = zh[pid]
         g = gloss['principles'][pid]
@@ -67,7 +65,7 @@ def brief(ids):
         print('=' * 70)
         print('%s  ←  content/principles/%s.md' % (pid, pid))
         print('  no: %s   volume: %s   group: %s%s'
-              % (en_no(p['no'], gloss), p['volume'], p['group'],
+              % (en_no(p['no']), p['volume'], p['group'],
                  '   star: true' if p.get('star') else ''))
         print('  title: %s' % g['title'])
         print('  short: %s' % g['short'])
@@ -121,11 +119,11 @@ def skeleton(part, out):
     apx = load_yaml('content/appendix.yaml')
     if part == 'quotes':
         rows = [{'text': 'TODO', 'vol': q['vol'], 'label': 'TODO',
-                 'refs': [en_no(r, gloss) for r in q['refs']]}
+                 'refs': [en_no(r) for r in q['refs']]}
                 for q in apx['quotes']]
     elif part == 'terms':
         rows = [{'id': t['id'], 'name': gloss['terms'][t['id']], 'vol': t['vol'],
-                 'refs': [{'no': en_no(r['no'], gloss), 'href': r['href']}
+                 'refs': [{'no': en_no(r['no']), 'href': r['href']}
                           for r in t['refs']],
                  'desc': 'TODO'} for t in apx['terms']]
     elif part == 'prompts':
@@ -136,10 +134,13 @@ def skeleton(part, out):
         rows = []
         for r in apx['refs']:
             item = {'title': 'TODO', 'kind': gloss['kinds'][r['kind']],
-                    'tags': [en_no(t, gloss) for t in r['tags']],
+                    'tags': [en_no(t) for t in r['tags']],
                     'body_html': 'TODO', 'ru_html': r['ru_html']}
             if r.get('as_of'):
                 m = re.match(r'(\d{4}) 年 (\d{1,2}) 月$', r['as_of'])
+                if not m:
+                    raise SystemExit('附D「%s」的 as_of 是 %r，不是「YYYY 年 M 月」'
+                                     % (r.get('title', ''), r['as_of']))
                 item['as_of'] = '%s %s' % (MONTHS[int(m.group(2)) - 1], m.group(1))
             rows.append(item)
     elif part == 'notes':

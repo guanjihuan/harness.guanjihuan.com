@@ -8,6 +8,7 @@
         ...
     finally:
         httpd.shutdown()
+        httpd.server_close()
 
 浏览器工具（冒烟测试 / 三道审计 / 截图 / 定点测量）用下面两个入口，
 不要再各自抄一遍启动与关闭：
@@ -105,3 +106,6 @@ async def session(base=None):
     finally:
         if httpd:
             httpd.shutdown()
+            # shutdown 只停 serve_forever 循环，不关监听套接字；少了这一句，
+            # 端口要等到进程退出才释放。
+            httpd.server_close()

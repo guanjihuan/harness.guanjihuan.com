@@ -46,7 +46,7 @@ shots/            截图和审计输出；排版基线 JSON 入库
 
 ```bash
 python verify.py               # 构建并依次跑完八道闸，任一失败即停
-python verify.py --quick       # 中英内容、两版 HTML/锚点、中文名称路标
+python verify.py --quick       # 中英内容、两版 HTML/锚点、两版名称路标
 python verify.py --no-build    # 产物已是最新时跳过构建
 ```
 
@@ -56,7 +56,7 @@ python verify.py --no-build    # 产物已是最新时跳过构建
 |---|---|---|
 | ① | `python build.py` | 中英两版内容校验与构建；只校验中文跑 `python src/check.py`，只校验英文跑 `python src/check_en.py` |
 | ② | `python tools/check_validity.py dist/index.html dist/en/index.html` | 两版 HTML 闭合、重复 id 与失效页内锚点 |
-| ③ | `python tools/audit_reflinks.py` | 中文已登记名称不得残留为不可点文本 |
+| ③ | `python tools/audit_reflinks.py` | 两版已登记名称不得残留为不可点文本；英文产物不得出现 `[[ ]]` |
 | ④ | `python tools/smoke_test.py` | 中文搜索、复制、主题、锚点、分页等行为 |
 | ⑤ | `python tools/smoke_en.py` | 英文搜索、翻页、语言切换、锚点延续与窄屏入口 |
 | ⑥ | `python tools/audit_search.py` | 搜索过滤与页面结构 |

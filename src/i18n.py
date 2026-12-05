@@ -10,7 +10,7 @@ dist/index.html（中文，默认）与 dist/en/index.html（英文）。
 import os
 import re
 
-from render.content import ROOT, load_all_principles, load_yaml
+from render.content import ROOT, load_yaml
 
 LANGS = ('zh', 'en')
 DEFAULT_LANG = 'zh'
@@ -43,11 +43,6 @@ def en_no(zh_no):
     return '%s %s' % (glossary()['volumes'][vol]['prefix'], m.group(2))
 
 
-def vol_prefix(lang):
-    return ZH_VOL_PREFIX if lang == 'zh' else {
-        v: g['prefix'] for v, g in glossary()['volumes'].items()}
-
-
 def config(lang):
     """一个语言的全部口径。界面文案不在这里（见 content/ui.yaml）。"""
     if lang == 'zh':
@@ -68,14 +63,12 @@ def config(lang):
             'group_ordinals': {1: '一', 2: '二', 3: '三', 4: '四', 5: '五',
                                6: '六', 7: '七'},
             'revised': lambda d: '%d 年 %d 月' % (d.year, d.month),
-            'vol_prefix': ZH_VOL_PREFIX,
             'labels': ('实践', '延伸', '边界'),
             'slots': ('目标', '边界', '交付格式', '验收标准'),
             'kinds': ('同行评审研究', '元分析', '综述与专著', '研究报告', '预印本',
                       '官方政策', '厂商公告', '媒体报道', '公开演讲与访谈',
                       '轶事与史料', '实务教程', '通俗读物'),
             'as_of': r'^\d{4} 年 \d{1,2} 月$',
-            'apx_mention': lambda letter: '附' + letter,
         }
     if lang != 'en':
         raise SystemExit('未知语言：%s' % lang)
@@ -93,12 +86,10 @@ def config(lang):
         'ordinals': {1: '1', 2: '2', 3: '3', 4: '4', 5: '5'},
         'group_ordinals': {i: str(i) for i in range(1, 8)},
         'revised': lambda d: d.strftime('%B %Y'),
-        'vol_prefix': vol_prefix('en'),
         'labels': tuple(g['labels'].values()),
         'slots': tuple(g['slots'].values()),
         'kinds': tuple(g['kinds'].values()),
         'as_of': r'^[A-Z][a-z]+ \d{4}$',
-        'apx_mention': lambda letter: 'Appendix ' + letter,
     }
 
 
@@ -140,19 +131,5 @@ def principles_dir(lang):
     return os.path.join(ROOT, config(lang)['content'], 'principles')
 
 
-def content_path(lang, name):
-    return os.path.join(config(lang)['content'], name)
-
-
-def load_content(lang):
-    """读一版的全部内容层：原则 / 卷 / 附录 / 站点。"""
-    c = config(lang)
-    return (load_all_principles(principles_dir(lang)),
-            load_yaml(content_path(lang, 'volumes.yaml')),
-            load_yaml(content_path(lang, 'appendix.yaml')),
-            load_yaml(content_path(lang, 'site.yaml')))
-
-
 __all__ = ['LANGS', 'DEFAULT_LANG', 'SITE_URLS', 'ZH_VOL_PREFIX', 'glossary', 'en_no',
-           'vol_prefix', 'config', 'ui_strings', 'ui_json', 'principles_dir',
-           'content_path', 'load_content']
+           'config', 'ui_strings', 'ui_json', 'principles_dir']

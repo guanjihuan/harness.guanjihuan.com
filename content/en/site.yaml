@@ -3,7 +3,7 @@
 meta:
   lang: en
   title: Principles and Practice of Agent Management · Agent Harness
-  description: 'Manage agents as AI employees: hand over execution that can be verified, proceed in small steps with exploration that is hard to verify, and keep goals, judgment and final sign-off with people. The site has five volumes — Goals, Boundaries, Methods, Harness, Trends — with sources and references.'
+  description: 'Manage agents as AI employees: hand over execution that can be verified, take exploration that is hard to verify in small steps, and keep goals, judgment and final sign-off with people. The site has five volumes — Goals, Boundaries, Methods, Harness, Trends — with sources and references.'
   author: 关济寰
   og_title: Principles and Practice of Agent Management · Agent Harness
   og_description: 'A set of principles: five volumes in one causal chain — Goals · Boundaries · Methods · Harness · Trends.'
@@ -16,7 +16,7 @@ meta:
 hero:
   h1: Goals · Boundaries · Methods · Harness · Trends
   sub_md: Principles and Practice of Agent Management · Agent Harness
-  thesis_md: 'Manage agents as **AI employees**: hand over execution that can be verified, and proceed in small steps with exploration that is hard to verify; goals, judgment, responsibility and final sign-off stay with people.'
+  thesis_md: 'Manage agents as **AI employees**: hand over execution that can be verified, and take exploration that is hard to verify in small steps; goals, judgment, responsibility and final sign-off stay with people.'
   lead_md: ''
   stats:
   - unit: items
@@ -63,7 +63,7 @@ volmap:
 howto:
   label: Three ways to read
   nav: Reading paths
-  # 英文按每条 2.6 分钟估：英文正文比中文长，逐词读一遍比中文慢。
+  # 英文按每条 2.35 分钟估：英文正文比中文长，逐词读一遍比中文慢。
   minutes_per_card: 2.35
   cards:
   - vol: dao

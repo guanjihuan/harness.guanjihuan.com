@@ -72,6 +72,18 @@ window.UI={{ ui_json | safe }};
 .searchbox{display:none!important}
 .page, .page[hidden]{display:block!important}
 .page-foot,.kbhint{display:none!important}
+/* 主题钮没有脚本就是死的，收掉。 */
+#themeBtn{display:none!important}
+@media (max-width:1020px){
+  /* 窄屏的目录是抽屉，靠脚本开合；没有脚本时抽屉开不了，目录钮也是死的。
+     收掉按钮，把目录放回正文上方的一段静态导航——无脚本时所有页都显示，
+     目录里的锚点照常可跳。 */
+  .menu-toggle{display:none!important}
+  .sidebar{position:static!important;transform:none!important;visibility:visible!important;
+    height:auto!important;width:auto!important;overflow:visible!important;
+    background:none!important;box-shadow:none!important;transition:none!important;
+    border-right:0;border-bottom:1px solid var(--line)}
+}
 </style>
 </noscript>
 <!-- 访客统计（自托管）：async 不阻塞渲染；双击本地打开（file://）

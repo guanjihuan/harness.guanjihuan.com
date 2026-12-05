@@ -50,24 +50,46 @@ async def run(base):
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
 
-        await pg.goto(base + '/en/index.html', wait_until='load')
-        counts = await pg.evaluate("""() => ({
+        # 五类内容的条数。两版用同一份脚本现场数，不写死数字：写死
+        # 「51/51/32/22/29」时，按 README 新增一条原则会让这道闸以「两版
+        # 不一致」的名义变红——两版其实都加了。
+        COUNT_JS = """() => ({
           cards: document.querySelectorAll('.card').length,
           quotes: document.querySelectorAll('.qcard').length,
           terms: document.querySelectorAll('.term').length,
           prompts: document.querySelectorAll('.pl-item').length,
           refs: document.querySelectorAll('.ref-item').length,
           lang: document.documentElement.lang,
-        })""")
+        })"""
+        KEYS = ('cards', 'quotes', 'terms', 'prompts', 'refs')
+
+        await pg.goto(base + '/en/index.html', wait_until='load')
+        counts = await pg.evaluate(COUNT_JS)
         check('英文页语言标记', counts['lang'] == 'en', counts['lang'])
-        singular = await pg.evaluate("""() => {
-          const el = document.querySelector('#g-shi-4 .gl-n');
-          return el ? el.textContent.replace(/\\s+/g, ' ').trim() : '';
-        }""")
-        check('英文计数单数形式', singular == '1 item', singular)
+        await pg.goto(base + '/index.html', wait_until='load')
+        zh_counts = await pg.evaluate(COUNT_JS)
         check('五类内容条数与中文版一致',
-              tuple(counts[k] for k in ('cards', 'quotes', 'terms', 'prompts', 'refs'))
-              == (51, 51, 32, 22, 29), counts)
+              tuple(counts[k] for k in KEYS) == tuple(zh_counts[k] for k in KEYS)
+              and all(counts[k] for k in KEYS),
+              {'en': [counts[k] for k in KEYS], 'zh': [zh_counts[k] for k in KEYS]})
+        await pg.goto(base + '/en/index.html', wait_until='load')
+        # 单数形式：找出只有一张卡的组，不钉死某个组 id——钉死之后，那个组
+        # 增一张卡，检查会因为与英文无关的原因变红。
+        singular = await pg.evaluate("""() => {
+          const out = [];
+          document.querySelectorAll('.group-label').forEach(gl => {
+            let box = gl.nextElementSibling;
+            while (box && !box.classList.contains('cards')) box = box.nextElementSibling;
+            if (!box || box.querySelectorAll('.card').length !== 1) return;
+            const n = gl.querySelector('.gl-n');
+            if (n) out.push(n.textContent.replace(/\\s+/g, ' ').trim());
+          });
+          return out;
+        }""")
+        if singular:
+            check('英文计数单数形式', all(s == '1 item' for s in singular), singular)
+        else:
+            print('  · 英文计数单数形式：当前没有只有一张卡的组，无从检查')
 
         toggle = await pg.evaluate("""() => {
           const a = document.getElementById('langToggle');
@@ -101,6 +123,23 @@ async def run(base):
         await pg.wait_for_timeout(600)
         check('切回中文并落在同一原则', pg.url.endswith('/index.html#d03'), pg.url)
         check('中文页恢复', await pg.evaluate('document.documentElement.lang') == 'zh-CN')
+
+        # 连续视图也要跟着走：README 写明切换时保留当前锚点与 ?view=all。
+        # 只测锚点时，切换链接里漏掉 location.search 不会有任何一道闸变红。
+        await pg.goto(base + '/en/index.html?view=all#d03', wait_until='load')
+        await pg.wait_for_timeout(600)
+        href = await pg.get_attribute('#langToggle', 'href')
+        check('语言切换保留 ?view=all 与锚点',
+              href == '../index.html?view=all#d03', href)
+        await pg.click('#langToggle')
+        await pg.wait_for_load_state('load')
+        await pg.wait_for_timeout(600)
+        visible = await pg.evaluate(
+            "() => [...document.querySelectorAll('.page[data-page]')]"
+            ".filter(s => !s.hidden).length")
+        check('切回中文后仍是连续视图',
+              pg.url.endswith('/index.html?view=all#d03') and visible > 1,
+              {'url': pg.url, 'visiblePages': visible})
 
         # 英文页脚翻页由 pager.js 生成，文案必须来自 ui.yaml
         await pg.goto(base + '/en/index.html#hero', wait_until='load')

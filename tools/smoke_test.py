@@ -590,12 +590,16 @@ async def probe(page, url):
     out['sidebar_on_after_cycle'] = await page.evaluate(
         "() => document.querySelectorAll('.nav-group li a.on').length")
 
-    # 7c. 附D（原全站唯一默认收起的组）现在常显：搜索命中后条目仍可见
+    # 7c. 附D（原全站唯一默认收起的组）现在常显：搜索后只剩命中的条目可见。
+    # 原先只问「有没有任意一条可见」——附D 常显，这个问法几乎恒真：过滤
+    # 整体失效（条目一条都不藏）或把命中的一条也藏掉，都可能照旧通过。
+    # 现在要求：可见的条目每一条都含搜索词，且至少剩一条。
     await page.fill('#searchInput', 'Bandura')
     await page.wait_for_timeout(400)
     out['apx_src_hit_visible'] = await page.evaluate(
-        "() => [...document.querySelectorAll('.ref-item')]"
-        ".some(r => r.offsetHeight > 0)")
+        "() => { const vis = [...document.querySelectorAll('.ref-item')]"
+        ".filter(r => r.offsetHeight > 0);"
+        " return vis.length > 0 && vis.every(r => r.textContent.includes('Bandura')); }")
     await page.fill('#searchInput', '')
     await page.wait_for_timeout(400)
 
@@ -717,19 +721,26 @@ async def probe(page, url):
       location.hash = '#' + cards[cards.length - 1].id;
     }""")
     await _wait_scroll_settled(page)
-    await page.fill('#searchInput', 'zzzznotfound')
-    await page.wait_for_timeout(500)
-    await page.fill('#searchInput', '')
-    await page.wait_for_timeout(600)
-    out['clear_search_scroll'] = await page.evaluate("""() => {
-      const pg = document.querySelector('.page[data-page]:not([hidden])');
-      if (!pg) return {ok: false, why: 'no visible page'};
-      const top = Math.round(pg.getBoundingClientRect().top);
-      const atBottom = Math.abs(
-        scrollY - (document.documentElement.scrollHeight - innerHeight)) < 5;
-      return {ok: Math.abs(top) <= 80 && !atBottom,
-              top: top, atBottom: atBottom, page: pg.id};
-    }""")
+    #      有命中与无结果各测一次：两条路径不同（anchorSearch / 只退出
+    #      连续视图）。落点要求与翻页、回顶一致：页顶停在顶栏下方，
+    #      不是压在顶栏底下——原先的容差是 80px，两种落点都算过。
+    out['clear_search_scroll'] = {}
+    for label, q in (('none', 'zzzznotfound'), ('hits', '野心')):
+        await page.fill('#searchInput', q)
+        await page.wait_for_timeout(500)
+        await page.fill('#searchInput', '')
+        await page.wait_for_timeout(600)
+        out['clear_search_scroll'][label] = await page.evaluate("""() => {
+          const pg = document.querySelector('.page[data-page]:not([hidden])');
+          if (!pg) return {ok: false, why: 'no visible page'};
+          const tb = document.querySelector('.topbar');
+          const top = Math.round(pg.getBoundingClientRect().top);
+          const tbH = tb ? tb.offsetHeight : 0;
+          const atBottom = Math.abs(
+            scrollY - (document.documentElement.scrollHeight - innerHeight)) < 5;
+          return {ok: Math.abs(top - tbH) <= 2 && !atBottom,
+                  top: top, topbar: tbH, atBottom: atBottom, page: pg.id};
+        }""")
 
     # 7f. 锚点跳转激活对应页（分页的核心行为）：
     #     从总表点一条原则 → 该原则所在的那一页被激活，并滚动到目标卡。
@@ -1224,8 +1235,10 @@ async def main():
     if not t3.startswith('提示词已复制') or not scene or scene not in t3:
         bad.append('复制场景提示词后 toast 应为「提示词已复制 · %s」，实测 %r' % (scene, t3))
     cs = got.get('clear_search_scroll') or {}
-    if cs and not cs.get('ok'):
-        bad.append('清除无结果搜索后未回到原页页首：%r' % cs)
+    for label, r in cs.items():
+        if not r.get('ok'):
+            bad.append('清除搜索（%s）后未回到原页页首（页顶应在顶栏下方）：%r'
+                       % (label, r))
     if errs:
         bad.append('页面报错：%s' % errs)
 

@@ -27,10 +27,11 @@ ROOT = serve.ROOT
 BASE_JSON = os.path.join(ROOT, 'shots', 'audit-layout.json')
 
 # 页序列从 volumes.yaml 派生（与构建的 pages 同一来源）：加卷后这里自动跟上，
-# 不再手改工具。
-import yaml as _yaml
-with open(os.path.join(ROOT, 'content', 'volumes.yaml'), encoding='utf-8') as _f:
-    _volumes = _yaml.load(_f, Loader=_yaml.SafeLoader)
+# 不再手改工具。读法与内容加载器一致（FrontLoader：YAML 1.1 会把未加引号的
+# no: 解析成 False）。
+from render.content import load_yaml
+
+_volumes = load_yaml('content/volumes.yaml')
 PAGES = ['pg-hero'] + ['pg-vol-%s' % v['id'] for v in _volumes
                        if v.get('id') and v['id'] != 'apx'] + ['pg-apx']
 WIDTHS = [1920, 1440, 1024, 768, 390]

@@ -277,7 +277,7 @@ def strip_refs(obj, lang='zh'):
     if isinstance(obj, list):
         return [strip_refs(v, lang) for v in obj]
     if isinstance(obj, str):
-        return strip_refs_text(obj, lang) if lang == 'en' else strip_refs_text(obj)
+        return strip_refs_text(obj, lang)
     return obj
 
 

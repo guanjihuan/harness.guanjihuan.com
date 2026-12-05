@@ -11,23 +11,22 @@ import asyncio
 import os
 import sys
 
-import yaml
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from console import setup
 import serve
+from render.content import load_yaml
 
 setup()
 OUT = os.path.join(serve.ROOT, 'shots/current')
 THEME_KEY = 'agent-philosophy-theme'   # 与 src/scripts/theme.js 一致
 
 # 页序列从 volumes.yaml 派生（与构建、audit_layout 同一来源）：加一卷，
-# 桌面那套自动多拍一页；写死七个 id 时新卷会被静默漏拍。
-with open(os.path.join(serve.ROOT, 'content', 'volumes.yaml'), encoding='utf-8') as _f:
-    _VOL_IDS = [v['id'] for v in yaml.safe_load(_f)
-                if v.get('id') and v['id'] != 'apx']
+# 桌面那套自动多拍一页；写死七个 id 时新卷会被静默漏拍。读法与内容加载器
+# 一致（FrontLoader：YAML 1.1 会把未加引号的 no: 解析成 False）。
+_VOL_IDS = [v['id'] for v in load_yaml('content/volumes.yaml')
+            if v.get('id') and v['id'] != 'apx']
 
 
 def _views(prefix, vol_ids):

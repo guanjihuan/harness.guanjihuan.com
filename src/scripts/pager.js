@@ -140,10 +140,7 @@
        只滚到当前页的位置，不是文档 0——连续视图下用户可能已经
        滚到别的页去了，回 0 会跳到第一页，看着像「搜索完丢了位置」。 */
     var pg = pages[cur];
-    if (pg) {
-      var top = pg.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
-    }
+    if (pg) scrollPageTop(pg);
   }
   /* 搜索过滤完成后调用：回到进入搜索前那一页的页首。
      前面的页展开后，文档坐标整体变了，继续用原 scrollY 会落到别的卷；
@@ -153,7 +150,17 @@
     var pg = pendingAnchor;
     pendingAnchor = null;
     if (!pg || !continuous || !hasHits || pg.hidden) return;
+    scrollPageTop(pg);
+  }
+  /* 滚到某一页的页顶：页顶停在顶栏下方，与翻页、回顶按钮落在同一格。
+     页面元素挂在 .layout 的 padding-top（= --topbar-h）之下，文档坐标
+     自带这 56px；直接滚到它的 top 会把页顶压进顶栏底下、卷头贴住上沿
+     （2026-12-06 实测：清完搜索 y=56，翻页与回顶 y=0）。progress.js 的
+     回顶早已减掉顶栏高度，这里原先漏了。 */
+  function scrollPageTop(pg) {
     var top = pg.getBoundingClientRect().top + window.scrollY;
+    var tb = document.querySelector('.topbar');
+    if (tb) top -= tb.offsetHeight;
     window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
   }
   window.__pager = { setContinuous: setContinuous, anchorSearch: anchorSearch };
@@ -634,6 +641,11 @@
   /* 页名与提要从页内读：卷页读卷头的 h2 与「本卷问题」，序/附录用固定文案。
      直接从 DOM 读，避免构建期再写一份。 */
   function pageMeta(sec) {
+    /* 序页 / 附录页用模板写好的 data-page-title。必须先读它：附录页也有
+       .vol-head h2，不先读就会落进下面的卷页分支，靠「—」截断才碰巧得到
+       「附录」；标题哪天没有破折号，英文标签会整个印进上一页的页脚。 */
+    var dt = sec.getAttribute('data-page-title');
+    if (dt) return { name: dt.trim(), sub: '' };
     var t = sec.querySelector('.vol-head h2');
     var q = sec.querySelector('.vol-q');
     if (t) {
@@ -648,10 +660,7 @@
         sub: q ? q.textContent.trim() : ''
       };
     }
-    /* 序页 / 附录页优先使用 data-page-title；
-       缺失时再兜底到第一个 .gl-txt。 */
-    var dt = sec.getAttribute('data-page-title');
-    if (dt) return { name: dt.trim(), sub: '' };
+    /* 没有 data-page-title 的页兜底到第一个 .gl-txt。 */
     var gl = sec.querySelector('.gl-txt');
     if (gl) return { name: gl.textContent.trim(), sub: '' };
     return { name: t('page_fallback', { n: pages.indexOf(sec) + 1 }), sub: '' };

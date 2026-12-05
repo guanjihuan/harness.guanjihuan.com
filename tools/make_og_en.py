@@ -71,7 +71,7 @@ HTML = """<!DOCTYPE html>
   </h1>
   <div class="sub">Principles and Practice of Agent Management · @@N@@ principles</div>
   <div class="rule"></div>
-  <div class="thesis">Manage agents as AI employees: hand over execution that can be verified, and keep goals, judgment and final sign-off with people.</div>
+  <div class="thesis">Manage agents as AI employees: hand over execution that can be verified, and keep goals, judgment and responsibility with people.</div>
   <div class="url">https://harness.guanjihuan.com/en/</div>
 </body></html>"""
 

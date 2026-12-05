@@ -9,10 +9,10 @@
   q: How should we see agents?
   tag: Why
   chain_name: Goals
-  chain_desc: Manage the agent as an employee, with goals, judgment and responsibility kept by the person; ambition sets the ceiling, and belief can be practiced.
+  chain_desc: Manage the agent as an employee, and keep goals, judgment and responsibility with the person; ambition sets the ceiling, and belief can be practiced.
   desc: This volume explains what an agent is, what a person must hold on to, how value and roles change, and what sets the ceiling on results.
   logic_md: '**First establish the stance**: what an agent is and what a person holds on to. **Then look at the change**: where value moves and how the human role shifts. **Finally judge the ceiling**: what limits ambition and whether belief can be practiced.'
-  handoff_md: '**What goes to Boundaries**: goals, judgment and responsibility stay with the person. The next volume discusses which work can be handed to the agent and which stays with you.'
+  handoff_md: '**What carries over to Boundaries**: goals, judgment and responsibility stay with the person. The next volume discusses which work can be handed to the agent and which stays with you.'
   groups:
   - id: g-dao-1
     name: Stance
@@ -51,12 +51,12 @@
   chain_name: Boundaries
   chain_desc: Deliverables that state conclusions must be verifiable; authorship and final sign-off always stay with the person.
   desc: 'This volume discusses the three gates of delegation: criteria, cost and review. If the boundary is drawn incorrectly, the more diligently you work afterward, the faster errors spread.'
-  logic_md: '**First the criteria**, to judge whether it can be handed over → **then the cost**, to judge whether you dare to hand it over and whether it is worth it → **finally the review**, to judge how to receive it back.'
-  handoff_md: '**What goes to Methods**: the three gates of criteria, cost and review. The next volume covers how to brief a task and how to accept the result.'
+  logic_md: '**First the criteria**, to judge whether the work can be handed over → **then the cost**, to judge whether you dare to hand it over and whether it is worth it → **finally the review**, to judge how to receive it back.'
+  handoff_md: '**What carries over to Methods**: the three gates of criteria, cost and review. The next volume covers how to brief a task and how to accept the result.'
   groups:
   - id: g-fa-1
     name: Criteria
-    desc: 'Can it be handed over: whether the result can be verified, whether it should come out the same every time, and where the criteria come from'
+    desc: 'Can the work be handed over: whether the result can be verified, whether it should come out the same every time, and where the criteria come from'
     container: cards
     cards:
     - f01
@@ -65,7 +65,7 @@
     banner_md: ''
   - id: g-fa-2
     name: Cost
-    desc: 'Whether you dare to hand it over and whether it is worth doing: whether the consequences can be undone, who bears the responsibility, and whether the cost is worthwhile'
+    desc: 'Whether you dare to hand the work over and whether it is worth it: whether the consequences can be undone, who bears the responsibility, and whether the cost pays off'
     container: cards
     cards:
     - f04
@@ -74,7 +74,7 @@
     banner_md: ''
   - id: g-fa-3
     name: Review
-    desc: 'How to receive the work back: generated content must be checked, acceptance must be independent, and when seeking advice you must guard against sycophancy'
+    desc: 'How to receive the work back: generated content must be checked, acceptance must be independent, and when you ask for its opinion you must guard against sycophancy'
     container: cards
     cards:
     - f07
@@ -93,7 +93,7 @@
   chain_desc: Brief the task, allocate resources, run the project, manage the relationship, raise ambition.
   desc: '**A note on reading**: the cards carry three kinds of labels. “Practice” marks operational advice or the author''s own experience, not a finding from external research. “Further” marks related reading or a deeper treatment. “Limits” marks the conditions under which the principle applies.'
   logic_md: '**Brief the task → allocate resources → run the project → manage the relationship → raise ambition**. The first four steps follow the order of daily work; the last step re-examines whether the goal can be larger and the approach deeper and wider.'
-  handoff_md: '**What goes to Harness**: a set of actions you can carry out. These actions will fail, and the output will drift from what was expected; engineering is needed to catch them.'
+  handoff_md: '**What carries over to Harness**: a set of actions you can carry out. These actions will fail and the output will drift from what was expected; engineering is needed to catch both.'
   groups:
   - id: g-shu-1
     name: Briefing
@@ -147,9 +147,9 @@
   tag: How to catch it
   chain_name: Harness
   chain_desc: Engineering that catches random output and constrains permissions and external input.
-  desc: 'In English this set of engineering measures is called an **agent harness**: a workbench, tools and rules built for this AI employee. It turns three premises into mechanisms: [[Delegate only what can be verified]], authorship and final sign-off staying with the person, and a process that can be traced. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.'
+  desc: 'This set of engineering measures is called an **agent harness**: a workbench, tools and rules built for this AI employee. It turns three premises into mechanisms: [[Delegate only what can be verified]]; authorship and final sign-off stay with the person; and the process must be traceable. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.'
   logic_md: '**System design** → **process management** → **codify and share** → **trust boundaries** → **the harness itself**. The mechanisms set up in the first four steps can fail too, so the last step checks whether the harness itself can be trusted.'
-  handoff_md: '**What goes to Trends**: a workbench that constrains output and permissions, and assets you can take with you and a team can pick up. With these safeguards in place, you can judge whether it is worth starting now.'
+  handoff_md: '**What carries over to Trends**: a workbench that constrains output and permissions, and assets you can take with you and a team can pick up. With these safeguards in place, you can judge whether it is worth starting now.'
   groups:
   - id: g-qi-1
     name: System design
@@ -161,7 +161,7 @@
     banner_md: ''
   - id: g-qi-2
     name: Process management
-    desc: Rollback · selection · gates · splitting
+    desc: Rollback · tool selection · gates · splitting
     container: cards
     cards:
     - q03
@@ -204,9 +204,9 @@
   tag: Where to
   chain_name: Trends
   chain_desc: Why it is worth doing now, and where individuals and organizations should invest their capabilities and resources.
-  desc: 'The first four volumes cover what to do now. This one judges when to start and where to invest. Timing follows the trend line; cost follows the numbers.'
+  desc: 'The first four volumes cover what to do now. This one judges when to start and where to invest. Judge timing from the trend line and cost from the numbers.'
   logic_md: '**First judge the timing**: why now, and where first-mover advantage accumulates → **then costs and forms**: the token bill, and how organizations and work are changing → **then capabilities and investment directions**: what capabilities people should build, and where individuals and organizations should invest → **finally action**: a 30-day checklist.'
-  handoff_md: '**What goes back to the reader**: a 30-day starting checklist that puts the actions of the first four volumes in order.'
+  handoff_md: '**What comes back to the reader**: a 30-day starting checklist that puts the actions of the first four volumes in order.'
   groups:
   - id: g-shi-1
     name: Timing
@@ -218,7 +218,7 @@
     banner_md: ''
   - id: g-shi-2
     name: Costs and forms
-    desc: Cost calculations, organizational forms and forms of work
+    desc: Cost calculations, and the shape of organizations and of work
     container: cards
     cards:
     - t03

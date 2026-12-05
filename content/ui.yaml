@@ -97,8 +97,8 @@ en:
   jsonld_about: Agent Harness — a set of principles for managing agents as AI employees ({total} principles in five volumes)
   skip: Skip to content
   menu_title: Contents
-  menu_open: Open contents
-  menu_close: Close contents
+  menu_open: Open table of contents
+  menu_close: Close table of contents
   brand_home: Back to the preface · Core claim
   search_placeholder: Search principles, terms, quotes…
   search_placeholder_short: Search…
@@ -128,13 +128,13 @@ en:
   no_hit_sub: 'Try another keyword, or start from one of these: '
   no_hit_clear: Clear search
   back_top: Back to top
-  kbhint: Keep scrolling at the bottom of the page to go to the next one
+  kbhint: Keep scrolling at the bottom of the page to go to the next page
   hero_page_title: Preface · Core claim
   cta_start: Start with Goals
   cta_index: See the index first
   question: Question {cn}
   stat_aria: '{num} {unit} {label}, go to that section'
-  vol_logic: How this volume works
+  vol_logic: The logic of this volume
   copy_link: Copy the link to this principle
   copy_link_aria: Copy the link to “{no} {title}”
   star: The core boundary of the whole site
