@@ -317,21 +317,23 @@ def build():
         })
     site['volmap']['vrows'] = vrows
 
-    # ---- 无结果面板的建议词：从各卷第一张卡的标题派生 ----
-    # 写死「野心 · 验证 · Token · 验收」会在改稿后指向空结果——
-    # 标题词搜索必命中，永远跟着内容走。每卷取首卡标题里第一个
-    # ≥2 字的连续中文段，五卷各一，取前四。
-    suggestions = []
-    for v in sorted([v for v in volumes if v['id'] != 'apx'],
-                    key=lambda v: v.get('ord') or 0):
-        first_card_id = (v['groups'][0].get('cards') or [None])[0] if v['groups'] else None
-        p = by_id.get(first_card_id) if first_card_id else None
-        if not p:
-            continue
-        m = re.search(r'[一-鿿]{2,}', p.get('title') or '')
-        if m and m.group(0) not in suggestions:
-            suggestions.append(m.group(0))
-    site['no_hit'] = {'suggestions': suggestions[:4]}
+    # ---- 无结果面板的建议词 ----
+    # site.yaml 写了就用手写的那份（check.py 保证每个词都搜得到）；
+    # 没写才从各卷第一张卡的标题派生——标题词搜索必命中，永远跟着
+    # 内容走。每卷取首卡标题里第一个 ≥2 字的连续中文段，五卷各一，取前四。
+    suggestions = [w for w in (site.get('no_hit') or {}).get('suggestions') or []
+                   if w]
+    if not suggestions:
+        for v in sorted([v for v in volumes if v['id'] != 'apx'],
+                        key=lambda v: v.get('ord') or 0):
+            first_card_id = (v['groups'][0].get('cards') or [None])[0] if v['groups'] else None
+            p = by_id.get(first_card_id) if first_card_id else None
+            if not p:
+                continue
+            m = re.search(r'[一-鿿]{2,}', p.get('title') or '')
+            if m and m.group(0) not in suggestions:
+                suggestions.append(m.group(0))
+    site['no_hit'] = {'suggestions': suggestions[:6]}
 
     # ---- 侧栏 ----
     # 序 + 五卷 + 附录，每卷一条页链接；子项是卷内各组的锚点（页内跳转）。

@@ -10,10 +10,18 @@
    深色那档比浅色少 4 个百分点——暗底的卡面更亮，金掺多了垫纸就偏浅，
    --ink-2 压在上面的对比度掉到 4.4:1。
    掺的是纸色 --bg 而不是纯白：米纸底上垫一块纯白，边界会发冷。 */
-mark{background:color-mix(in srgb,var(--gold) 26%,var(--card));color:inherit;padding:0 2px;border-radius:3px}
+mark{background:color-mix(in srgb,var(--gold) 26%,var(--card));color:var(--ink);padding:0 2px;border-radius:3px}
 [data-theme="light"] mark{background:color-mix(in srgb,var(--gold) 30%,var(--bg))}
 /* 「当前」命中（导航停在这一处）：金色加深一档——同一屏有多个高亮时，
    读者要一眼认出 ↓ 翻到的是哪一处。浅色掺 55% 金（普通 30%），
    深色掺 48% 金（普通 26%）；--ink 在其上的对比度仍 ≥4.5。 */
 mark[data-cur]{background:color-mix(in srgb,var(--gold) 48%,var(--card))}
 [data-theme="light"] mark[data-cur]{background:color-mix(in srgb,var(--gold) 55%,var(--bg))}
+/* 高亮里的文字一律用 --ink，不跟着原来的颜色走：垫纸把底色抬亮了，
+   次要文字（--ink-3，总表摘要、卡内 role、金句出处）压在上面只有
+   3.05:1（墨面）/ 3.54:1（米纸），「当前」那一档更深，--ink-2 只有
+   2.96:1、--ink-3 只有 1.90:1——正是读者按 ↓ 翻到的那一处最该看清。
+   改回 --ink 后普通 7.94 / 8.82、「当前」4.96 / 6.10。
+   链接同理（--accent 压在垫纸上是 3.75:1），改用下划线表明它可点。 */
+mark,mark a{color:var(--ink)}
+mark a{text-decoration:underline}

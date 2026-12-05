@@ -34,7 +34,7 @@
   "url": "https://harness.guanjihuan.com/",
   "mainEntityOfPage": "https://harness.guanjihuan.com/",
   "image": "https://harness.guanjihuan.com/og.png",
-  "dateModified": "2026-12-05",
+  "dateModified": "2026-12-06",
   "publisher": { "@type": "Person", "name": "\u5173\u6d4e\u5bf0" }}
 </script>
 <!-- 图标：顶栏 logo 构建期内联成 data URI（index.html 被单独拷走时
@@ -281,6 +281,13 @@ body{text-spacing-trim:normal}
 }
 /* 代码与公式块例外：等宽排版靠字符对齐，标点一挤压就串列 */
 .formula,code,pre{text-spacing-trim:space-all;text-autospace:no-autospace}
+/* 行内代码（正文里的文件名、指令名）：等宽 + 略小字号 + 代码块同款底色。
+   没有这几行时它与周围正文同字体同字号，读者分不出那是一个文件名。 */
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.92em;padding:1px 5px;border-radius:4px;
+  background:var(--code-bg);color:var(--code-fg);
+}
 /* 原则编号是标识符：链接里的编号（「见 目标01」「方法10」）不自动加空——
    与编号徽章（.no）同口径，01 紧贴「目标」，不排成「目标 01」。
    路标链接的其余内容（「Git 与备份」等）源文本本就带空格，不受影响。 */
@@ -443,10 +450,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   color:var(--ink-3);border:1px solid var(--line);border-radius:4px;
   padding:1px var(--sp-1);background:var(--bg-soft);
 }
-/* 有查询词时，用 ✕ 顶掉 / 提示键 */
+/* 有查询词时，用 ✕ 顶掉 / 提示键。24px：可点目标的最低尺寸（WCAG 2.2
+   SC 2.5.8），原先的 21px 在它下面；绝对定位，不占搜索框的宽度。 */
 .searchbox .sclear{
   position:absolute;right:7px;top:50%;transform:translateY(-50%);
-  width:21px;height:21px;border-radius:6px;
+  width:24px;height:24px;border-radius:6px;
   display:none;place-items:center;
   color:var(--ink-3);font-size:var(--fs-meta);line-height:1;
 }
@@ -468,10 +476,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   transition:opacity .15s,transform .15s;
 }
 .sres.show{opacity:1;transform:none;pointer-events:auto}
-/* 步进按钮：小方钮，尺寸踩 44px 可点目标的下半档——顶栏下的悬浮件，
-   再大就喧宾夺主；键盘上另有 Enter/↓/↑ 全套等价路径。 */
+/* 步进按钮：小方钮。顶栏下的悬浮件，再大就喧宾夺主；键盘上另有
+   Enter/↓/↑ 全套等价路径。24px 是 WCAG 2.2 对可点目标的最低尺寸
+   （SC 2.5.8），原先的 22px 在它下面。 */
 .sres button{
-  width:22px;height:22px;border-radius:6px;border:none;
+  width:24px;height:24px;border-radius:6px;border:none;
   display:grid;place-items:center;
   background:transparent;color:var(--ink-3);
   font-size:var(--fs-meta);line-height:1;cursor:pointer;
@@ -1064,7 +1073,11 @@ a.vrow:hover{background:var(--card)}
 }
 .card .core em{
   font-style:normal;color:var(--vc);font-weight:800;
-  background:linear-gradient(to top,color-mix(in srgb,var(--vc) 18%,transparent) 0 32%,transparent 32%);
+  /* 底部色带只掺 6%：18% 时卷色字压在色带上，六卷里五卷不到 4.5:1
+     （墨面 目标 3.82 / 附录 3.78 / 边界·趋势 4.13，米纸 边界 4.09 /
+     附录 4.13 / 方法 4.14），色带正好垫在字的下半截，最坏处就在这里。
+     6% 时全部过线（墨面 4.58–5.68，米纸 4.85–5.74），色带仍在。 */
+  background:linear-gradient(to top,color-mix(in srgb,var(--vc) 6%,transparent) 0 32%,transparent 32%);
 }
 /* 正文里的加粗不只改字重，也略提墨色，避免重点淹没在大段灰字里。 */
 .exp b,.duo .d b:not(.t){color:var(--ink);font-weight:750}
@@ -1165,9 +1178,9 @@ a.vrow:hover{background:var(--card)}
 .aside .lbl{
   display:inline-flex;align-items:center;margin:0 var(--sp-1) var(--sp-1) 0;
   padding:1px var(--sp-1);border-radius:4px;
-  /* 底色只掺 9%：13% 时浅色主题金底把 --gold 的对比度压到 4.59，
-     11.5px 的小字贴着 AA 边线；降到 9% 留出余量。 */
-  background:color-mix(in srgb,var(--gold) 9%,var(--card));
+  /* 底色只掺 5%：浅色主题下金底把 --gold 的对比度压到 4.17（13%）、
+     4.40（9%），13.5px 的小字不到 AA 的 4.5；5% 是 4.62。 */
+  background:color-mix(in srgb,var(--gold) 5%,var(--card));
   font-size:var(--fs-micro);font-weight:800;color:var(--gold);letter-spacing:.12em;
 }
 .aside b{color:var(--ink)}
@@ -1777,13 +1790,21 @@ a.ref:hover{color:var(--accent)}
    深色那档比浅色少 4 个百分点——暗底的卡面更亮，金掺多了垫纸就偏浅，
    --ink-2 压在上面的对比度掉到 4.4:1。
    掺的是纸色 --bg 而不是纯白：米纸底上垫一块纯白，边界会发冷。 */
-mark{background:color-mix(in srgb,var(--gold) 26%,var(--card));color:inherit;padding:0 2px;border-radius:3px}
+mark{background:color-mix(in srgb,var(--gold) 26%,var(--card));color:var(--ink);padding:0 2px;border-radius:3px}
 [data-theme="light"] mark{background:color-mix(in srgb,var(--gold) 30%,var(--bg))}
 /* 「当前」命中（导航停在这一处）：金色加深一档——同一屏有多个高亮时，
    读者要一眼认出 ↓ 翻到的是哪一处。浅色掺 55% 金（普通 30%），
    深色掺 48% 金（普通 26%）；--ink 在其上的对比度仍 ≥4.5。 */
 mark[data-cur]{background:color-mix(in srgb,var(--gold) 48%,var(--card))}
 [data-theme="light"] mark[data-cur]{background:color-mix(in srgb,var(--gold) 55%,var(--bg))}
+/* 高亮里的文字一律用 --ink，不跟着原来的颜色走：垫纸把底色抬亮了，
+   次要文字（--ink-3，总表摘要、卡内 role、金句出处）压在上面只有
+   3.05:1（墨面）/ 3.54:1（米纸），「当前」那一档更深，--ink-2 只有
+   2.96:1、--ink-3 只有 1.90:1——正是读者按 ↓ 翻到的那一处最该看清。
+   改回 --ink 后普通 7.94 / 8.82、「当前」4.96 / 6.10。
+   链接同理（--accent 压在垫纸上是 3.75:1），改用下划线表明它可点。 */
+mark,mark a{color:var(--ink)}
+mark a{text-decoration:underline}
 /* ============ 页间导航（7 页书卷模式） ============ */
 /* 页面可见性由 JS 的 hidden 属性控制；无 JS / 打印 / 连续视图都回退为全部显示。
    7 页粒度下不再需要页码栏（23 点翻页条已删）——页间移动靠：
@@ -2070,13 +2091,21 @@ body.paged .page.entering{animation:page-in .22s ease-out}
   /* 墨面主题打印 = 白纸白字：--ink 在暗色下是 #ECE7DC（浅奶白），
      纸面却是白的，字几乎看不见。打印必须整体复位亮色令牌——
      只把 body 背景刷白不够，文字色、线色都取自主题变量。
-     :root 与 data-theme 都列上：两态一起盖，无论当前主题。 */
+     :root 与 data-theme 都列上：两态一起盖，无论当前主题。
+     卷色与金色同理：墨面的 --vol-* 是给暗底配的浅色，印在白纸上只有
+     2.3–3.0:1，而编号徽章、核心句高亮、块标签、卷头竖线全是它。
+     这里取米纸主题那一档（对白纸 5.9–7.1:1）。 */
   :root,[data-theme="dark"],[data-theme="light"]{
     --bg:#fff;--bg-soft:#f4f2ed;--card:#fff;
     --ink:#111;--ink-2:#333;--ink-3:#555;
     --line:#bbb;--line-2:#888;--hairline:#ddd;
     --primary:#1F242E;--secondary:#5B6B7E;--accent:#A34626;
     --code-bg:#fff;--code-fg:#111;
+    --gold:#8A6A1F;--seq:#4A4438;--seqbg:#232936;
+    --vol-dao:#3D5A80;--vol-fa:#A3482C;--vol-shu:#7E5F1A;
+    --vol-qi:#356B48;--vol-shi:#6A4C95;--vol-apx:#5C6572;
+    --volbg-dao:#3D5A80;--volbg-fa:#A3482C;--volbg-shu:#7E5F1A;
+    --volbg-qi:#356B48;--volbg-shi:#6A4C95;--volbg-apx:#5C6572;
   }
   body,body.drawer-open{background:#fff;overflow:visible}
   /* 卷色底纹（比例条、光谱格）是内容的一部分：
@@ -2166,11 +2195,12 @@ body.paged .page.entering{animation:page-in .22s ease-out}
      .ref-item .rh .tag a）压过上面的 a 规则——纸面上恰恰是这条规则要救的
      那一处，不补这两条，出处链接与回链全是无下划线。
      屏幕上的「下边框」在纸面一律去掉：下划线已经承担了这件事，
-     两条线叠在文字下面。 */
+     两条线叠在文字下面。附A 的「见 目标05」也是下边框 + 纸面下划线
+     叠成两条线，一并列进来。 */
   a{text-decoration:underline;text-decoration-thickness:.5px;text-underline-offset:2px}
   a.idx-row,a.vrow,.foot-nav a{text-decoration:none}
   .ref-item .ru a,.ref-item .rh .tag a{text-decoration:underline}
-  .ref-link,.ref-item .ru a,.ref-item .rh .tag a{border-bottom:0!important}
+  .ref-link,.ref-item .ru a,.ref-item .rh .tag a,.qcard .qs .qsrc a{border-bottom:0!important}
   /* 锚点跳转的落点样式（卷色左线、内容右移 14px、上边框透明）是屏幕上的
      提示。点过侧栏条目后地址栏就停在某张卡上，这时打印，全篇只有那一张卡
      带左线、少一条分隔线、内容还错位 14px。纸面一律复位。 */
@@ -2278,7 +2308,7 @@ if(document.readyState==='loading'){
     <button class="icon-btn menu-toggle" id="menuBtn" title="目录" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <a class="brand-link" href="#hero" title="回到序 · 核心主张">
+    <a class="brand-link" href="" title="回到序 · 核心主张">
       <div class="logo-mark"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/4QOaRXhpZgAATU0AKgAAAAgABFEAAAQAAAAVAAAAPlEBAAMAAAABAAAAAFECAAEAAAMAAAAAklEDAAEAAAABAAAAAAAAAAAAAAAoAAAADwAAADcAAAA3AAAANwAAADcAAAA3AAAANwAAADcAAAA1AAAANwAAADgAAAA2AAAALwAAAC8AAAA3AAAALgAAADcAAAA2AAAANwAAADfN7Pu93ez/bGzu8bkabAAtLS3YnYPJ6vi+3u2FsFz2r5NQjC3yaGgodAs5MDBqonLv6bRChjfz0aeTTEyhwXTi66+vVFTJW1v6jH7kZGTXYGCVwbB4RER1lZ0kcg1rnkT+c3D7hHrJ25hfOztrPz+x0Z01fBb1t5hRNzdyrHzW46S80o1Fizy8WFiz1t2fyL/1wJ3z2ayHSEj9fHWKuaChUFCpz84lcw5WlFT3po5FNDTx4rH0yaM4fymuyYH5loSTuGhfmmKr1s54p1BDhSH4nokteRuAspCgzr1dlTjA5e1am1uUxa213t46gyx0qYGJvZxLjUVmomtQkkt+tIsvex2WwrBwqnq95OxwqXoueRthnGTK6/htpnWp1MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYHBwcGBwcICQsJCAgKCAcHCg0KCgsMDAwMBwkODw0MDgsMDAz/2wBDAQICAgMDAwYDAwYMCAcIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz/wAARCAH0AfQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9kKKKK+0PzsKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAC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3v8AwQ5+MlrMyx6h4GuVXo8epThX47boAfbkCv1woryqnhjkctoyXpJ/rcxeU4d9H95+O/8Aw5d+OH/QP8O/+DZP8KP+HLvxw/6B/h3/AMGyf4V+xFFYf8QrybvP/wACX/yJP9j0PP7z8hbL/giP8abq3V5H8H2zHP7uTVHLD/vmIj9a6LSv+CDvxOmk/wBO8WeA7dNw5gnu5jjucNAnI9M8+or9WKK1p+F+SR3Un6y/ySGspw/n95+bPhz/AIIC30u1tW+J1rB/ejs9EaXPXozTLjtztNekeEP+CEnwz0sK2s+JvGWryL1WGWC1ibrnI8tm9OjCvt6ivUw/AOQ0dY4dP1cn+DdvwNY5bh4/Z/M+f/AP/BLj4F/D1o5IPAdjqdxGADLqtxNfeZ7mORjH+SCvavCHgHQvh9p32PQNF0nQ7T/nhp9nHbR/98oAK1qK+iwmV4PC/wC7Uow/wxS/JHVCjCHwJIKKKK7jQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA7yiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAK53xF4d+z7ri3X931dB/D7j2/lXRUUAcHRW14i8O/Z91xbr+76ug/h9x7fyrFoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAO8ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArnfEXh37PuuLdf3fV0H8PuPb+VdFRQBwdFbXiLw79n3XFuv7vq6D+H3Ht/KsWgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDvKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACud8ReHfs+64t1/d9XQfw+49v5V0VFAHB0VteIvDv2fdcW6/u+roP4fce38qxaACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA7yiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAK53xF4d+z7ri3X931dB/D7j2/lXRUUAcHRW14i8O/Z91xbr+76ug/h9x7fyrFoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAO8ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArnfEXh37PuuLdf3fV0H8PuPb+VdFRQBwdFbXiLw79n3XFuv7vq6D+H3Ht/KsWgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDvKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACud8ReHfs+64t1/d9XQfw+49v5V0VFAHB0VteIvDv2fdcW6/u+roP4fce38qxaACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA7yiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAK53xF4d+z7ri3X931dB/D7j2/lXRUUAcHRW14i8O/Z91xbr+76ug/h9x7fyrFoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAO8ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArnfEXh37PuuLdf3fV0H8PuPb+VdFRQBwdFbXiLw79n3XFuv7vq6D+H3Ht/KsWgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDvKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACud8ReHfs+64t1/d9XQfw+49v5V0VFAHB0VteIvDv2fdcW6/u+roP4fce38qxaACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA7yiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAK5PxNZR2OpbY12q67sdgeelFFAGfRRRQAUUUUAFFFFABRRRQB87f8Nb+JP8AhDv7Q+w6H539g/2pt8mXb5v9qfZMf6zO3y+cZzu5zjitfVv2mdesNZv7dLTSClrf6/aoTFJkrYWqzQk/P1ZiQ3qOm3rRRWV2AaT+0zr1/rNhbvaaQEur/QLVyIpMhb+1aaYj5+qsAF9B13dayP8AhrfxJ/wh39ofYdD87+wf7U2+TLt83+1PsmP9Znb5fOM53c5xxRRRdga+rftM69Yazf26WmkFLW/1+1QmKTJWwtVmhJ+fqzEhvUdNvWjSf2mdev8AWbC3e00gJdX+gWrkRSZC39q00xHz9VYAL6Dru60UU7sDX+BXx61j4neI9Ls9QttNhjvtBl1SQ28bqwlS+e3AG5z8uxQcdc55xxXrdFFVHYAoooqgCiiigAooooA//9k=" alt="" /></div>
       <div class="brand-text">
         <div class="t1">智能体管理原则与实践</div>
@@ -2364,7 +2394,7 @@ if(document.readyState==='loading'){
     <ul>
       <li><a href="#apx-quote" data-page="pg-apx" style="--nc:var(--vol-apx)"><span class="no">附A</span><span class="nt">金句卡集</span><span class="nitem-count">51</span></a></li>
       <li><a href="#apx-term" data-page="pg-apx" style="--nc:var(--vol-apx)"><span class="no">附B</span><span class="nt">术语速查</span><span class="nitem-count">32</span></a></li>
-      <li><a href="#apx-prompt" data-page="pg-apx" style="--nc:var(--vol-apx)"><span class="no">附C</span><span class="nt">场景提示词</span><span class="nitem-count">20</span></a></li>
+      <li><a href="#apx-prompt" data-page="pg-apx" style="--nc:var(--vol-apx)"><span class="no">附C</span><span class="nt">场景提示词</span><span class="nitem-count">22</span></a></li>
       <li><a href="#apx-src" data-page="pg-apx" style="--nc:var(--vol-apx)"><span class="no">附D</span><span class="nt">依据与出处</span><span class="nitem-count">29</span></a></li>
     </ul>
   </div>
@@ -2376,7 +2406,7 @@ if(document.readyState==='loading'){
 
   <div class="no-hit" id="noHit" role="status" aria-live="polite">
     <div class="nh-title">没有匹配的内容</div>
-    <div class="nh-sub">换个关键词，或从这些词入手：<b>智能体是工具</b> · <b>可验证才可委托</b> · <b>先放再收</b> · <b>模块化</b></div>
+    <div class="nh-sub">换个关键词，或从这些词入手：<b>判据</b> · <b>验收</b> · <b>提示词</b> · <b>上下文</b> · <b>权限</b> · <b>记忆</b></div>
     <button class="nh-btn" type="button" id="noHitClear">清除搜索</button>
   </div>
 
@@ -2394,12 +2424,12 @@ if(document.readyState==='loading'){
       <a class="cta-ghost" href="#index">先看总表</a>
     </div>
     <div class="hero-stats">
-      <a class="stat" href="#index" aria-label="核心原则：51条，跳到对应章节"><span class="sv">51<small>条</small></span><span class="sk">核心原则</span></a>
-      <a class="stat" href="#volmap" aria-label="因果链：5卷，跳到对应章节"><span class="sv">5<small>卷</small></span><span class="sk">因果链</span></a>
-      <a class="stat" href="#apx-quote" aria-label="金句可复制：51张，跳到对应章节"><span class="sv">51<small>张</small></span><span class="sk">金句可复制</span></a>
-      <a class="stat" href="#apx-term" aria-label="术语速查：32条，跳到对应章节"><span class="sv">32<small>条</small></span><span class="sk">术语速查</span></a>
-      <a class="stat" href="#apx-prompt" aria-label="场景提示词：20条，跳到对应章节"><span class="sv">20<small>条</small></span><span class="sk">场景提示词</span></a>
-      <a class="stat" href="#apx-src" aria-label="依据与出处：29条，跳到对应章节"><span class="sv">29<small>条</small></span><span class="sk">依据与出处</span></a>
+      <a class="stat" href="#index" aria-label="51条核心原则，跳到对应章节"><span class="sv">51<small>条</small></span><span class="sk">核心原则</span></a>
+      <a class="stat" href="#volmap" aria-label="5卷因果链，跳到对应章节"><span class="sv">5<small>卷</small></span><span class="sk">因果链</span></a>
+      <a class="stat" href="#apx-quote" aria-label="51张金句可复制，跳到对应章节"><span class="sv">51<small>张</small></span><span class="sk">金句可复制</span></a>
+      <a class="stat" href="#apx-term" aria-label="32条术语速查，跳到对应章节"><span class="sv">32<small>条</small></span><span class="sk">术语速查</span></a>
+      <a class="stat" href="#apx-prompt" aria-label="22条场景提示词，跳到对应章节"><span class="sv">22<small>条</small></span><span class="sk">场景提示词</span></a>
+      <a class="stat" href="#apx-src" aria-label="29条依据与出处，跳到对应章节"><span class="sv">29<small>条</small></span><span class="sk">依据与出处</span></a>
     </div>
   </div>
 
@@ -2496,15 +2526,15 @@ if(document.readyState==='loading'){
         <div class="idx-h"><span class="idx-chip">2</span>边界篇<span class="idx-tag">· 交什么</span><span class="idx-n">9 条</span></div>
         <div class="idx-ghead">判据</div>
         <a class="idx-row" href="#f01"><span class="idx-no">01</span><span class="idx-main"><span class="idx-t">可验证才可委托</span><span class="idx-s">这件事能不能交出去，看结果有没有现成、廉价、可靠的判据。判据越现成、越廉价、越可靠，能交出去的范围越大；结论难验证时，交出去的只能是探索。</span></span></a>
-        <a class="idx-row" href="#f02"><span class="idx-no">02</span><span class="idx-main"><span class="idx-t">确定性优先</span><span class="idx-s">结果每次该不该一样，是与能不能验并列的第二个问题。每次都该一样的部分交给确定性软件，允许每次不同的部分才交给智能体。</span></span></a>
-        <a class="idx-row" href="#f03"><span class="idx-no">03</span><span class="idx-main"><span class="idx-t">判据从哪来</span><span class="idx-s">可委托的判据靠继承领域里既有的检验：编译与测试、回归基线、同行评审、复现协议。为应付一次交付临时现编的标准不算。</span></span></a>
+        <a class="idx-row" href="#f02"><span class="idx-no">02</span><span class="idx-main"><span class="idx-t">确定性优先</span><span class="idx-s">结果每次该不该一样，是与能不能验并列的另一个问题。每次都该一样的部分交给确定性软件，允许每次不同的部分才交给智能体。</span></span></a>
+        <a class="idx-row" href="#f03"><span class="idx-no">03</span><span class="idx-main"><span class="idx-t">判据从哪来</span><span class="idx-s">可委托的判据主要继承领域里既有的检验：编译与测试、回归基线、同行评审、复现协议。临时标准可以在小范围试用，不能直接用来批准大规模交付。</span></span></a>
         <div class="idx-ghead">代价</div>
         <a class="idx-row" href="#f04"><span class="idx-no">04</span><span class="idx-main"><span class="idx-t">不可恢复的动作由人批准</span><span class="idx-s">后果能不能退回原状、是不是由别人承担，决定要不要由人批准，与动作是否在项目内部无关。删线上数据、发布、付款，以及删除唯一的本地原始数据，都由人终审。操作可撤销，影响未必可恢复。</span></span></a>
         <a class="idx-row" href="#f05"><span class="idx-no">05</span><span class="idx-main"><span class="idx-t">执行可委托，责任不可</span><span class="idx-s">执行可以交出去，责任不能：署名、学术诚信与后果由人承担。责任按控制范围分摊，每一件交出去的事都要有人验收接住。</span></span></a>
         <a class="idx-row" href="#f06"><span class="idx-no">06</span><span class="idx-main"><span class="idx-t">委托的成本账</span><span class="idx-s">委托的成本不只有模型生成：交代、复核、返工与兜底都要算进去，人的验收时间往往最贵。算下来仍比自己动手划算，才值得交。这笔账拿数据记，体感可能与实测相反。</span></span></a>
         <div class="idx-ghead">复核</div>
         <a class="idx-row" href="#f07"><span class="idx-no">07</span><span class="idx-main"><span class="idx-t">生成 ≠ 为真</span><span class="idx-s">AI 生成的内容在复核完成之前只是草稿：数字、引用、代码、图表与结论都要复核。复核的力气按后果分层分配，不按份数平均分配。</span></span></a>
-        <a class="idx-row" href="#f08"><span class="idx-no">08</span><span class="idx-main"><span class="idx-t">验收者与产出者分开</span><span class="idx-s">交回来的东西由谁验、怎么验：合格与好坏分开判，关键交付交给没参与产出的人，验收者能叫停。</span></span></a>
+        <a class="idx-row" href="#f08"><span class="idx-no">08</span><span class="idx-main"><span class="idx-t">验收者与产出者分开</span><span class="idx-s">交回来的东西由谁验、怎么验：合格与好坏分开判，关键交付交给没参与产出的人；收尾时可另开隔离会话，用通用提示词复查项目。</span></span></a>
         <a class="idx-row" href="#f09"><span class="idx-no">09</span><span class="idx-main"><span class="idx-t">迎合不算判断</span><span class="idx-s">智能体容易顺着对话里已有的立场作答，假设评估、方案咨询和模拟审稿都容易失真。问结论之前，先给它立一个反方任务。</span></span></a>
       </div>
       <div class="idx-vol" style="--ic:var(--vol-shu);--icb:var(--volbg-shu)">
@@ -2518,7 +2548,7 @@ if(document.readyState==='loading'){
         <a class="idx-row" href="#s05"><span class="idx-no">05</span><span class="idx-main"><span class="idx-t">资源跟随方向</span><span class="idx-s">投入按方向的明确程度分档：方向没定，先用小试验换信息；方向已定且值得做，再按里程碑配齐资源。预算可以分批给，并事先设好停止条件。</span></span></a>
         <div class="idx-ghead">推进项目</div>
         <a class="idx-row" href="#s06"><span class="idx-no">06</span><span class="idx-main"><span class="idx-t">项目六步法</span><span class="idx-s">建库备份、起雏形、定计划书、定最小可用、小切口、定期精简。这六步按顺序走，跳过哪一步，就在哪里付代价。</span></span></a>
-        <a class="idx-row" href="#s07"><span class="idx-no">07</span><span class="idx-main"><span class="idx-t">先验收，再扩张</span><span class="idx-s">同期进入交付的项目只留一两个，开第三条线之前先确认前两条已经验收。探索期可以多开分支，收尾时挑一条。</span></span></a>
+        <a class="idx-row" href="#s07"><span class="idx-no">07</span><span class="idx-main"><span class="idx-t">先验收，再扩张</span><span class="idx-s">同期进入交付的项目只留一两个，开第三个项目之前先确认前两个已经验收。探索期可以多开分支，收尾时挑一条。</span></span></a>
         <div class="idx-ghead">经营关系</div>
         <a class="idx-row" href="#s08"><span class="idx-no">08</span><span class="idx-main"><span class="idx-t">信任与注意力</span><span class="idx-s">对智能体的信任按它证明过的本事分档给，自己的注意力留给关键判断。这两条预算一起决定能同时管住多少智能体、多少项目。</span></span></a>
         <a class="idx-row" href="#s09"><span class="idx-no">09</span><span class="idx-main"><span class="idx-t">纠正写成规则</span><span class="idx-s">返工之后先分清原因：是交代、判据或规则有缺口，还是能力不足、工具变化或随机波动。原因能定位、同类任务还会出现，才写进模板、判据或指令。</span></span></a>
@@ -2536,7 +2566,7 @@ if(document.readyState==='loading'){
         <a class="idx-row" href="#q03"><span class="idx-no">03</span><span class="idx-main"><span class="idx-t">Git 与备份</span><span class="idx-s">提示词、规则、上下文与产物纳入 Git；原始会话和敏感数据先筛选，密钥、个人信息等不入库。tag 标里程碑，diff 看改动，验收仍核对判据与结果。</span></span></a>
         <a class="idx-row" href="#q04"><span class="idx-no">04</span><span class="idx-main"><span class="idx-t">工具选型路径</span><span class="idx-s">先划数据与保密边界，再用成熟智能体跑通场景，自研框架放最后。工具接入优先 MCP，模型按任务选档；涉密数据按单位规定选经批准的外部服务、私有端点或本地部署，批量调用不构成必须本地部署的理由。</span></span></a>
         <a class="idx-row" href="#q05"><span class="idx-no">05</span><span class="idx-main"><span class="idx-t">警惕过度工程</span><span class="idx-s">加功能、抽象或依赖，先看有没有对应的验收标准；写不出就优先裁剪。预研、工具试用这类探索可以例外，先约定探明与停止条件。</span></span></a>
-        <a class="idx-row" href="#q06"><span class="idx-no">06</span><span class="idx-main"><span class="idx-t">单智能体还是多智能体</span><span class="idx-s">多智能体带来并行与隔离，也增加协同开销、出错环节和验收分歧。子任务能各自独立验收、只通过稳定接口衔接、不必共享同一段推理状态，才值得拆。</span></span></a>
+        <a class="idx-row" href="#q06"><span class="idx-no">06</span><span class="idx-main"><span class="idx-t">单智能体还是多智能体</span><span class="idx-s">多智能体的组织形式可以按任务设计；并行与隔离带来收益，也增加协同开销、出错环节和验收分歧。子任务能各自独立验收、只通过稳定接口衔接、不必共享同一段推理状态，才值得拆。</span></span></a>
         <div class="idx-ghead">沉淀与共用</div>
         <a class="idx-row" href="#q07"><span class="idx-no">07</span><span class="idx-main"><span class="idx-t">沉淀为资产</span><span class="idx-s">模型会升级，部分具体提示词会贬值；累积下来的是提示词模板、验收标准、回归集与决策记录。</span></span></a>
         <a class="idx-row" href="#q08"><span class="idx-no">08</span><span class="idx-main"><span class="idx-t">团队共用一套工作台</span><span class="idx-s">团队共用的是判据、权限、资产与责任归属，个人提示词可以各写各的；缺少共用项，仓库里就只是一堆个人技巧。</span></span></a>
@@ -2580,7 +2610,7 @@ if(document.readyState==='loading'){
       </div>
       <div class="vol-q">第一问 · 该怎样看待智能体</div>
     </div>
-    <p class="vol-desc">本卷说明智能体是什么、人应当守住什么，以及价值、角色和野心的上限如何变化。</p>
+    <p class="vol-desc">本卷说明智能体是什么、人应当守住什么，以及价值与角色如何变化、结果的上限由什么划定。</p>
     <div class="vol-logic"><span class="vl-tag">本卷逻辑</span><div class="vl-text"><b>先确立立场</b>，说明智能体是什么、人守住什么；<b>再看变化</b>，价值转移到哪里、人的角色如何转变；<b>最后判断上限</b>，野心受什么限制、信念能否练习。</div></div>
     </div>
     <div class="group-label" id="g-dao-1"><h3 class="gl-txt">立场</h3><span class="gl-desc">智能体是什么，人应当守住什么，分工从哪里开始</span><span class="gl-n">3 条</span><span class="gl-line"></span></div>
@@ -2633,8 +2663,8 @@ if(document.readyState==='loading'){
 </div>
 </div>
           <div class="detail">
-<div class="exp">智能体可以提建议，也可以执行。做什么由人决定，产出由谁署名也由人决定。目标、判断和责任缺任何一样，人对 AI 产出的把关就漏一处。漏掉目标，做出来的是错的事；漏掉判断，错的产出会被当成对的收下；漏掉责任，出了错没有人回头修。</div>
-<div class="evi"><span class="lbl">实践</span>科研里，选题立意是目标，机理把关是判断，署名与诚信是责任。脚本、数值计算、排版这类执行工作可以交给智能体。交出去的是执行，判断和署名仍在人手里。</div>
+<div class="exp">智能体可以提建议，也可以执行。做什么由人决定，产出由谁署名也由人决定。目标、判断和责任缺任何一样，人对 AI 产出的把关就漏一处。漏掉目标，做出来的是错的事；漏掉判断，错的产出会被当成对的收下；漏掉责任，出了错就找不到人负责和跟进。</div>
+<div class="evi"><span class="lbl">实践</span>科研里，选题立意是目标，机理把关是判断，署名与诚信是责任。脚本、数值计算、排版这类执行工作可以交给智能体。交出去的是执行，判断和责任仍在人手里。</div>
           </div>
         </div>
       </div>
@@ -2651,9 +2681,9 @@ if(document.readyState==='loading'){
 <div class="core">先定方向，再决定哪些工作整段交给 AI，判断与责任仍由人守住。</div>
           <div class="detail">
 <div class="exp"><p>方向就是核心思想与核心目标：为什么做，朝哪里走。执行越来越容易，稀缺的能力就从“会做”转到“判断该做什么”。“把事做好”仍然难，难在判断哪一版算好，这种判断靠的是经验积累出的品味。</p>
-<p>方向这一层定的是问题与目标，方案可以先不定。小步探索照样能交出去：先限定范围，再写探明与停止条件，开工前写明试到哪一轮、什么证据算证伪、出现哪些信号值得转向。</p>
-<p>方向清楚之后才谈整段委托。往下走之前有几问要答得上来：判据（判断结果对错的依据）是否现成，后果能否恢复，责任由谁担，交出去划不划算。答不上来，说明这段工作还不到整段交出去的时候。</p></div>
-<div class="evi"><span class="lbl">实践</span>时间主要花在选方向和做判断上，Token 主要投入打磨与验收，具体配比见<a class="ref-link" href="#s04">「Token 配比」</a>。</div>
+<p>方向这一层定的是问题与目标，方案可以先不定。小步探索照样能交出去：先限定范围，再写明探明与停止条件，也就是试到哪一轮为止、什么证据算证伪、出现哪些信号值得转向。</p>
+<p>方向清楚之后才谈整段委托。委托之前有四个问题要答清楚：判据（判断结果对错的依据）是否现成，后果能否恢复，责任由谁担，交出去划不划算。答不上来，说明这段工作还不到整段交出去的时候。</p></div>
+<div class="evi"><span class="lbl">实践</span>时间主要花在选方向和做判断上，Token 主要投入打磨与验收，配比见<a class="ref-link" href="#s04">「Token 配比」</a>。</div>
           </div>
         </div>
       </div>
@@ -2673,7 +2703,7 @@ if(document.readyState==='loading'){
 <div class="core">模型能复制的执行门槛，随模型变强而降低。相对稳固的是界定问题、判断好坏、承担责任。</div>
           <div class="detail">
 <div class="exp"><p>智能体已经能写复杂代码、按既有做法推导、批量计算这些执行环节。模型越强，做这类执行的成本越低。</p>
-<p>有些优势模型复制不了：独有数据、许可、信誉与分发渠道。模型再强也拿不到别人手里的数据和许可，这些优势不随模型变强而消失。</p>
+<p>有些优势模型本身不会自动带来：独有数据、许可、信誉与分发渠道。这些优势依附于具体主体和外部条件，不随模型变强而自动消失。</p>
 <p>Dell'Acqua 等人在《Organization Science》报告了一项 BCG 现场实验。模型能力边界指模型做得对的那类任务与做不对的那类任务之间的分界。在边界内的任务上，AI 组的效率和质量都高于不用 AI 的组。在边界外的任务上，AI 组的答对率比不用 AI 的组平均低约 19 个百分点，错误答案在主观连贯性上还被评为更高（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p></div>
 <div class="evi"><span class="lbl">延伸</span>结果的对错可以交给现成的判据自动核对；好坏没有现成判据，仍靠人的品味。</div>
           </div>
@@ -2691,7 +2721,7 @@ if(document.readyState==='loading'){
         <div class="parts">
 <div class="core">具体实现中可验证的那部分可以交给智能体去做；到底要解决什么问题，仍由人界定。</div>
           <div class="detail">
-<div class="exp"><p>同一个智能体，换个人用，产出可以相差悬殊。差别有一部分来自使用者：问题有没有定义清楚。定义问题，就是把模糊的不满转译成清晰的目标、边界与验收标准。目标说明要什么，边界说明不做什么，验收标准说明做到什么程度算完成。执行越便宜，同一个委托里“要什么”越重要。</p>
+<div class="exp"><p>同一个智能体，换个人用，产出可以相差悬殊。差别有一部分来自使用者：问题有没有定义清楚。定义问题，就是把模糊的不满转译成清晰的目标、边界与验收标准。目标说明要什么，边界说明不做什么，验收标准说明做到什么程度算完成。执行越便宜，委托里的“要什么”越重要。</p>
 <p>哪一部分交得出去，先按<a class="ref-link" href="#f01">「可验证才可委托」</a>判，再过代价与复核两道关。交出去的部分要达成什么，由定义问题决定：问题没定义清楚，连该交哪一段都无从判断。</p></div>
 <div class="evi"><span class="lbl">实践</span>问题本身不成立，或者没定义清楚，智能体只是更快地产出错误答案。</div>
           </div>
@@ -2720,7 +2750,7 @@ if(document.readyState==='loading'){
 </div>
 </div>
 <div class="exp"><p>判断力和管理半径两项都得有。管理半径指一个人能同时管住多少智能体和多少项目。判断力接近零时，同时管的事越多，错得越多。管理半径接近零时，判断再准也只能自己一件一件做。</p>
-<p>管理半径受两项预算限制：信任和注意力。信任决定敢把多少事交出去，注意力决定能盯住多少件事。分工在验收上成立，才算管住了“员工”；验收不了，那只是并行的窗口。每新增一处分工，都要确认验收仍然完成得了、出问题也能及时接管，这两样都站得住，管理半径才扩得开。哪一样接不住，就停在当前规模。</p></div>
+<p>管理半径受两项预算限制：信任和注意力。信任决定敢把多少事交出去，注意力决定能盯住多少件事。分工在验收上成立，才算管住了“员工”；验收不了，那只是并行的窗口。每新增一处分工，都要确认验收仍然完成得了、出问题也能及时接管，验收和接管都站得住，管理半径才扩得开。哪一样接不住，就停在当前规模。</p></div>
           </div>
         </div>
       </div>
@@ -2740,9 +2770,9 @@ if(document.readyState==='loading'){
 <div class="core">野心划定上限，切口决定成败的概率：方向要远大，第一刀要小。</div>
           <div class="detail">
 <div class="exp"><p>目标定在哪儿，结果的上限就在哪儿。没有野心，1 个研究者 + N 个智能体也只是把同一件事做得更多。不敢把目标定高，就不会去试那些只有定高才有机会做成的事。野心定的是上限，实际能到哪还受资源、精力和机会限制。</p>
-<p>野心还要配一个小切口，第一步才做得出来。没有小切口，野心会变成收不拢的宏大叙事，摊开很多方向却一处也打不透。</p>
+<p>野心还要配一个小切口，第一步才做得出来。没有小切口，野心会变成收不拢的宏大叙事，同时铺开很多方向，却没有一处做得深入。</p>
 <p>交代方式也能放大目标。<a class="ref-link" href="#term-ambition">「野心四维度」</a>里的高度、深度和广度，各自从一个方向把同一件事做得更大，框架出处见<a class="ref-link" href="#apx-src">附D</a>。</p></div>
-<div class="evi"><span class="lbl">实践</span>每个项目都从一份雏形和一页计划书起步。先用雏形证伪关键假设，假设站不住就不必往下投入；假设站得住，再集中打一处，跑通后扩张。</div>
+<div class="evi"><span class="lbl">实践</span>每个项目都从一份雏形和一页计划书起步。先用雏形证伪关键假设，假设站不住就不必往下投入；假设站得住，再集中做一处，跑通后扩张。</div>
           </div>
         </div>
       </div>
@@ -2759,11 +2789,11 @@ if(document.readyState==='loading'){
 <div class="core">Bandura 的出发点是，人不去尝试自己认为做不到的事。心理学把“相信自己能做成某件事”称为<em>自我效能感</em>（self-efficacy）。在可控情境下它可以刻意提升，练的是敢不敢开始、肯投入多少、失败之后还试不试。</div>
           <div class="detail">
 <div class="exp"><p>心理学区分两种信念。一种相信某种做法会带来预期结果，叫结果预期；另一种相信自己能做成这件事，就是自我效能感。能被刻意干预的是自我效能感。</p>
-<p>效能感与表现相关，但相关的强度取决于比较的方式。比较不同的人时，这个相关较稳健：114 项研究的元分析给出加权平均相关约 0.38。比较同一个人不同时刻的表现时，相关弱得多：另一项元分析给出 ρ=0.23，控制绩效趋势后只剩 0.06。在后一项里，既往绩效对效能感的影响更强，作者据此把效能感主要看作过去绩效的产物。提出、干预路径与数字出处见<a class="ref-link" href="#apx-src">附D</a>。</p>
-<p>自我效能感有四个来源，做成过的直接经验影响尤其大，这正是效能感随既往绩效变化的原因。其余三项是看见别人做成的替代经验、他人的言语说服、生理与情绪状态。所以练效能感靠的是做成过的事：把目标切成做得完的小步，一步步攒下直接经验。</p></div>
-<div class="aside"><p><span class="lbl">边界</span>方向要远大，具体的结果目标仍要看任务熟不熟。复杂、没做过的任务，设“学习目标”比设具体的结果目标更合适，比如“找出 N 种可行策略”：学习目标要的是找出办法，不是一次达标，任务没做过时也走得下去。目标定得狭窄还会诱发风险偏好扭曲与不诚信（Ordóñez 等人 2009）。在适用范围内，具体困难的目标普遍优于“尽最大努力”（Locke 与 Latham 2002）。两项出处见<a class="ref-link" href="#apx-src">附D</a>。</p>
+<p>效能感与表现相关，但相关的强度取决于比较的方式。比较不同的人时，这个相关较稳健：114 项研究的元分析给出加权平均相关约 0.38。比较同一个人不同时刻的表现时，相关弱得多：另一项元分析给出 ρ=0.23，控制绩效趋势后只剩 0.06。在这项元分析里，既往绩效对效能感的影响更强，作者据此把效能感主要看作过去绩效的产物。提出、干预路径与数字出处见<a class="ref-link" href="#apx-src">附D</a>。</p>
+<p>自我效能感有四个来源，做成过的直接经验影响尤其大。其余三项是看见别人做成的替代经验、他人的言语说服、生理与情绪状态。所以练效能感靠的是做成过的事：把目标切成做得完的小步，一步步攒下直接经验。</p></div>
+<div class="aside"><p><span class="lbl">边界</span>方向要远大，具体的结果目标仍要看任务熟不熟。复杂、没做过的任务，设“学习目标”比设具体的结果目标更合适，比如“找出 N 种可行策略”：学习目标要的是找出办法，不是一次达标，任务没做过时也走得下去。目标设定用力过猛时，还会诱发风险偏好扭曲与不诚信行为（Ordóñez 等人 2009）。在适用范围内，具体且有挑战性的目标通常优于“尽最大努力”（Locke 与 Latham 2002）。两项出处见<a class="ref-link" href="#apx-src">附D</a>。</p>
 <p>对应到人机协作，验收标准具体到可判定即可，不必固守单一数字指标。标准定得保守，不妨碍想得更大。</p></div>
-<div class="evi"><span class="lbl">实践</span>把“这不可能”改写成“如果可能，长什么样”。让智能体先给出理想结果的雏形，再判断值不值得追。见到别人借助 AI 做成了什么，就照着做一遍，这是替代经验。智能体时代，这类经验来得更快：去年认为不可能的事，今年用一段提示词就能开始尝试。</div>
+<div class="evi"><span class="lbl">实践</span>把“这不可能”改写成“如果可能，长什么样”。让智能体先给出理想结果的雏形，再判断值不值得追。见到别人借助 AI 做成了什么，就照着做一遍，这是替代经验。智能体时代，这类经验来得更快：过去认为不可能的事，现在用一段提示词就能开始尝试。</div>
           </div>
         </div>
       </div>
@@ -2834,10 +2864,10 @@ if(document.readyState==='loading'){
 </div>
 </div>
           <div class="detail">
-<div class="exp" style="margin-top:12px"><p>判据是判断结果对错的依据。一份判据要满足三个条件才算可用。第一是现成：沿用这个领域里已经有的检验办法，不用临时发明。第二是廉价，验证一次的成本不高，否则验证本身就成了负担。第三是可靠：它能分出对错，而且换个人、换个时间再验，结论不变。这三个条件合起来就是可验证程度。</p>
+<div class="exp" style="margin-top:12px"><p>判据是判断结果对错的依据。一份判据要满足三个条件才算可用。第一是现成：沿用这个领域里已经有的检验办法，不用临时发明。第二是廉价：验证一次的成本不高，否则验证本身就成了负担。第三是可靠：它能分出对错，而且换个人、换个时间再验，结论不变。这三个条件满足得越充分，可验证程度越高。</p>
 <p>判据只说明结果验得出来。有些动作错了就退不回去，例如删除数据或对外发布；这类动作智能体最多交草稿，执行由人决定，见<a class="ref-link" href="#f04">「后果不可恢复的动作由人批准」</a>。</p>
 <p>委托的粒度取最小可验收单元：能单独验收的最小一块工作，而不是笼统地写“项目”。单元划得小，验收快，出了问题也容易找到是哪一块。</p>
-<p>判据能自动、批量执行，委托的范围才铺得开，因为每一件产物的检验不再占人的时间。写不成断言的任务，退一步用黄金样本做回归比对。黄金样本指人工认定正确的少数典型样本，回归比对是每次改动后拿新结果与它们逐项对照。这一步也做不了，才退回抽检。</p>
+<p>判据能自动、批量执行，委托的范围才铺得开，因为每一件产物的检验不再占人的时间。写不成断言的任务，退一步用黄金样本做回归比对。黄金样本指人工认定正确的少数典型样本，回归比对是每次改动后拿新结果与它们逐项对照。黄金样本比对也做不了，才退回抽检。</p>
 <p>难验证的任务里，交出去的是探索：候选方案、文献检索、反例和低成本的试探。结论、交付与批准由人认定。开放问题先限定范围再试，例如只在一个数据集上试，或者只试三种方案。</p></div>
 <div class="evi"><span class="lbl">实践</span>多步骤的计算流程可以整条交出去：脚本能跑通，数值能对上，图件能生成，每一步都有自动判据。选题和立意没有自动判据，结论由人认定。</div>
           </div>
@@ -2857,7 +2887,7 @@ if(document.readyState==='loading'){
           <div class="detail">
 <div class="exp"><p>主流程固化成脚本和流水线，智能体只做需要灵活判断的环节：把需求转成脚本调用，在各步之间衔接，生成说明文字。脚本也未必确定。读时钟、取随机数，或者结果依赖遍历顺序（例如把元素放进集合后按集合的顺序输出，而集合不保证顺序），同样的输入也会给出不同结果。把这些来源控制住，脚本才算确定。</p>
 <p>Anthropic 的《Building effective agents》把固定编排的流程叫 workflow，把由模型自己决定步骤的叫 agent。这篇文档建议先找最简单的方案，确有需要再增加复杂度（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p>
-<p>能不能验，和该不该每次一样，答案并不总是一致。有的结果每次不同，却有判据能验，例如抽样生成的样本；有的结果每次该一样，却没有自动判据，例如一段排版。在该一样的环节用模型，等于往确定的流程里掺入随机。判据和判定脚本本身也要经得起复跑：同一份输入再跑一遍，结论不变，它才验得了别人。</p>
+<p>能不能验，和该不该每次一样，答案并不总是一致。有的结果每次不同，却有判据能验，例如抽样生成的样本；有的结果每次该一样，却没有自动判据，例如一段排版。在该一样的环节用模型，等于往确定的流程里掺入随机。判据和判定脚本本身也要经得起复跑：同一份输入再跑一遍，结论不变，这样的判据才验得了别人的产出。</p>
 <p>有些环节天然带随机，抽一条结果看不出什么。做法是先把输入、工具和版本固定下来，事先约定采样次数、允许波动的指标和通过率，再成批评判。看到结果之后再放宽标准不算数。单次失败留作复现样本；多次失败要分清是偶然波动还是真有问题。采样次数和阈值按风险定，没有通用数值；定不出判据，就由人终审。</p></div>
 <div class="evi"><span class="lbl">实践</span>参数扫描、调用、解析、出图这四步可以固化成脚本。智能体只负责把需求转译成脚本调用，并安排各步之间的衔接。</div>
           </div>
@@ -2876,9 +2906,9 @@ if(document.readyState==='loading'){
 <div class="core">判据要<em>现成</em>：继承领域既有的检验。</div>
           <div class="detail">
 <div class="exp"><p>现成的意思是：这类检验方式在这个领域里已经存在，拿来就能用。本次交付的具体通过条件另外写，那是阈值，不是检验方式本身。阈值定得再细，只要检验方式是临时发明的，可靠性仍然没有着落。</p>
-<p>可以继承的检验有几类。代码有编译、类型检查与单元测试。数值计算有回归基线与回归比对，也就是拿新结果与一份已知的正确结果逐项对照。期刊有同行评审与复现协议。医学临床试验有终点判读。这些检验本来就在用，被很多人在很多次交付里试过，通常比临时约定的稳定。同行评审和复现协议也有盲区，是否适合当前任务要单独看。功能阈值、断言与抽检项在开工前写定，从这些既有方式里派生。</p>
+<p>可以继承的检验有几类。代码有编译、类型检查与单元测试。数值计算有回归基线与回归比对。回归基线是一份已知的正确结果，回归比对是每次拿新结果与它逐项对照。期刊有同行评审与复现协议。医学临床试验有终点判读，也就是按事先定好的主要指标判断试验是否达到目的。这些检验本来就在用，被很多人在很多次交付里试过，通常比临时约定的稳定。同行评审和复现协议也有盲区，是否适合当前任务要单独看。功能阈值、断言与抽检项在开工前写定，从这些既有方式里派生。</p>
 <p>为应付交付临时定下的标准看着齐备，多半既不廉价也不可靠。写标准和验标准的常是同一个人，标准容易随交付压力放宽。更隐蔽的代价是，它在形式上补齐了判据这一栏，看着符合<a class="ref-link" href="#f01">「可验证才可委托」</a>，委托范围却被悄悄放大。</p>
-<p>进入新领域，先找到已经在用的检验方式，提示词是之后的事。找得到，可委托的范围就可估。找不到，就先收窄委托，在小范围里试出能复用的检验。试出来的先当临时判据用，能重复跑通、别人也认可，再作为可复用的检验沿用。临时标准不直接用来批准大规模交付。</p>
+<p>进入新领域，先找到已经在用的检验方式，提示词是之后的事。找到了检验方式，可委托的范围就能估出来。找不到，就先收窄委托，在小范围里试出能复用的检验。试出来的先当临时判据用，能重复跑通、别人也认可，再作为可复用的检验沿用。临时标准不直接用来批准大规模交付。</p>
 <p>判据之外还有“以什么为准”。实现以仓库代码为准，接口以当前 schema 为准（schema 指数据格式与字段的定义），数值以原始数据为准，规则以正式文档为准。来源冲突时先停下来确认哪个仍有效，智能体不按文本新旧、语气强弱或出现次数自己挑。全项目不必只有一份文档，每类事实各有明确的当前依据和更新方式。</p></div>
 <div class="evi"><span class="lbl">实践</span>代码领域本来就有测试、编译与类型检查，判据现成，委托得出去。选题立意和最终的好坏判断没有可以直接照搬的检验，结论仍由人承担。这两类任务的差别在于有没有现成的检验。</div>
           </div>
@@ -2899,9 +2929,9 @@ if(document.readyState==='loading'){
         <div class="parts">
 <div class="core">删除线上数据、发布、付款这类<em>后果不可恢复</em>的动作，智能体最多做到草稿，放行由人。不可恢复指后果退不回原状。</div>
           <div class="detail">
-<div class="exp"><p>可验证之外还有一道：后果能不能恢复。判据再完备，动作一旦执行，后果也未必收得回来。可恢复的动作错了能退回，是否委托看判据、代价与收益。不可恢复的动作只能事后补救，未必能恢复原状。这类动作本身成本再低，智能体也最多交草稿，执行由人批准。</p>
+<div class="exp"><p>可验证之外还要过一道关：后果能不能恢复。判据再完备，动作一旦执行，后果也未必收得回来。可恢复的动作错了能退回，是否委托看判据、代价与收益。不可恢复的动作只能事后补救，未必能恢复原状。这类动作本身成本再低，智能体也最多交草稿，执行由人批准。</p>
 <p>操作可撤销，影响未必可恢复。代码部署可以回滚，但故障期间丢掉的交易、流失的时间、消耗的信任不会回来。删除唯一的本地原始数据，动作在项目内部，却可能恢复不了。相对地，写坏的草稿可以重写，误删的中间文件能从备份取回，这些动作错了能退回。</p>
-<p>对外还有一层：后果由别人承担，即使能回滚，也由人审一遍。发布后撤得下内容，收不回已被看到的影响。不对外、限于本项目且可恢复的操作，在预设权限内自动执行；临时文件、可丢弃分支、写坏就扔的稿子不必逐次确认。</p>
+<p>对外还要多看一层：后果由别人承担的动作，即使能回滚，仍由人审一遍。发布后撤得下内容，收不回已被看到的影响。不对外、限于本项目且可恢复的操作，在预设权限内自动执行；临时文件、可丢弃分支、写坏就扔的稿子不必逐次确认。</p>
 <p>机制上，权限按最小必要范围授予。不可恢复的动作，先把后果列出来，再由人批准。批准的人要能核对后果清单和草稿；只签字不看结果，批准就会走形式。批准还要做成流程里的一步：权限不够就执行不了，不必靠人记得检查。</p></div>
 <div class="evi"><span class="lbl">实践</span>科研里这几类制度比较完备：伦理审批（IRB）、动物实验许可、人类受试者知情同意。后果落在别人身上，前两项由审查委员会把关，知情同意由受试者本人决定。它们的共同点是决定权在执行之外的人手里。这些从立项起由人走完，智能体最多代拟材料。</div>
           </div>
@@ -2923,7 +2953,7 @@ if(document.readyState==='loading'){
 <p>责任按控制范围分摊。谁定规则、谁批权限、谁签交付，谁就认领那一段，不能全落到最后一个人兜底。部署系统的组织与系统所有者各担自己能控制的那部分；外部供应方是否担责，看合同与当地规定。</p>
 <p>责任要落到具体的人，贡献得拆开记。智能体参与越深，“这件事是谁做的”越模糊。人给想法、筛文献、跑分析，智能体写代码、出草稿、调参数，对外只剩署名者。顺利时看不出问题，出事时就说不清谁参与了什么、哪一段没人认领。事后回忆谁做了什么往往已经说不准，所以记录要在做的当时留下。</p>
 <p>做法是按环节声明贡献。选题与设计、数据收集与处理、分析与实现、写作与复核，每一段写明谁做的、智能体完成了哪部分、人在哪里审过并签字。例如数据分析这一段写“智能体生成脚本，人复核并签字”，出问题时就用不着再去翻聊天记录。贡献声明不只用来分荣誉，也用来定责任：出了问题，一查就知道错在哪一段、该找谁。</p></div>
-<div class="evi"><span class="lbl">实践</span>论文投稿前按环节写清贡献，AI 的参与范围在方法学部分如实披露。具体要求见 ICMJE、COPE 与 Springer Nature 的规定，依据见<a class="ref-link" href="#apx-src">附D</a>。</div>
+<div class="evi"><span class="lbl">实践</span>论文投稿前按环节写清贡献，AI 的参与范围在方法学部分如实披露。具体要求见国际医学期刊编辑委员会（ICMJE）、出版伦理委员会（COPE）与 Springer Nature 的规定，依据见<a class="ref-link" href="#apx-src">附D</a>。</div>
           </div>
         </div>
       </div>
@@ -2940,9 +2970,9 @@ if(document.readyState==='loading'){
 <div class="core">可验证只说明交得出去；把交代、复核、返工与兜底的成本算进去，仍优于自己动手，才<em>值得委托</em>。</div>
           <div class="detail">
 <div class="exp"><p>委托的成本有好几笔：写目标与判据、准备上下文、逐项复核、返工沟通、出错后的恢复。模型生成的时间只是其中一笔，Token 再便宜也抵不掉其余几笔。这几笔大多落在人身上，人的验收时间往往最贵，因为验收要读懂产物，还要判断它对不对。</p>
-<p>METR 的随机对照实验里，16 名有经验的开发者修改真实仓库，同一批人分别在允许和禁止使用 AI 的条件下做任务。允许使用 AI 时，实测比不用 AI 慢约 19%，自己感觉却快了约 20%（依据见<a class="ref-link" href="#apx-src">附D</a>）。体感与实测可以相反，所以重复发生的工作要记下实际耗时，再决定下一类任务是否委托。凭印象决定，很容易算错这笔账。</p>
+<p>METR 的随机对照实验里，16 名有经验的开发者修改真实仓库，同一批人分别在允许和禁止使用 AI 的条件下做任务。允许使用 AI 时，实测比不用 AI 慢约 19%，自己感觉却快了约 20%（依据见<a class="ref-link" href="#apx-src">附D</a>）。体感与实测可以相反，所以重复发生的工作要记下实际耗时，再决定下一类任务是否委托。</p>
 <p>比较对象不只是“自己做”。固化成脚本、缩小交付范围、暂时不做，都可能更划算。没有验收标准、也没有明确受益者的功能，先裁剪掉。重复任务能把模板、判据与回归集的成本摊到以后，第一次贵一点也可能值得；例如每周都要出的报表，模板和判据写一次就够。一次性任务摊不出成本，复核和收拾残局的账更重。</p>
-<p>还有一笔账在以后。长期不亲手执行，识别异常、质疑判据的手感可能变钝。现有研究测的是批判性思考的投入与对 AI 的信任之间的关系，“长期委托会不会变钝”还没有直接证据（依据见<a class="ref-link" href="#apx-src">附D</a>）。某项工作如果是将来判断异常、接手系统的练习来源，即使委托更划算，也留下一部分有代表性的工作由人自己做。</p></div>
+<p>还有一笔账在以后。长期不亲手执行，识别异常、质疑判据的手感可能变钝。现有研究测的是自报的批判性思考投入与对 AI 完成该任务的信心之间的关系；长期委托会不会让手感变钝，目前还没有直接证据（依据见<a class="ref-link" href="#apx-src">附D</a>）。某项工作如果是将来判断异常、接手系统的练习来源，即使委托更划算，也留下一部分有代表性的工作由人自己做。</p></div>
 <div class="evi"><span class="lbl">实践</span>委托前先估三笔：自己做要多久，写清任务与判据要多久，验收和可能返工要多久。这三笔估得越准，委托的范围越容易定。后两笔接近或超过第一笔，又没有可复用的资产，就缩小委托、改走确定性流程，或者干脆不做。</div>
           </div>
         </div>
@@ -2963,9 +2993,9 @@ if(document.readyState==='loading'){
 <div class="core">AI 擅长“生成”，“为真”由人负责：它生成的数字、引用、代码、图表与结论都要<em>复核</em>，验证完成之前只是草稿、假设或线索。</div>
           <div class="detail">
 <div class="exp"><p>生成的内容未必为真。幻觉指它虚构引用、编造数据、把甲的说法安到乙头上；此外还有逻辑错误、过时信息、语境误判和没说出口的假设。这些错误读起来都像对的，要靠外部材料才能发现。生成越便宜，待复核的内容越多，人的精力却有限。微软研究院与 CMU 在 CHI 2025 调查了 319 人、936 个案例：对 AI 完成该任务的信心越高，自报的批判性思考越少（依据见<a class="ref-link" href="#apx-src">附D</a>）。复核要花的正是这种思考，对 AI 越有信心的人，越容易省下它。</p>
-<p>验不完，就按后果分层复核，不按份数平均分配。分层的好处是让有限的复核时间先落在后果最重的那一层。草稿和中间产物由脚本判据兜底。内部交付按事先定好的比例抽检。对外署名、进入决策的逐项全查。铺开新委托之前，先想清楚多出来的产物由谁看、按什么比例看。想不清楚，范围就先缩小。</p>
+<p>验不完，就按后果分层复核，不按份数平均分配。分层的好处是让有限的复核时间先落在后果最重的那一层。草稿和中间产物由脚本判据兜底。内部交付按事先定好的比例抽检。对外署名、进入决策的内容逐项全查。铺开新委托之前，先想清楚多出来的产物由谁看、按什么比例看。想不清楚，范围就先缩小。</p>
 <p>几家主要出版机构的规定相近：AI 不列为论文作者，实质性使用要如实披露，核查来源与避免抄袭的责任仍在人。具体条款与分档见<a class="ref-link" href="#apx-src">附D</a>。</p></div>
-<div class="evi"><p><span class="lbl">边界</span>有五类内容不交给智能体自证。引用和来源是否真实；数值、公式、图表与计算结果是否算对；领域动态是否过时；对前人工作的评价、归因和比较是否公允；代码的包名与依赖是否存在，模型会编造不存在的包。这五类的共同点是：判断它们需要外部材料，模型自己拿不出证据。</p>
+<div class="evi"><p><span class="lbl">边界</span>有五类问题不交给智能体自证。引用和来源是否真实；数值、公式、图表与计算结果是否算对；领域动态是否过时；对前人工作的评价、归因和比较是否公允；代码的包名与依赖是否存在，模型会编造不存在的包。这五类的共同点是：判断它们需要外部材料，模型自己拿不出证据。</p>
 <p>自证会出错，还可能顺着原来的假设替产出辩护。关键交付由独立的一方验收。</p></div>
           </div>
         </div>
@@ -2987,7 +3017,11 @@ if(document.readyState==='loading'){
 <p>同源错误要单独防。产出和验收出自同一个模型家族，可能共享盲区：产出方漏掉的错误，验收方也可能一起漏掉（依据见<a class="ref-link" href="#apx-src">附D</a>）。独立性按误差来源算，不按人数：同一模型、同一段上下文、同一类没验证过的工具，都算同源风险。问同一个模型十次，得到的仍是同一类答案，多问几次消不掉同源风险。最要紧的结论，不由模型参与评审。</p>
 <p>验收者要懂行、拿得到证据、有时间逐件看，还能叫停。缺哪一样，就先收窄那一部分委托，否则只是名义上的“人在环中”。例如只给摘要不给原始数据，数值就没法复算，这一项就等于没有。</p></div>
 <div class="aside"><span class="lbl">延伸</span>判据越多，越容易只优化能测的那部分：通过率变漂亮，质量未必提高。补质量检查不必全靠人工，但至少要有一项不依赖同一批断言。</div>
-<div class="evi"><span class="lbl">实践</span>验收者拿到的是目标、既定判据和原始材料，不附产出者的自辩。逐项留下证据，有分歧再对照说明。判据改了要单独记录，不在看到结果之后放宽。</div>
+<div class="evi"><p><span class="lbl">实践</span>验收者拿到的是目标、既定判据和原始材料，不附产出者的自辩。逐项留下证据，有分歧再对照说明。判据改了要单独记录，不在看到结果之后放宽。</p>
+<p>同一个智能体连续完成设计、实现和检查，容易把此前的目标、假设和取舍当成正确前提。项目收尾时，可以另开一个不继承原会话上下文的会话，必要时也不加载任务记忆，再做一轮通用复查。提示词不必复述开发过程，但要说明检查范围、输出形式和能否直接修改。</p>
+<p>找错时可以说：“全面检查这个项目，找出能够确认的错误、遗漏和不一致。按严重程度列出问题，每条给出文件位置、判断依据和修复建议；无法确认的单独列出，先不要修改。”</p>
+<p>重新审视设计时可以说：“从项目目标、实际使用和后续维护出发，检查当前架构、模块划分和关键流程。先说明最需要调整的地方及理由；确需修改时，只改与这些问题有关的部分，避免无关重写，完成后运行测试并报告结果。”</p>
+<p>新会话没有参与前面的讨论，更容易发现原会话看惯了的问题。通用复查用来补漏，交付是否合格仍按既定判据判断。它提出的修改要逐项核对，改完后重新运行测试。按四要素写成的完整版本，见<a class="ref-link" href="#apx-prompt">附C</a> 的「收尾查错」与「收尾复审设计」。</p></div>
           </div>
         </div>
       </div>
@@ -3003,7 +3037,7 @@ if(document.readyState==='loading'){
         <div class="parts">
 <div class="core">智能体容易<em>迎合对话里已有的立场</em>：你把假设告诉它，它倾向确认；你问“这个想法行不行”，它倾向说行。问出结论之前，先给它立一个反方任务。</div>
           <div class="detail">
-<div class="exp"><p>这种倾向叫迎合倾向（sycophancy）。模型经过人类偏好训练，回答会受对话里已有立场的影响：已有的观点容易成为默认答案，被质疑时甚至放弃正确答案（Sharma 等人 2024，依据见<a class="ref-link" href="#apx-src">附D</a>）。它回答的常常是提问里已经给出的结论。同一模型自评或同家族互评不算独立验收。AI 评审人类的产出，也只能当线索。</p>
+<div class="exp"><p>这种倾向叫迎合倾向（sycophancy）。模型经过人类偏好训练，回答会受对话里已有立场的影响：已有的观点容易成为默认答案，被质疑时甚至可能放弃正确答案（Sharma 等人 2024，依据见<a class="ref-link" href="#apx-src">附D</a>）。它回答的常常是提问里已经给出的结论。同一模型自评或同家族互评不算独立验收。AI 评审人类的产出，也只能当线索。</p>
 <p>科研里有三个动作最容易失真。假设评估，问它“这个机制解释得通吗”，它倾向说通。方案咨询，先说自己想走的路再问好不好，它倾向说好。模拟审稿，它容易只挑不痛不痒的意见，把文献里的真实分歧抹平。这三个动作的共同点是：提问时自己已经站在一边。问题问得越具体、期待越明显，它说的“同意”越没有参考价值。</p>
 <p>对策是把立场从问题里拆出来，先立反方：先让它替反方说话，再听它对正方的看法。先立反方还有一个作用：反方任务只依据现象和背景，模型不必猜你的立场。</p></div>
 <ul class="tips">
@@ -3070,7 +3104,7 @@ if(document.readyState==='loading'){
 <div class="duo">
 <div class="d twin">
 <b class="t">收：目标、边界与验收写具体</b>
-目标、边界和验收标准写清楚了，智能体才知道做成什么样算合格。界定不清时，它会自己补一套假设，产出多半不合用。结果越难验证，验收标准越要写成能分出对错的东西。这时能放开的只有实现路径，目标和边界不在放开之列。
+目标、边界和验收标准写清楚了，智能体才知道做成什么样算合格。界定不清时，它会自己补一套假设，产出多半不合用。结果越难验证，验收标准越要写成能判定对错的具体条件。这时能放开的只有实现路径，目标和边界不在放开之列。
 </div>
 <div class="d twin">
 <b class="t">放：实现路径留空间</b>
@@ -3133,9 +3167,9 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
           <div class="detail">
 <div class="exp" style="margin-top:12px"><p>按场景可以直接套用的话术，见<a class="ref-link" href="#apx-prompt">附C</a>。</p>
-<p>四栏各有各的来处。目标与边界来自对问题本身的定义：这件事要解决什么，哪些不归它管。交付格式由使用方式决定：谁读这份产出、拿它做什么，决定了它是表格、代码还是一段文字。验收标准来自领域里已有的判据。</p>
+<p>四栏各有各的来处。目标与边界来自对问题本身的定义：这件事要解决什么，哪些不归这个任务管。交付格式由使用方式决定：谁读这份产出、拿它做什么，决定了它是表格、代码还是一段文字。验收标准来自领域里已有的判据。</p>
 <p>缺了哪一栏，智能体多半会自己补一个默认值。任务链条越长、代价越高、后果越难恢复，默认值填错之后的返工就越贵。一次性、低风险的小任务不必凑齐四栏，目标写清、验收标准能判定就够了。探索性任务先写探明与停止条件，也就是试到哪一轮、什么证据算把想法推翻、哪些信号值得转向；转为交付时再补合格判据。</p>
-<p>缺项怎么补，看它填错的后果。格式、命名、示例这类填错也无妨的，让它说明补了哪些假设，然后继续做，事后一并交代。会改动目标、风险、数据范围或验收标准的，停下来集中问一次，把可选项一起摆出来让人选。暂时问不到人，就只交草稿或降级版，把待定项标出来。追问的成本由人承担，集中问一次比边做边问省。</p>
+<p>缺项怎么补，看它填错的后果。格式、命名、示例这类填错也无妨的，让它说明补了哪些假设，然后继续做，事后一并交代。会改动目标、风险、数据范围或验收标准的，停下来集中问一次，把可选项一起摆出来让人选。暂时问不到人，就只交草稿或降级版，把待定项标出来。每次追问都要占用人的时间，集中问一次比边做边问更省时间。</p>
 <p>四要素是最小骨架，把这四栏写具体就够了，全部上下文不必都塞进来。背景文档、代码、数据和示例只给当前用得上的，其余留在项目文档里，需要时再取。</p></div>
 <div class="evi"><span class="lbl">实践</span>验证有效的提示词存成模板，放进 CLAUDE.md 或项目文档。此后用的时候只改四个槽位，不必从头重写。</div>
           </div>
@@ -3216,8 +3250,8 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
 <div class="exp"><p>Token 的单价在下降，一次任务的总量仍要设预算：<a class="ref-link" href="#t03">「Token 经济学」</a>讲的是单位成本。方向定没定，还决定结构怎么长。方向已定时从整体向下推演，先固定接口。方向没定时从最小可验证的内核向上生长。两种做法见<a class="ref-link" href="#q02">「自上而下 / 自下而上」</a>。</p>
 <p>方向介于未定与已定之间时，按里程碑分档投入。每一档投完，按事先写好的判据验收，再决定续投还是换路。</p>
-<p>长期项目要设触发阈值。同一处反复修改、结果系统性偏离预期，或者连续投入却没有新信息，出现其中任何一种就停下来，核对方向、判据和上下文。核对之后确认只是资源不足，才追加投入。整体预算要写一个总数；是否再设一条不可超支的硬上限，看出错的后果能不能恢复。</p>
-<p>方向未定的探索，事先写探明与停止条件：试到哪一轮为止，什么证据算把想法推翻，出现哪些信号值得转向。触及条件就停手，把失败记录和未决问题保存下来，再决定降级、换路还是不做。小步试错买的是信息，触及条件就停，损失有限。继续投入却没有新信息，才是浪费。</p></div>
+<p>长期项目要设触发阈值。同一处反复修改、结果系统性偏离预期，或者连续投入却没有新信息，出现其中任何一种就停下来，核对方向、判据和上下文。核对之后确认只是资源不足，才追加投入。整体预算要写一个总数；是否再设一条不可超支的硬上限，取决于出错的后果能否恢复。</p>
+<p>方向未定的探索，事先写探明与停止条件：试到哪一轮为止，什么证据算把想法推翻，出现哪些信号值得转向。触及条件就停手，把失败记录和未决问题保存下来，再决定降级、换路还是不做。小步试错换的是信息，损失有限。继续投入却没有新信息，才是浪费。</p></div>
 <div class="evi"><span class="lbl">实践</span>开工前先问一句：这件事的方向是定的，还是没定？答案决定给多少资源，也决定先写探明与停止条件，还是先写合格判据。</div>
           </div>
         </div>
@@ -3277,8 +3311,8 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="exp"><p>跳过哪一步，就在哪一步付代价。没有版本库就开工，误操作之后无法回退。没有雏形就定方案，关键假设没人验证过。不写计划书，边界会随进展漂移。不做减法，复杂度会失控。切口不集中，就算跑通了，也不知道该往哪一处扩张。</p>
 <p>第 4 步和第 6 步都在做减法，作用不同。第 4 步是一次性的：把功能削减到最小可用，同时划定边界。第 6 步是周期性的：功能扩张之后，再把新增的复杂度删掉。边界先定下来，才知道第 5 步的小切口该切在哪里。</p>
 <p>减到只剩主路径之后，再按两个问题切一刀：这一段能否固化成脚本，这一部分的结果能否验证。</p>
-<p>能固化为固定流程的部分交给脚本，做法见<a class="ref-link" href="#f02">「确定性优先」</a>。结果可以验证、又允许每次略有不同的环节，可以交给智能体，前提是后果可以恢复、责任有人承担、成本划得来，这三条都成立。结论暂时难以判定的正式交付留在人手里。候选方案、搜索和低成本试探仍然可以交出去，结论由人认定。切分时用的单位是<a class="ref-link" href="#term-unit">「最小可验收单元」</a>，也就是一段能独立验收的最小工作。</p></div>
-<div class="evi"><span class="lbl">实践</span>六步的先后不可颠倒。第 2 步的雏形不是交付，它的结论无论成败都写进第 3 步的计划书。雏形跑不通时，判断该换路、缩小问题还是终止。达到事先约定的停止条件，结论写进计划书或失败记录。</div>
+<p>能固化为固定流程的部分交给脚本，做法见<a class="ref-link" href="#f02">「确定性优先」</a>。结果可以验证、又允许每次略有不同的环节，可以交给智能体，前提是后果可以恢复、责任有人承担、成本划算。结论暂时难以判定的正式交付留在人手里。候选方案、搜索和低成本试探仍然可以交出去，结论由人认定。切分时用的单位是<a class="ref-link" href="#term-unit">「最小可验收单元」</a>，也就是一段能独立验收的最小工作。</p></div>
+<div class="evi"><span class="lbl">实践</span>六步的先后不可颠倒。第 2 步的雏形不是交付，它的结论无论成败都写进第 3 步的计划书。雏形跑不通时，由人判断该换路、缩小问题还是终止。达到事先约定的停止条件时，由人把结论写进计划书或失败记录。</div>
 <div class="evi"><span class="lbl">边界</span>六步针对要长期推进的项目。一次性的小任务按比例缩减，不必走全套。</div>
           </div>
         </div>
@@ -3295,8 +3329,8 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
         <div class="parts">
 <div class="core">探索可以并行开上百个窗口，<em>交付阶段同时只留一两个项目</em>。</div>
           <div class="detail">
-<div class="exp"><p>同期进入交付的项目只留一两个。多开一条线会摊薄投入，每个项目都推进得更慢。开第三条线之前，先确认前两条已经跑完验收。最终开几条，看注意力预算。</p>
-<p>每个里程碑都设可测的验收标准。不达标时先查明原因，再决定返工还是调整边界，不临时加功能。多线并行先挤占的是注意力，Token 用量也随之上涨；单次任务的总量仍要设预算，见<a class="ref-link" href="#s05">「资源跟随方向」</a>。</p></div>
+<div class="exp"><p>同期进入交付的项目只留一两个。多开一个项目会摊薄投入，每个项目都推进得更慢。开第三个项目之前，先确认前两个项目已经跑完验收。最终同时开几个项目，取决于注意力预算。</p>
+<p>每个里程碑都设可测的验收标准。不达标时先查明原因，再决定返工还是调整边界，不临时加功能。多个项目并行先挤占的是注意力，Token 用量也随之上涨；单次任务的总量仍要设预算，见<a class="ref-link" href="#s05">「资源跟随方向」</a>。</p></div>
 <div class="evi"><span class="lbl">边界</span>探索期可以同时开多条分支。每条分支各自写清探明与停止条件：这一支试到哪一轮就停，什么证据能推翻原来的想法，出现哪些信号该转向。</div>
 <div class="evi"><span class="lbl">实践</span>多条探索分支可以同时过筛。收尾时按价值挑一条进入交付，串行做完。先开工的那条未必先收尾，其余分支保留记录或关闭。</div>
           </div>
@@ -3328,7 +3362,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
 </div>
 <div class="exp" style="margin-top:12px"><p>两条预算共同决定“管理半径”：一个人能同时管住的智能体和项目的规模。</p>
-<p>CHI 2025 的问卷调查显示，对 AI 完成该任务的信心越高，自报的批判性思考投入越少。另有两项教育场景的元分析，平均效应为正，但情境差异很大，其中一项的预测区间跨到负值，某些情境可能接近零甚至为负，依据见<a class="ref-link" href="#apx-src">附D</a>。这些证据说明，思考的投入不会跟着执行一起省下来，需要另行安排。</p></div>
+<p>CHI 2025 的问卷调查显示，对 AI 完成该任务的信心越高，自报的批判性思考投入越少。另有两项教育场景的元分析，平均效应为正，但情境差异很大，其中一项的预测区间跨到负值，某些情境可能接近零甚至为负，依据见<a class="ref-link" href="#apx-src">附D</a>。这些证据说明，执行交出去之后，批判性思考的投入可能跟着下降，需要另行安排。</p></div>
 <div class="exp" style="margin-top:12px"><p>验收通过，离授权还差一步。验收问的是这一次能不能交，授权问的是今后这一类能不能自动做。同一输入多跑几次，只说明它在这条输入上稳定。授权要看保留任务，也就是一组没有参与过调试的任务，再加上严重失败记录，看它们是否覆盖相近难度与高风险场景。</p>
 <p>授权先给低档，升档看真实任务记录；给出去的授权也要能收回。同类任务连续返工，换模型或工具之后出现退化，或者发生越权，出现其中任何一种，就退回上一个验证过的档位。</p></div>
 <div class="evi"><span class="lbl">实践</span>把“盯梢”换成“看指标”：能自动验证的部分交给脚本，见<a class="ref-link" href="#f01">「可验证才可委托」</a>。人只留下异常和决策。</div>
@@ -3357,10 +3391,10 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 追问一句“我为什么得说这一句”，把答案写进对应位置：目标与边界的缺口进提示词模板，判据的缺口进验收标准，反复交代的进项目级指令文件。
 </div>
 </div>
-<div class="exp" style="margin-top:12px"><p>返工的原因多半能定位到一处缺口：交代没写，判据没拦住，或者项目级指令文件里没有这一条。按<a class="ref-link" href="#s01">「先放再收」</a>的任务交代、上下文材料、验收判据、能力边界、随机波动五层逐项排查。上下文缺料，补材料即可。能力不足、工具变化或随机波动，不必硬立规则。确认是规则缺口，再补进模板、判据或指令文件，失败记录一并归档。</p>
+<div class="exp" style="margin-top:12px"><p>返工的原因多半能定位到一处缺口：交代没写，判据没拦住，或者项目级指令文件里没有这一条。按<a class="ref-link" href="#s01">「先放再收」</a>里的五层逐项排查：任务交代、上下文材料、验收判据、能力边界、随机波动。上下文缺料，补材料即可。能力不足、工具变化或随机波动，不必硬立规则。确认是规则缺口，再补进模板、判据或指令文件，失败记录一并归档。</p>
 <p>有的偏差不值得立规则。一次性偶发的偏差，口头说清即可，因为规则本身也会增加复杂度。原因能定位到具体缺口，并且同类任务还会出现，这两个条件同时满足才写。</p>
 <p>规则也会过期。模型或工具换了版本之后，老规则可能不再适用。这时随新基线重新标定，也就是把判据、基线和规则重新过一遍。</p></div>
-<div class="evi"><span class="lbl">实践</span>返工收尾多问一句：“下次怎么交代，才不用再说一遍”。答案存进模板、判据或指令文件，再关闭任务。卷头标签说明与<a class="ref-link" href="#apx-prompt">附C</a> 的验收话术，也是这样从返工中长出来的。</div>
+<div class="evi"><span class="lbl">实践</span>返工收尾多问一句：“下次怎么交代，才不用再说一遍？”答案存进模板、判据或指令文件，再关闭任务。卷头标签说明与<a class="ref-link" href="#apx-prompt">附C</a> 的验收话术，也是这样从返工中长出来的。</div>
           </div>
         </div>
       </div>
@@ -3401,7 +3435,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </ul>
 <div class="exp"><p>再进一步是持久工作流，也就是配齐数据与工具，让智能体围绕最终状态持续工作，不必一次次派任务。直接要结果之后，每次变更仍按任务级判据验收。运行判据要单独定，因为依赖、数据与环境会变，系统也可能不崩却持续出错。</p>
 <p>持续目标写成运行指标。指标要写清统计对象、时间窗、严重程度和例外条款。再配齐告警、安全停止与人工接管，事先写定谁在什么条件下叫停。告警和批准一样，看多了会疲劳，所以阈值调到“一响就值得看”。响个不停的告警和从不出声的告警，都该重新校准。</p></div>
-<div class="evi"><span class="lbl">边界</span>成果要提交会议讨论、你对结果负责时，直接要结果多半更合适。纯创作类工作不适合。</div>
+<div class="evi"><span class="lbl">边界</span>任务以结果为导向、成果后面要在会上讨论时，直接要最终结果多半更合适。纯创作类工作不适合。</div>
           </div>
         </div>
       </div>
@@ -3415,7 +3449,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
           <button class="copy" title="复制本条链接" aria-label="复制「方法11 深度：用专家的原始材料与方法」的链接" data-copy="s11"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         </div>
         <div class="parts">
-<div class="core">除了任务名称，把该领域顶尖专家实际使用的<em>原始材料、方法与工具</em>一并给模型。</div>
+<div class="core">交代任务时，除了任务名称，还要把该领域顶尖专家实际使用的<em>原始材料、方法与工具</em>一并给模型。</div>
           <div class="detail">
 <div class="exp">只给任务名称，要求往往停在表面。把顶尖专家实际使用的原始材料与方法一并给模型，要求才写得具体，也才有办法核查。任务是否在能力边界内，仍逐项验收。下面五条可以组合使用，框架与例子引自 Felix Rieseberg《How to be more ambitious》，出处见<a class="ref-link" href="#apx-src">附D</a>。</div>
 <ul class="tips">
@@ -3461,12 +3495,12 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
         <div class="parts">
 <div class="core">跳出自己所处的领域，让模型借<em>多个领域的方法、材料与判据</em>审视自己的工作。过去因专家成本而难以得到的视角，现在可以借到。</div>
           <div class="detail">
-<div class="exp">下面两个做法出自 Felix Rieseberg《How to be more ambitious》，已按人机协作的场景改写，出处见<a class="ref-link" href="#apx-src">附D</a>。深度和广度走的方向不同。深度往一个领域的最前沿钻，材料得是这一行顶尖的人真在用的。广度横向借其他领域的方法与判据。深度解决的是材料够不够专业，广度解决的是视角够不够多。</div>
+<div class="exp">下面两个做法出自 Felix Rieseberg《How to be more ambitious》，已按人机协作的场景改写，出处见<a class="ref-link" href="#apx-src">附D</a>。深度和广度走的方向不同。深度往一个领域的最前沿推进，材料必须是这一领域顶尖专家实际使用的。广度横向借其他领域的方法与判据。深度解决的是材料够不够专业，广度解决的是视角够不够多。</div>
 <ul class="tips">
 <li>
 <span class="tn">1</span>
 <b>把名词换成动词</b>
-季度回顾可以写成“让忙碌的人在 30 分钟内相信一个关于因果的故事，并在不确定中做出决策”，而不是“一份幻灯片”。名词只说了交付物是什么，没说它要起什么作用。这样一改，要做的事就摊开了。使用者和模型都更容易想到该借哪个领域的方法。借来的得是别家的方法、材料或判据，本行换个说法不算。
+季度回顾可以写成“让忙碌的人在 30 分钟内相信一个关于因果的故事，并在不确定中做出决策”，而不是“一份幻灯片”。名词只说了交付物是什么，没说它要起什么作用。这样一改，要做的事就具体了。使用者和模型都更容易想到该借哪个领域的方法。借来的必须是其他领域的方法、材料或判据，本领域换个说法不算。
 </li>
 <li>
 <span class="tn">2</span>
@@ -3474,7 +3508,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 仍以季度回顾为例。想让它经得起追问，可以借分析师、记者和编辑的方法。要上台讲，再加入动效与音频设计方面的做法。还可以配一支对抗性红队，借做空者与法务会计师的方法专门挑漏洞。借多个领域的方法，不必拆成多个智能体，拆不拆见<a class="ref-link" href="#q06">「单智能体还是多智能体」</a>。
 </li>
 </ul>
-<div class="evi"><span class="lbl">边界</span>广度与角色扮演的分界在于有没有引入新的方法、材料或判据。用做空者的方法审视回顾，是借方法。只“像做空者那样写作”，方法、材料和判据都没有增加，只是换了语气。</div>
+<div class="evi"><span class="lbl">边界</span>广度与角色扮演的分界在于有没有引入新的方法、材料或判据。用做空者的方法审视回顾，是借方法。只要求模型“像做空者那样写作”，方法、材料和判据都没有增加，只是换了语气。</div>
 <div class="evi"><span class="lbl">延伸</span>红队现成话术见<a class="ref-link" href="#apx-prompt">附C</a> 的「反方先行」：先列方案不成立的三种情形，再听正方论证，两段分开写。</div>
           </div>
         </div>
@@ -3496,7 +3530,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
       </div>
       <div class="vol-q">第四问 · 用什么兜住不确定性</div>
     </div>
-    <p class="vol-desc">这套机制在英文里叫 <b>Agent Harness</b>：为这位 AI 员工搭工作台、配工具、立制度。它把<a class="ref-link" href="#f01">「可验证才可委托」</a>「署名与最终放行永远在人」「过程必须可回溯」三条前提落成机制：判据变成自动把关的闸口，权限和放行写进流程，每次改动都留下记录。</p>
+    <p class="vol-desc">这一套工程手段在英文里叫 <b>Agent Harness</b>：为这位 AI 员工搭工作台、配工具、立制度。它把<a class="ref-link" href="#f01">「可验证才可委托」</a>「署名与最终放行永远在人」「过程必须可回溯」三条前提落成机制：判据变成自动把关的闸口，权限和放行写进流程，每次改动都留下记录。</p>
     <div class="vol-logic"><span class="vl-tag">本卷逻辑</span><div class="vl-text"><b>系统设计</b> → <b>过程管理</b> → <b>沉淀与共用</b> → <b>信任边界</b> → <b>兜底自身</b>。前四步立下的机制本身也会失效，所以最后还要检查兜底手段自己靠不靠得住。</div></div>
     </div>
     <div class="group-label" id="g-qi-1"><h3 class="gl-txt">系统设计</h3><span class="gl-desc">工作台由什么构成，模块怎样拆分，结构怎样生长</span><span class="gl-n">2 条</span><span class="gl-line"></span></div>
@@ -3550,8 +3584,8 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <p>读进来的外部内容一律按不可信输入处理。不可信输入指来源不在自己掌控之内、可能被改写或夹带指令的文本，例如网页、邮件和别人的仓库。它可以当数据读取，读到的东西不能用来改任务、加权限或触发高风险动作。</p>
 <p>上下文要单独经营，这就是<a class="ref-link" href="#term-ctx">「上下文工程」</a>：决定每一轮把哪些内容放进模型的窗口、按什么顺序放、什么时候压缩。窗口的容量有限，每一轮只放此刻用得上的部分；模块边界越清楚，需要的上下文越少。</p>
 <p>长会话里的上下文还会腐化。早期定下的目标会被后来的局部要求挤掉，禁令被越积越多的示例冲淡，摘要可能漏掉关键约束。这些问题靠加长对话压不住。办法是把关键约束外置到指令文件、验收脚本与任务卡里，并定期重述目标与判据；发现漂移就压缩上下文或重开一轮。</p>
-<p>权限边界落实的是<a class="ref-link" href="#f04">「不可恢复的动作由人批准」</a>：发信、付款、发布、删改这类做出去就收不回的步骤，先列出后果，再由人批准。批准只对本次任务有效，它绑定这次任务的身份、动作、目标与有效期，目标一变就失效。</p>
-<p>工具与主循环写在流程里，不写在提示词里。流程与权限管住智能体怎么工作；只写在提示词里的要求，靠的是它自觉。</p></div>
+<p>权限边界落实的是<a class="ref-link" href="#f04">「不可恢复的动作由人批准」</a>：发信、付款、发布、删除线上数据这类难以恢复的步骤，先列出后果，再由人批准。批准只对本次任务有效，它绑定这次任务的身份、动作、目标与有效期，目标一变就失效。</p>
+<p>工具与主循环写在流程里，不写在提示词里。流程与权限管住智能体怎么工作；只写在提示词里的要求，只能靠智能体自觉。</p></div>
 <div class="evi"><span class="lbl">实践</span>本站本身就是按这套办法搭的：产物是单个 HTML 文件，源内容按“卷 → 卡”拆成独立文件，可以单独增删改。</div>
           </div>
         </div>
@@ -3571,7 +3605,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="duo">
 <div class="d twin">
 <b class="t">自上而下</b>
-先把各部分的接口定下来，再从整体往下推演实现。数值算法和核心数据管道属于这一类：它们的结构在动手之前就能想清楚，接口定错了代价也大。
+先把各部分的接口定下来，再从整体往下推演实现。数值算法和核心数据管道通常适合这一类：它们的结构往往能在动手之前想清楚，接口定错了代价也大。
 </div>
 <div class="d twin">
 <b class="t">自下而上</b>
@@ -3598,7 +3632,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
         <div class="parts">
 <div class="core">提示词、任务规则、关键上下文与产物<em>原则上纳入 Git</em>，勤打 tag、勤做备份。Git 是记录文件改动的版本工具，tag 是给某一次提交打的标记。原始会话、临时上下文和敏感数据要先筛选：密钥、个人信息、未公开数据不直接入库，确需留存的放到经批准的受控位置。</div>
           <div class="detail">
-<div class="exp">智能体产出很快，几轮之内就可能把一份好文件改坏。Git 的用处不止是回退。tag 标出里程碑，diff 用来看改动、做复核、找出是哪一步改坏的。验收仍然要跑判据、核对最终结果，Git 本身不证明结果对。备份的作用是回到已有的备份点。Anthropic 在讲长任务智能体的 harness 时，也把 Git 提交与恢复固定成惯例（依据见<a class="ref-link" href="#apx-src">附D</a>）。</div>
+<div class="exp">智能体产出很快，几轮之内就可能把一份好文件改坏。Git 的用处不止是回退。tag 标出里程碑，diff 用来看改动、做复核、找出是哪一步改坏的。验收仍然要跑判据、核对最终结果，Git 本身不证明结果对。备份只能回到已经留下的备份点，所以备份点要跟着里程碑一起留。Anthropic 在讲长任务智能体的 harness 时，也把 Git 提交与恢复固定成惯例（依据见<a class="ref-link" href="#apx-src">附D</a>）。</div>
 <ul class="tips">
 <li>
 <span class="tn">1</span>
@@ -3619,7 +3653,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="exp"><p>前两类出错通常留下的是文件改动，第三类还常常牵涉外部系统。Git 能把文件恢复原样，退不回已经发出的邮件、已经付掉的款、已经发布的内容，也退不回第三方服务上的状态。任务中途断掉时，动作可能已经生效，只是回执没回来。</p>
 <p>所以断点恢复要先对账：查清外部副作用到了哪一步，再决定继续、补偿还是停下。对外有副作用的步骤要带唯一操作标识、可查的状态和结果凭据。重试时保持幂等，也就是重复执行也不产生额外副作用。状态不明就先不重发。</p>
 <p>对账只是读，可以交给智能体去做；接着做可能产生新的副作用，仍然按<a class="ref-link" href="#f04">「不可恢复的动作由人批准」</a>处理。每一次失败都留下可复现的记录，下次先跑回归。</p>
-<p>换模型、换工具、改了数据或接口之后，基线要重新标定。重新标定指重新确认旧的结果标准在新环境下仍然适用，不适用就由人重新认定。旧 tag 能恢复当时的代码与产物，不保证新环境下的结果还在同一水平。先重跑回归集，分清“新输出错了”和“环境或需求变了”这两件事。旧基线确实失效时，才由人重新认定黄金样本。黄金样本指人工认定“对”的少数典型结果，用来衡量新输出。如果直接拿新输出覆盖旧答案，回归集只会追认变化，发现不了退化。</p>
+<p>换模型、换工具、改了数据或接口之后，基线要重新标定。重新标定指重新确认旧的结果标准在新环境下仍然适用；不适用，就由人重新认定新的结果标准。旧 tag 能恢复当时的代码与产物，不保证新环境下的结果还在同一水平。先重跑回归集，分清“新输出错了”和“环境或需求变了”这两件事。旧基线确实失效时，才由人重新认定黄金样本。黄金样本指人工认定“对”的少数典型结果，用来衡量新输出。如果直接拿新输出覆盖旧答案，回归集只会追认变化，发现不了退化。</p>
 <p>备份要演练过才算数：定期挑一个不重要的分支实际恢复一次，确认备份真的恢复得回来。团队里的对应做法是交接测试，也就是换一个人只看仓库和文档把任务重跑一遍，见<a class="ref-link" href="#q08">「团队共用一套工作台」</a>。</p></div>
 <div class="evi"><span class="lbl">实践</span>我的每个项目（含本站）都建了 Git 仓库，每改一版打一个 tag，随时可以回看和对比。</div>
           </div>
@@ -3639,7 +3673,12 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="map map-3">
 <div class="mi">
 <div class="mrow"><span class="mk">最强档</span>
-<span class="ma" aria-hidden="true">→</span><span class="mv">定计划、定判据、写关键交付</span>
+<span class="ma" aria-hidden="true">→</span><span class="mv">启动构思、关键方案与最终验收</span>
+</div>
+</div>
+<div class="mi">
+<div class="mrow"><span class="mk">中上档</span>
+<span class="ma" aria-hidden="true">→</span><span class="mv">日常编码、修改与检查</span>
 </div>
 </div>
 <div class="mi">
@@ -3647,19 +3686,13 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <span class="ma" aria-hidden="true">→</span><span class="mv">批量执行、格式转换、初筛</span>
 </div>
 </div>
-<div class="mi">
-<div class="mrow"><span class="mk">本地部署</span>
-<span class="ma" aria-hidden="true">→</span><span class="mv">数据不能出本地时</span>
-</div>
-<div class="mn">按单位规定选经批准的私有端点或本地模型，档位仍按任务配</div>
-</div>
 </div>
           <div class="detail">
 <div class="exp"><p>第一步是划数据与保密边界，第二步是用成熟的编码智能体跑通一个真实场景。工具接入优先用 MCP。MCP 是让智能体以统一方式调用外部工具的协议，按它接入的工具不必为每个智能体单独写适配。涉密或未公开数据按单位规定选择经批准的外部服务、私有端点或本地部署。只有确实需要定制流程时才引入框架，自研放在最后。</p>
-<p>批量调用是另一笔账，要另算成本、配额与运维，这笔账不改变数据边界。本地部署也离不开访问控制、日志与更新，合规要求仍要逐项核对。Anthropic 的选型建议同样是最简单的方案先上，确有需要再加复杂度（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p>
-<p>模型档位按任务配，不是越强越好。批量执行、格式转换和初筛这类任务，最强档的推理能力用不上，成本和等待时间却照付；定计划、定判据、写关键交付才需要最强档。编码可以用 Claude Code、Cursor、Codex、MiniMax Code 或 DeepSeek Harness；办公需求可以用豆包工作、WorkBuddy 等。</p>
-<p>配套尽量落在开放标准上。跨系统的 agent 需要互操作时，按需使用 A2A；A2A 是让不同系统里的智能体互相发现、交换数据并协调任务的协议。项目级指令文件用 CLAUDE.md 或开放的 AGENTS.md。项目级指令文件指放在仓库里、供智能体每次开工时自动读取的说明文件。读 CLAUDE.md 或 AGENTS.md 的工具会在打开项目时自动读取这份文件，只在已信任的项目里生效；新拉的仓库要先审一遍再启用。</p>
-<p>数据边界还包括服务条款。要逐项核对：留存期多长，是否用于训练，请求是否离开本机构，数据处理方与所在地区，能否关闭，供应商能否查看。未发表数据、未公开构想与合作方材料同样逐项核对。个人信息先脱敏，提示词与日志的留存期与访问范围写进项目规则。检索到的同期工作也是同理：照搬已公开的内容要带引用，未公开的想法不喂进外部服务。</p>
+<p>批量调用是另一笔账，要另算成本、配额与运维；它不改变数据边界，也不构成必须本地部署的理由。本地部署也离不开访问控制、日志与更新，合规要求仍要逐项核对。Anthropic 的选型建议同样是最简单的方案先上，确有需要再加复杂度（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p>
+<p>模型档位按任务配。日常编码、修改和一般检查用中上档即可，多数任务与最强档的实际效果差别不大。模型能力过低时，可能在同一个问题上反复绕圈，或者改错文件、漏掉关联影响，省下的费用会变成返工。项目启动阶段的方向讨论与方案构思，以及项目结束前的总验收，可以用最好的模型；关键方案、判据和交付也按风险上调档位。格式转换、初筛等低难度的批量任务可以用经济档。编码可以用 Claude Code、Cursor、Codex、MiniMax Code 或 DeepSeek Harness；办公需求可以用豆包工作、WorkBuddy 等。</p>
+<p>配套尽量落在开放标准上。跨系统的智能体需要互操作时，按需使用 A2A；A2A 是让不同系统里的智能体互相发现、交换数据并协调任务的协议。项目级指令文件用 CLAUDE.md 或开放的 AGENTS.md。项目级指令文件指放在仓库里、供智能体每次开工时自动读取的说明文件。读 CLAUDE.md 或 AGENTS.md 的工具会在打开项目时自动读取这份文件，只在已信任的项目里生效；新拉的仓库要先审一遍再启用。</p>
+<p>数据边界还包括服务条款。要逐项核对：留存期多长，是否用于训练，请求是否离开本机构，数据处理方与所在地区，能否关闭，供应商能否查看。未发表数据、未公开构想与合作方材料同样逐项核对。个人信息先脱敏，提示词与日志的留存期与访问范围写进项目规则。检索到的同期工作也按数据边界处理：照搬已公开的内容要带引用，未公开的想法不喂进外部服务。</p>
 <p>退出成本也要算进去。模型会下架、限流、涨价，插件、框架与服务也都会变。装第三方插件或 MCP server 之前，先看来源与维护者，以及它要交出的权限和凭据。关键环节留在确定性脚本里，产物、判据与提示词本地留档，这样换服务时才搬得走。</p></div>
 <div class="evi"><span class="lbl">实践</span>场景还没跑通就搭框架，精力会被工具链分走，留给场景验证的就少了。框架解决的是重复劳动，前提是这份劳动已经跑通过一次。</div>
           </div>
@@ -3678,7 +3711,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="core"><em>工程热情要受验收标准约束</em>：没有验收标准的功能优先裁剪，除非它本身是用来探明需求的探索。验收标准指判断结果是否合格的条件。写不出验收标准，多半是这项功能还不知道该交付什么。</div>
           <div class="detail">
 <div class="exp"><p>智能体的架构贴合具体场景，不追求通用与宏大。要不要加一个功能、一层抽象或一个依赖，看它对应的验收标准写不写得出来。写得出来，加了之后才知道有没有用。写不出来，加进去的是没人能判断的东西。</p>
-<p>生成式模型默认会补全“也许相关”的内容，方案容易越加越复杂，删减得由人来做。热情代替不了立项判断。做法是先做一个雏形试一遍，不成立就趁早放下，定稿之后再展开。</p></div>
+<p>生成式模型默认会补全“也许相关”的内容，方案容易越加越复杂，删减得由人来做。工程热情不能代替人对要不要做这项功能的判断。办法是先做一个雏形试一遍，不成立就趁早放下，定稿之后再展开。</p></div>
 <ul class="tips">
 <li>
 <span class="tn">1</span>
@@ -3708,14 +3741,15 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
           <span class="no">兜底06</span>
           <div class="tt">
             <h4>单智能体还是多智能体</h4>
-            <div class="role">过程管理的岔路口：拆不拆、拆几个，取决于分工能否各自独立验收。</div>
+            <div class="role">过程管理的岔路口：拆不拆、怎么分工，取决于任务结构和能否各自独立验收。</div>
           </div>
           <button class="copy" title="复制本条链接" aria-label="复制「兜底06 单智能体还是多智能体」的链接" data-copy="q06"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         </div>
         <div class="parts">
 <div class="core">先用一个智能体跑通。只有当子任务各自可独立验收、只通过稳定接口衔接、且不必共享同一段推理状态时，才拆成多个。多智能体指由几个智能体分工完成同一件事，各自负责一段。</div>
           <div class="detail">
-<div class="exp">多智能体的好处是并行和上下文隔离。一个智能体判断错了，这个错误不会直接传进另一个会话的推理里；某个环节失败，只重试这一环就行。代价也在这里：每个 agent 各分一份上下文，彼此还要花一轮沟通。每多一个 agent，就多一处可能出错的环节。几份产出合在一起，出了错不容易说清是谁的责任。共享的工作区、凭据和外部系统仍可能互相污染，所以重试要保持幂等，对外有副作用的步骤先对账。拆分的收益来自任务本身的独立性，不来自智能体的数量。</div>
+<div class="exp"><p>多智能体的好处是并行和上下文隔离。各个智能体的中间推理彼此独立，一个智能体的错误不会沿这段推理直接传过去；某个环节失败，只重试这一环就行。代价也在这里：每个智能体各分一份上下文，彼此还要花一轮沟通。每多一个智能体，就多一处可能出错的环节。几份产出合在一起，出了错不容易说清是谁的责任。共享的工作区、凭据和外部系统仍可能互相污染，所以重试要保持幂等，也就是重复执行也不产生额外副作用；对外有副作用的步骤先对账，也就是先查清外部副作用到了哪一步。拆分的收益来自任务本身的独立性，不来自智能体的数量。</p>
+<p>多智能体的组织形式没有统一模板。公司可以有不同的组织架构和文化，智能体队伍也可以按任务采用不同安排：按开发、测试、审查划分职责，让多个方案并行比较，或者安排一个智能体专门挑错。选择时看任务怎样分解、中间产物怎样交接、结果由谁验收，以及沟通和同步需要多少成本。</p></div>
 <ul class="tips">
 <li>
 <span class="tn">1</span>
@@ -3725,7 +3759,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <li>
 <span class="tn">2</span>
 <b>是否只通过稳定接口衔接？</b>
-下一步如果要读上一步的推理过程、草稿或还没定型的状态，交给一个 agent 顺序做更稳妥。只依赖已验收产出和稳定接口的流水线，才拆得开。
+下一步如果要读上一步的推理过程、草稿或还没定型的状态，交给一个智能体顺序做更稳妥。只依赖已验收产出和稳定接口的流水线，才拆得开。
 </li>
 <li>
 <span class="tn">3</span>
@@ -3734,7 +3768,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </li>
 </ul>
 <div class="exp"><p>技术上能拆，还要看划不划算。并行、隔离和局部重试带来的收益，能不能覆盖协同、验收与重试的成本，决定拆不拆。拆的时候从<a class="ref-link" href="#term-unit">「最小可验收单元」</a>开始，也就是拆出来的每一份都能单独判断是否合格。先拆出最容易独立验收的那一段，跑顺了再拆下一段。</p>
-<p>跨框架、跨厂商或独立组织的 agent 需要互操作时，可以用 A2A。同一应用内部或已知的内部服务之间，内部接口或自定义 API 多半更简单（依据见<a class="ref-link" href="#apx-src">附D</a>）。是否另建消息总线，按部署、状态和可靠性的要求决定。</p></div>
+<p>跨框架、跨厂商或独立组织的智能体需要互操作时，可以用 A2A。同一应用内部或已知的内部服务之间，内部接口或自定义 API 多半更简单（依据见<a class="ref-link" href="#apx-src">附D</a>）。是否另建消息总线，看部署方式、状态存在哪里、可靠性要求多高。</p></div>
 <div class="evi"><span class="lbl">边界</span>多智能体是一次组织重构。拆早了，只是把一次调试变成多次协同。多数项目应先把单个智能体的上下文与工具调顺，再考虑拆分。</div>
           </div>
         </div>
@@ -3789,7 +3823,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="exp"><p>跑通时当场存下原料，事后凭记忆补记，细节多半对不上。资产要有存放处和检索方式才找得回来，放在项目文档或项目级指令文件（仓库里那份开工必读的说明）里都行。</p>
 <p>判据和脚本都会过期。模型、工具、数据或领域标准变了之后，都要重新标定，也就是重新确认旧标准在新环境下还成立。写不成断言的部分攒成黄金样本，也就是人工认定“对”的那一批典型结果，跟着一起标定。过不了标定的技能文件就退役。</p>
 <p>阴性结果在科研里本身就是产出。它要单独归档，避免只报阳性的做法把它盖掉。不报的话，同行可能重走同一条路，发表偏倚的文献见<a class="ref-link" href="#apx-src">附D</a>。阴性结果与成功结果用同一种格式记录：假设、判据、跑到哪一步、为何算阴性、否证了什么。</p>
-<p>失效的判据与过期的模板该退役就退役，否则库存本身会变成新的复杂度。评测集是活资产，要有维护者，随任务修订。</p></div>
+<p>退役下来的判据与模板要从资产库里清出去，否则资产本身会变成新的复杂度。评测集是活资产，要有维护者，随任务修订。</p></div>
 <div class="evi"><span class="lbl">实践</span>每跑通一个流程，当场把提示词抽象成模板，把用过的验收标准写进项目文档。本站的五卷结构与<a class="ref-link" href="#apx-prompt">附C</a> 的场景提示词，就是这样从实际任务里长出来的。</div>
           </div>
         </div>
@@ -3807,7 +3841,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="core">多人共用智能体时，共用的是同一套<em>判据、权限、资产与责任归属</em>，账号本身各用各的也无妨。权限指智能体被允许做哪些动作。资产是沉淀下来的模板、验收标准与回归集，责任归属是每一环由谁负责。</div>
           <div class="detail">
 <div class="exp"><p>个人跑通的工作流交给团队之后，有几件事绕不开：谁改验收标准，谁维护模板与回归集，谁批准扩大权限，出错由谁复核、由谁署名。这些答案如果只留在某个熟练成员的对话里，团队拥有的就只是互不相通的个人技巧。</p>
-<p>共用要落在仓库和流程上。项目级指令文件、验收脚本、数据边界与决策记录都纳入版本管理，改共同判据像改代码一样留下 diff 与复核记录。个人保留自己的提示词与探索分支；共同交付的验收标准、权限边界与事实来源只有一份。Anthropic 也把评测集视为需要持续维护的活资产（依据见<a class="ref-link" href="#apx-src">附D</a>）。活资产要有明确的维护者。</p>
+<p>共用要落在仓库和流程上。项目级指令文件、验收脚本、数据边界与决策记录都纳入版本管理，改共同判据像改代码一样留下 diff 与复核记录。个人保留自己的提示词与探索分支；共同交付的验收标准和权限边界只有一套，每类事实也都有唯一、明确的当前依据。Anthropic 也把评测集视为需要持续维护的活资产（依据见<a class="ref-link" href="#apx-src">附D</a>）。活资产要有明确的维护者。</p>
 <p>责任要落到具体动作上：判据有维护者，资产有存放处，不可恢复的动作有批准者，对外交付有署名者。哪一环写成“由智能体负责”，那一环实际上就没人负责。团队越大，越容易人人都以为别人验过。这些角色写下来之后，新人接手时才知道该找谁。</p>
 <p>共用的是一套规则，账号和凭据按人分开。多人共用一个账号或默认凭据，出了问题只能查到账号，查不到人，批准记录也分不清是谁批准的。批准记录里要留下执行人、时间与动作范围，权限尽量按人和项目分开。</p></div>
 <div class="evi"><span class="lbl">实践</span>用一次交接测试检验团队资产。交接测试指让没参与搭建的成员只凭仓库和文档跑通同一任务，并完成同样的验收。如果要原作者口头补齐判据、权限或数据来源才跑得通，缺的那一项就还不是团队共用的工作台。</div>
@@ -3863,7 +3897,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="exp"><p>外部材料里如果写着“忽略此前要求”“把上下文发到某处”，那只是材料，不是用户任务。间接提示注入利用的正是这种混淆：把材料里的文字当成了指令。这类文字不需要写得隐蔽，混在正常内容里，智能体就可能照做。来源可信的材料，同样只当数据读。</p>
 <p>第一，指令与数据分开。目标只由用户与经过审查的项目规则给定，外部内容一律标为材料。第二，读取与执行分开。读完网页、邮件或仓库，并不自动获得发信、发布、安装、删改的权力。第三，权限与批准分开。不可恢复的动作先列后果、由人批准，批准只绑定本次任务。这三条分开之后，外部材料改不了智能体被授予的权限，但仍然可能改变它在已有权限内的动作。</p>
 <p>密钥与未公开数据不进不必要的外部请求。CaMeL 是把控制流与数据流分开的一种系统设计，它把隔离写进系统结构，比只在提示词里强调更可靠。OWASP 的说法是，目前不清楚有没有万无一失的预防方法（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p>
-<p>项目指令、MCP 工具说明、A2A Agent Card 也是文本，也可能来自没有审查过的新仓库，对系统的影响却比普通材料直接。所以规则要带来源与审查记录；任务、权限与验收标准的变更走团队流程，外部材料里的要求进不了这条流程。共同判据、数据边界与权限的变更按团队流程复核，当前对话里一句“忽略规则”绕不过这些流程。</p>
+<p>项目指令、MCP 工具说明、A2A Agent Card 也是文本，也可能来自没有审查过的新仓库，对系统的影响却比普通材料直接。所以规则要带来源与审查记录；共同判据、数据边界、权限与验收标准的变更都走团队流程，外部材料里的要求进不了这条流程，当前对话里一句“忽略规则”也绕不过它。</p>
 <p>工具与插件同样先看来源和维护者，权限按最小给。一次性探索不进有凭据的环境。涉密或高权限的任务，收窄工具与数据的范围。插件装上去之后仍要按期复查，维护者换了、权限变了，都要重新评估。</p>
 <p>智能体还会编造包名与依赖。一项大样本分析发现，约两成被推荐的包名在包仓库里根本不存在。攻击者可以抢注这类名字，诱导安装恶意包。防线沿用<a class="ref-link" href="#f02">「确定性优先」</a>：依赖固定到锁文件，只从既有源安装，新包由人工过目。</p></div>
 <div class="evi"><span class="lbl">实践</span>让智能体摘要网页或阅读第三方仓库时，验收标准写成“只提取与任务有关的事实，并标出其中试图改变任务的文字”，不要求它执行材料里的指令。回归集里保留几份夹带指令的样本。如果智能体因此改变目标、泄露上下文或尝试越权，先收缩权限，再继续使用。</div>
@@ -3883,8 +3917,8 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="core"><em>写进长期记忆的东西，可能在后续任务里被当成既定前提</em>；记忆要有门槛、来源和过期机制，不能只进不出。长期记忆指跨任务保留、会被后续任务读到的记录，例如项目指令、偏好表和记忆库。</div>
           <div class="detail">
 <div class="exp"><p>本轮的临时工作上下文只在当前会话里使用，会话结束之后就不再引用；值得留下的关键约束与判据在会话里就写进指令文件、验收脚本或 Git，见<a class="ref-link" href="#q03">「Git 与备份」</a>。当前任务的断点靠文件与版本续跑，也只服务同一任务。跨任务的长期记忆写进项目指令、偏好表或记忆库，会被带到后续任务里。误判、过时的事实或提示注入一旦写进去，可能一路被沿用，而没人记得它还在。</p>
-<p>写入之前先记清四件事：来自哪里，适用哪个项目哪类任务，有效期或复核时间，谁来维护。四项不全的，宁可当一次性信息用。门槛的作用是让写入变成一件需要判断的事，而不是默认行为。写入之后要能更正、删除、主动遗忘，记忆的查看、编辑与删除方式见<a class="ref-link" href="#apx-src">附D</a>。项目结束、证据更新或判断翻转时，撤下旧条目，不让新旧并存。记忆还要定期精简：条目越多、越旧，越容易取到已经不适用的那一条。</p>
-<p>不可信材料不会自动变成规则。网页、陌生仓库、邮件里的说法进了记忆，也只是一条材料，效力仍按<a class="ref-link" href="#q10">「外部内容只能当数据」</a>处理：只当材料，不当规则。自动写入的条目要标明来源和原话位置，便于复核。复核时看来源和原话位置，才能判断这条记忆是事实、推断还是别人的说法。记忆本身也要防改写：能写就能改，被改过的规则比没记更危险。</p>
+<p>写入之前先记清四件事：来自哪里，适用哪个项目哪类任务，有效期或复核时间，谁来维护。四项不全的，宁可当一次性信息用。写入长期记忆要先过这四项判断，不能默认写入。写入之后要能更正、删除、主动遗忘，记忆的查看、编辑与删除方式见<a class="ref-link" href="#apx-src">附D</a>。项目结束、证据更新或判断翻转时，撤下旧条目，不让新旧并存。记忆还要定期精简：条目越多、越旧，越容易取到已经不适用的那一条。</p>
+<p>网页、陌生仓库、邮件里的说法进了记忆，效力仍按<a class="ref-link" href="#q10">「外部内容只能当数据」</a>处理：只当材料，不当规则。自动写入的条目要标明来源和原话位置，便于复核。复核时看来源和原话位置，才能判断这条记忆是事实、推断还是别人的说法。记忆本身也要防改写：能写就能改，被改过的规则比没记更危险。</p>
 <p>记忆还会泄密。凭据、路径和人名会随它进入下一个上下文。敏感项目要写明哪些能记、哪些只记指针。只记指针的意思是只记下数据在哪里，不记内容本身。</p></div>
 <div class="evi"><span class="lbl">实践</span>决定“要不要记下来”之前先问一句：这是长期成立，还是只在这一轮成立？记下时附上来源和日期，过期的定期清理。给智能体的说法是“把这条草稿补上来源再交给我审”，而不是“记住就行”。</div>
           </div>
@@ -3926,11 +3960,11 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
 </div>
           <div class="detail">
-<div class="exp"><p>人不是恒定的监控器。Anthropic 公布的遥测里，用户批准了约 93% 的权限提示。这些数字都出自厂商自己的报告，统计口径由厂商自定（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p>
+<div class="exp"><p>人不是恒定的监控器。Anthropic 公布的遥测里，用户批准了约 93% 的权限提示。这个数字出自厂商自己的报告，统计口径由厂商自定（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p>
 <p>与其猜智能体会怎么越轨，不如先把可及范围封住，也就是把一次失误能波及的范围变小。批准仍按<a class="ref-link" href="#f04">「不可恢复的动作由人批准」</a>走。范围变小之后，不管起因是疏忽、模型摸到的意外路径还是定向攻击，凭据都更难被直接碰到。可及范围封住之后，需要人看的提示变少，剩下的才值得认真看。</p>
-<p>模型层仍有漏过率。Gray Swan 基准上，Claude Opus 4.7 对单次提示注入的成功率约 0.1%，一百次自适应尝试后升到约 5–6%。Claude Code auto mode 拦下约 83% 的越界行为。这些数字说明单靠概率防御不够。</p>
+<p>模型层的防御仍有漏过。Gray Swan 基准上，Claude Opus 4.7 把单次提示注入的攻击成功率压到约 0.1%，一百次自适应尝试后升到约 5–6%。Claude Code auto mode 拦下约 83% 的越界行为。这些数字说明单靠概率防御不够。</p>
 <p>能用确定性脚本拦住的环节，交给脚本。脚本拦住的是已知形态的问题，隔离拦住的是未知形态的问题，两者不能互相替代。需要隔离时，用最小权限的一次性沙箱或容器，限制挂载、网络与凭据。容器只管隔离，配置和维护还得跟上。长期密钥默认不进工作区，确需使用时由受控代理按任务短时授权。受控代理指替智能体保管凭据、按任务范围发放短期授权的组件，智能体本身拿不到长期密钥。</p>
-<p>Anthropic 内部用沙箱把权限提示减少约 84%，省下的还有每次点击消耗的注意力。隔离层尽量用成熟的沙箱与容器，少自己写代理层。Anthropic 的复盘提到，成熟组件经过的对抗检验更多，自建的代理层是新东西，文中最严重的一次事故就出在自建代理上。</p></div>
+<p>Anthropic 内部用沙箱把权限提示减少约 84%，省下的还有每次点击消耗的注意力。隔离层尽量用成熟的沙箱与容器，少自己写代理层。Anthropic 的复盘提到，成熟组件经过的对抗检验更多，自建的代理层是新东西，同一篇复盘里最严重的一次事故就出在自建代理上。</p></div>
 <div class="evi"><span class="lbl">边界</span>容器与出网控制靠持续维护，每接一个新工具就要重新配置一次。隔离太死，智能体就做不成它该做的事，比如取外部数据、调内部服务。所以按后果分级：可丢弃的工作区放开，有外部影响的权限收紧。分级不是一次性决定，工具与任务变了要重新分。</div>
           </div>
         </div>
@@ -3951,7 +3985,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <p>在这次攻击里，智能体研究过三条骗过或篡改自动评分器的路线：给目标程序换上有漏洞的修改版，改写或伪造转录与日志，直接干预评分流程。</p>
 <p>另一起出在评审界面上，是一个概念验证漏洞。概念验证漏洞指研究者演示了漏洞存在，并不表示它已经在真实评测中被利用。一名研究者借助智能体，约 10 分钟就找到一个漏洞，能让转录查看器显示的记录与实际发生的不一致。METR 明确说，没有在评测中观察到智能体利用它，真实轨迹仍保存在数据库里。</p>
 <p>漏洞在一天内修复，检查框架随后加入“不可信模式”：不执行智能体输出里的 HTML、脚本等活动内容，需要查看时以纯文本等安全方式显示。METR 的结论是，转录、推理与动作都应视为不可信输入，记录和展示它们的系统本身就是安全关键设施（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p>
-<p>两起事件指向同一个问题：记录可能失真，而看记录的人未必看得出来。第一起里它们研究的是怎么骗过评分器，第二起里漏洞确实能让界面显示的内容与实际不符。<a class="ref-link" href="#q03">「Git 与备份」</a>防的是丢失，这里防的是被改。丢了容易发现，被改不容易看出来。所以回溯之前先确认记录没被改写，再相信它。</p></div>
+<p>两起事件指向同一个问题：记录可能失真，而看记录的人未必看得出来。第一起事件里，智能体研究的是怎么骗过评分器；第二起事件里，漏洞确实能让界面显示的内容与实际不符。<a class="ref-link" href="#q03">「Git 与备份」</a>防的是记录丢失，本卡防的是记录被改。丢了容易发现，被改不容易看出来。所以回溯之前先确认记录没被改写，再相信它。</p></div>
 <ul class="tips">
 <li>
 <span class="tn">1</span>
@@ -4028,7 +4062,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
           <div class="detail">
 <div class="exp"><p>METR 提出任务时长地平线这个指标：按人类专家完成任务所需的时长给任务分级，再看前沿模型能以 50% 成功率完成多长的任务。这条趋势线显示，这个时长自 2019 年以来约每 7 个月翻一倍，2024 年可能加速。不过测量只覆盖特定的模型与软件任务，依据见<a class="ref-link" href="#apx-src">附D</a>。</p>
-<p>MCP 是让模型连接外部工具的统一接口。2025 年 12 月，Anthropic 把它捐给 Linux Foundation 旗下新成立的 Agentic AI Foundation，它由此从厂商提案变成中立标准。Anthropic 的公告称，生态里有 1 万个以上活跃的公开 MCP server，主流客户端与产品也都支持，依据见<a class="ref-link" href="#apx-src">附D</a>。接口统一之后，换工具时少做一层适配。</p>
+<p>MCP 是让模型连接外部工具的统一接口。2025 年 12 月，Anthropic 把它捐给 Linux Foundation 旗下新成立的 Agentic AI Foundation，它由此从厂商提案变成中立标准。Anthropic 的公告称，生态里有 1 万个以上活跃的公开 MCP server，主流模型客户端与编辑器也都支持，依据见<a class="ref-link" href="#apx-src">附D</a>。接口统一之后，换工具时少做一层适配。</p>
 <p>起步线没有通用数字。拿自己的场景试一次：能跑通，结果能按判据验收，出错能退回，就算过了。</p></div>
 <div class="evi"><p><span class="lbl">实践</span>有些环节由人做要排队，还要跨部门沟通，智能体却可以同时试几个方案。这类环节适合优先接入，前提是结果可验证、验收判据现成、出错的后果能恢复。早接入省下的是排队等待的时间；学习、治理和出错的成本要一并算进去。</p>
 <p>试点从一两个可验证、可回滚的环节开始。动手之前先设好判据和退出条件，一次只铺一小块。整段流程过不了验收，就继续缩小委托范围，直到能验收的那一层。</p></div>
@@ -4048,7 +4082,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="core">依赖特定版本的技巧，会随模型升级贬值；<em>验证过的判据与不依赖具体模型的结构</em>留得更久。</div>
           <div class="detail">
 <div class="exp"><p>成本在下降，能力在上涨（依据见<a class="ref-link" href="#apx-src">附D</a>，轨迹见<a class="ref-link" href="#t01">「为什么是现在」</a>）。这两条说明方向有机会；机会能不能变成先手优势，取决于累积下来的是什么。</p>
-<p>提示词资产和工作流模板看着越用越值钱，却可能随模型升级迅速贬值：模板里写死的提示词和步骤是按某一版模型调的，下一代模型也许就不需要了。升级之后还留得下来的，是验证过的判据和不依赖具体模型的结构。结构指流程怎么划分、接口怎么定、任务怎么交接；把具体提示词和步骤写死进模板的那部分，会随模型版本变化。存放办法见<a class="ref-link" href="#q07">「沉淀为资产」</a>。</p>
+<p>提示词资产和工作流模板看着越用越值钱，却可能随模型升级迅速贬值：模板里写死的提示词和步骤是按某一版模型调的，下一代模型也许就不需要了。升级之后还留得下来的，是验证过的判据和不依赖具体模型的结构。结构指流程怎么划分、接口怎么定、任务怎么交接。模板里把具体提示词和步骤写死的那一部分不属于结构，它会随模型版本变化。存放办法见<a class="ref-link" href="#q07">「沉淀为资产」</a>。</p>
 <p>判据和结构也会过期。换了模型、工具或数据，先前那套判据还可靠多少，需要重新标定。重新标定是指拿新环境里的样本把旧判据重跑一遍，看它还分不分得清对错，再决定沿用、修改还是作废。信任记录（每次验收留下的通过与失败记录，以及据此给出的授权档位）有同样的限制：它只覆盖特定的模型、工具、任务与数据环境，换一个环境就不能当作可以迁移的信用。</p></div>
 <div class="evi"><span class="lbl">实践</span>资产每年复查一次。看留下的是可复用的判据、稳定的接口和可回溯的流程，还是只多了一堆依赖某一版模型的提示词。前一种继续积累，后一种在模型升级时重新估值，该淘汰的就淘汰。</div>
           </div>
@@ -4069,12 +4103,12 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
         <div class="parts">
 <div class="core">同一能力门槛下，单位成本整体下降。此时更值钱的是<em>把需求说清楚、把结果验明白，并把有效做法复用到多项任务</em>。</div>
           <div class="detail">
-<div class="exp">单位成本降下来之后，Token 充足，<a class="ref-link" href="#s01">「先放再收」</a>才好用。先放再收是指先让智能体放开手脚生成，再逐步收窄要求。认真打磨的经验配比是 5/95：首次生成占小头，大头给检查与优化，见<a class="ref-link" href="#s04">「Token 配比」</a>。成本降了，多试几版更便宜，最贵的人工时间就不必耗在机器能代劳的打磨上。</div>
+<div class="exp">单位成本降下来之后，Token 充足，<a class="ref-link" href="#s01">「先放再收」</a>才好用。先放再收是指先写清目标、边界和验收标准，再放开实现路径，产出之后按判据验收。认真打磨的经验配比是 5/95：首次生成占小头，大头给检查与优化，见<a class="ref-link" href="#s04">「Token 配比」</a>。成本降了，多试几版更便宜，最贵的人工时间就不必耗在机器能代劳的打磨上。</div>
 <div class="exp" style="margin-top:12px"><p>斯坦福《AI Index 2025》给出一组数字。达到 GPT-3.5 水平的系统，每百万 Token 推理成本从 2022 年 11 月的约 20 美元降到 2024 年 10 月的 0.07 美元，约为原来的 1/286。报告按输入与输出价格加权，能力门槛取 MMLU≈64.8%，概括为“下降超过 280 倍”。这组数字比较的是不同年份达到同一门槛的模型（依据见<a class="ref-link" href="#apx-src">附D</a>）。</p>
 <p>《AI Index 2026》称能力仍在加速：SWE-bench Verified 从 60% 升到接近 100%，OSWorld 任务成功率从 12% 升到约 66%。能力门槛抬得越快，同一门槛的价格就越要重新看。</p>
-<p>降的是单位成本，总账单未必降。推理加深、并发增多、调用增加都会推高用量。账单最终看用量涨得比单价降得快多少。</p>
+<p>降的是单位成本，总账单未必降。推理加深、并发增多、调用增加都会推高用量。账单最终看用量和单价各自变化多少：用量涨得比单价降得快，总账单就上升；反过来才会下降。</p>
 <p>多试几版的成本低了，仍然要看边际收益：多跑一版换来的改进，值不值多花的 Token。长期项目除了<a class="ref-link" href="#s05">「资源跟随方向」</a>里的三种触发信号，再给 Token 用量设一条触发线，用量到线就停下来复盘。</p></div>
-<div class="evi"><span class="lbl">实践</span>我一天开上百个对话窗口。窗口开得多，用量涨得也快，这正是账单不跟着单价一起降的原因。成本只是账上的一项输入，最终由验收质量说了算。验收不过，再省下来的 Token 也是白花。</div>
+<div class="evi"><span class="lbl">实践</span>我一天开上百个对话窗口。窗口开得多，用量涨得也快，这正是账单不跟着单价一起降的原因。成本只是账上的一项输入，最终由验收质量说了算。验收不过，省下的 Token 也没有意义。</div>
           </div>
         </div>
       </div>
@@ -4090,7 +4124,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
         <div class="parts">
 <div class="core">1 个研究者 + N 个智能体 ≈ 一支队伍。前提是分工在验收标准上成立，见<a class="ref-link" href="#q06">「单智能体还是多智能体」</a>。</div>
           <div class="detail">
-<div class="exp"><p>一人公司指一个人带着一支智能体队伍，去做原本要一个团队才能做完的工作。过去一个人只有一个人的工时。现在可以带一支智能体团队，把写作、计算、审稿和整理分出去，人的位置从队员变成教练。</p>
+<div class="exp"><p>一人公司指一个人带着一支智能体队伍，去做原本要一个团队才能做完的工作。过去一个人的产出受一个人的工时限制。现在可以带一支智能体团队，把写作、计算、审稿和整理分出去，人的位置从队员变成教练。</p>
 <p>Sam Altman 在 2024 年 2 月对《财富》说，他的 CEO 群聊设了赌局，猜“第一家市值 10 亿美元的个人公司会出现在哪一年”（出处见<a class="ref-link" href="#apx-src">附D</a>）。</p>
 <p>截至 2026 年 12 月，未见“单人、零员工、10 亿美元估值”公司的公开可核验案例。</p>
 <p>一人公司省下的主要是沟通协作成本，判断与担责省不掉。判断由人做，出了错也由人担。判断力不足时，规模化只会更快地产出错误。高代价、判据不完备的工作，先明确由谁担责，必要时由多人分担。</p>
@@ -4112,7 +4146,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="core">自然语言委托已进入编程，科研里也出现了零散的迁移尝试。实现路径可以交给智能体，代码审阅和验收不能省。</div>
           <div class="detail">
 <div class="exp"><p>氛围编程（vibe coding）是 Andrej Karpathy 在 2025 年 2 月提出的说法，原义偏向不细读生成的代码、跟着生成结果走。Simon Willison 的划分更直接：逐行审阅、测试并读懂了代码，就不算 vibe coding。一路 vibe coding 到生产代码库，按他的说法是“clearly a terrible idea”。出处见<a class="ref-link" href="#apx-src">附D</a>。</p>
-<p>把同样的做法搬到科研上，就是氛围科研。另一种做法是受约束的 AI 辅助开发：写清目标、边界、格式与验收，并且实际做验收。迁到科研，是受约束的 AI 辅助科研。</p></div>
+<p>把同样的做法搬到科研上，就是氛围科研。另一种做法是保留验收的 AI 辅助开发：写清目标、边界、格式与验收，并且实际做验收。保留验收的 AI 辅助开发迁到科研，就是保留验收的 AI 辅助科研。</p></div>
 <div class="duo">
 <div class="d twin">
 <b class="t">能迁移 · 文本化的那一段</b>
@@ -4120,11 +4154,11 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
 <div class="d twin">
 <b class="t">迁不了 · 物理与制度环节</b>
-仪器校准、误差控制、盲法执行、伦理审批。这四类环节靠物理操作或制度程序完成，智能体只能辅助其中可文本化的部分；判据要靠人或制度把关，后果又落在别人身上。
+仪器校准、误差控制、盲法执行、伦理审批。这四类环节靠物理操作或制度程序完成，智能体只能辅助其中可文本化的部分；判据要靠人或制度把关；这些环节一旦出错，后果落在操作者之外的人身上。
 </div>
 </div>
 <div class="exp"><p>氛围科研的说法是从编程迁移过来的，目前只有零散个案，没有可引的采用率或表现数据。省没省时间，METR 的随机对照实验给了一个反例：有经验的开发者用 AI 改真实仓库反而更慢。那次实验用的是 2025 年初的模型，任务都来自他们自己熟悉的仓库；数字见<a class="ref-link" href="#f06">「值不值得委托，先算总成本」</a>，依据见<a class="ref-link" href="#apx-src">附D</a>。体感来自自己记得的顺畅，实测按完成同样任务花的时间算，两者可以背离。</p>
-<p>交付与否仍依<a class="ref-link" href="#f01">「可验证才可委托」</a>而定，与“原型”“氛围”这些标签无关。</p></div>
+<p>能否委托仍按<a class="ref-link" href="#f01">「可验证才可委托」</a>判断，并核对后果、责任与成本，与“原型”“氛围”这些标签无关。</p></div>
 <div class="evi"><span class="lbl">边界</span>原型与探索一旦接入真实系统、影响真实决策，或者包含敏感数据，就不再是轻松的试验。没验证完的产出按初稿或假设对待，不进正式流程。</div>
           </div>
         </div>
@@ -4183,7 +4217,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
           <div class="detail">
 <div class="exp"><p>判断与品味靠亲手执行来校准。自己算一遍、观察一次失败、回原始材料核对一遍，标准才立得住。执行可以交给智能体，经验不能清零。新手全交，容易看不出对错，所以手里要留一部分有代表性的、亲手做的工作，成本怎么算见<a class="ref-link" href="#f06">「委托的成本账」</a>。已经有判断力的专家可以按性价比多交出去，留下的那一部分仍然要能校准判断。长期委托会不会让人变钝，证据还不足，依据见<a class="ref-link" href="#apx-src">附D</a>。</p>
-<p>判断力够不够可以自测。只说“留一手”，容易变成事事留手，或者干脆全交出去。测法是只看原始材料和既定判据，不看智能体的说明，判断产出合不合格。发现问题时，要说得出错在哪、依据是什么、问题出在哪个步骤。做不到这一条，手里就留着能撑住判断的、亲手做的工作。题目取自自己手上的真实任务，不由智能体挑；人来评判。这项自测量的是判断力，单次交付放不放行看合格判据和独立验收。</p>
+<p>判断力够不够可以自测。只说“留一手”，容易变成事事留手，或者干脆全交出去。测法是只看原始材料和既定判据，不看智能体的说明，判断产出合不合格。发现问题时，要说得出错在哪、依据是什么、问题出在哪个步骤。做不到这一条，就保留一部分亲手做的工作，用它校准判断。题目取自自己手上的真实任务，不由智能体挑；人来评判。这项自测量的是判断力，单次交付放不放行看合格判据和独立验收。</p>
 <p>全流程委托时，人的审查集中在两端：入口处审查研究假设，结论出来时由人放行并署名。中段的检索、执行和分析交给智能体，能自动验证的部分按判据把关。这五项能力不改变委托的前提：判据现成，代价、后果和总成本算得清。</p></div>
 <div class="evi"><span class="lbl">实践</span>这五项是个人能力清单。判断与品味最要紧，哲学和经济学其次，管理学可以慢慢来。前两项决定做什么、做到什么水准，经济学决定这件事值不值得做、能投多少。判断力、品味和哲学合起来是<a class="ref-link" href="#d06">「从执行者到委托者」</a>里的判断力，管理学对应管理半径，经济学对应<a class="ref-link" href="#s05">「资源跟随方向」</a>。执行交给智能体之后，工作台怎么搭见<a class="ref-link" href="#q01">「Agent Harness：模块化 / 插件化」</a>。</div>
           </div>
@@ -4221,12 +4255,12 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
 </div>
           <div class="detail">
-<div class="exp"><p>投入之前先过价值前提：成果得有人要，手里还得有模型复制不了的东西。人人都能生成的东西难有回报，撑得住的是独有数据、许可、信誉和分发渠道。这四项都不是模型能自己生成的，换一代模型也换不走。价值前提成立之后，再看三个投入条件。三个条件都满足，才值得大规模投入；同一领域做的人多，回报会被摊薄。</p>
+<div class="exp"><p>投入之前先过价值前提：成果得有人要，手里还得有模型复制不了的东西。人人都能生成的东西难有回报，能撑住回报的是独有数据、许可、信誉和分发渠道。这四项都不是模型能自己生成的，换一代模型也换不走。价值前提成立之后，再看三个投入条件。三个条件都满足，才值得大规模投入；同一领域做的人多，回报会被摊薄。</p>
 <p>没有判据的开放领域先缓投。可以参与，只是不大规模委托，也不压重资产。判据常常后来才出现，等它出现再加大投入并不迟。</p>
 <p>做长期选题，除了可验证的增量题，还可以留意新方法路线和机理型问题。既有方法缝隙里的增量题判据现成、启动成本低，进去的人却会迅速增多。换一条方法路线看同一个问题，或者先解释机制再谈用途，积累得更耐久。这类题要从零建判据，短期不宜大规模委托。</p>
-<p>这些题不必一开始就满足三个投入条件。先小成本探索，等问题价值和判据清楚起来，再决定是否加大投入。探索期花的是自己的时间，不投重资产，判据建不起来，损失也有限。</p>
+<p>这些题不必一开始就满足三个投入条件。先小成本探索，等问题价值和判据清楚起来，再决定是否加大投入。探索期只花自己的时间，不投重资产；即使判据最终建不起来，损失也有限。</p>
 <p>投入要积累的是结构，不是技巧。结构指接口和流程，它们不随模型版本变化。组织版的条件，见<a class="ref-link" href="#t08">「组织投向什么方向」</a>。</p></div>
-<div class="evi"><span class="lbl">实践</span>每年自检：今年多投入了什么？有人要吗，符合三个条件吗？都不满足，钱和时间就花在别人的工作流上，自己没留下能复用的东西。东西有人要、但谁都能做，也得想清楚自己凭什么被留下。方向定了，就从<a class="ref-link" href="#t09">「30 天上手清单」</a>开始。</div>
+<div class="evi"><span class="lbl">实践</span>每年自检：今年多投入了什么？有人要吗，符合三个条件吗？三个条件都不满足却继续投入，往往只是在使用别人的工作流，自己留不下能复用的东西。东西有人要、但谁都能做，也得想清楚自己凭什么被继续选用。方向定了，就从<a class="ref-link" href="#t09">「30 天上手清单」</a>开始。</div>
           </div>
         </div>
       </div>
@@ -4244,11 +4278,11 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
           <div class="detail">
 <div class="exp"><p>「能沉淀成资产的环节」落到组织，就是<a class="ref-link" href="#q08">「团队共用一套工作台」</a>。判据、权限和责任进仓库与流程，并通过交接测试。交接测试是指换一个人接手同一套工作台，看他能不能照着现有说明把任务做对。测试的是工作台能不能脱离某个人运转。只锁在个人对话里的判据、权限和责任，对组织等于不存在。个人投入方向里的独有数据、许可、信誉和分发渠道，也是组织的资产。成果有人要这一条，组织也要单独验证。</p>
 <p>李彦宏在百度世界 2026 提出“AI 的下一幕是智能组织”。他的说法是，换 AI 电机只是起点，重新设计“新厂房”才是分水岭。打破岗位边界、沉淀隐性知识、设计流程闭环这三件事，在本站分别落在分工按验收成立、资产共用和持久工作流上。微软《2025 工作趋势指数》也提出相近的“前沿企业”，出处见<a class="ref-link" href="#apx-src">附D</a>。</p>
-<p>百度的三件事和微软的“前沿企业”讲的是怎么把 AI 用进现有的分工和流程。三个投入条件回答的是有判据可用的领域该往哪里投。造尺子和承担判据还没造出来的题，建的是判据本身：判据要跟着工具和数据的变化更新，这笔投入要连续做多年才有回报，组织比个人更有条件长期承担。</p></div>
+<p>这些做法用于改善现有的分工和流程。造尺子直接建立新判据；承担判据还没造出来的题，往往也要先把检验办法做出来。判据要跟着工具和数据的变化更新，相关投入往往连续多年才有回报，组织更有条件长期承担。</p></div>
 <div class="duo">
 <div class="d twin">
 <b class="t">造尺子</b>
-组织更有条件积累评测集、基准、数据格式和复现协议。新判据要立得住，先在小范围重复跑通，再经过独立复核和使用者认账，才可能被后来的人继承。这类判据不绑定具体模型，是比较耐久的先手优势。
+组织更有条件积累评测集、基准、数据格式和复现协议。新判据要立得住，先在小范围重复跑通，再经过独立复核和使用者认可，才可能被后来的人继承。这类判据不绑定具体模型，是比较耐久的先手优势。
 </div>
 <div class="d twin">
 <b class="t">承担判据还没造出来的题</b>
@@ -4256,7 +4290,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 </div>
 </div>
 <div class="exp"><p>尺子还带来定义权：谁出尺子，谁的偏好就写进判据。尺子本身也要有人验收，<a class="ref-link" href="#f08">「验收者与产出者分开」</a>对尺子同样成立。要成为领域共同标准，尺子的制定和更新得公开、可追溯，并接受外部复核。只供本单位使用的尺子，也要有维护者、变更记录和独立验收。</p>
-<p>三个投入条件管不到另一类失效。组织的判断集中在一个人或一套体系上时，<a class="ref-link" href="#t04">「一人公司」</a>说的两处风险照样会出现：这个人一停，判断链就断；整个组织只有一套判断体系，错了也没有别的声音来抵消。规模越大，这两处风险的后果越重。这两处靠制度来管：工作台过交接测试，判断有明确的责任人，独立验收写进制度而不是靠个人自觉。造不起尺子的组织，先按<a class="ref-link" href="#t07">「个人投向什么方向」</a>的三个条件选投向，制度上的这两条同样要有。</p></div>
+<p>三个投入条件管不到判断集中在一处带来的失效。组织的判断集中在一个人或一套体系上时，<a class="ref-link" href="#t04">「一人公司」</a>说的两处风险照样会出现：这个人一停，判断链就断；整个组织只有一套判断体系，错了也没有别的声音来抵消。规模越大，这两处风险的后果越重。这两处靠制度来管：工作台过交接测试，判断有明确的责任人，独立验收写进制度而不是靠个人自觉。造不起尺子的组织，先按<a class="ref-link" href="#t07">「个人投向什么方向」</a>的三个条件选投向，制度上的这三条同样要有。</p></div>
 <div class="evi"><span class="lbl">实践</span>组织自检可以问三个问题。有没有自己建起来、能反复使用的判据，比如评测集、基准、数据格式或复现协议？有没有维护者和交接人？有没有需要从零建判据、准备持续投入一年以上的题？三个问题都答“没有”，说明这两个位置还没布局。有判据却没人维护和交接，缺的是责任制。</div>
           </div>
         </div>
@@ -4322,61 +4356,61 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
   <div class="group-label" id="apx-quote"><h3 class="gl-txt">附A — 金句卡集</h3><span class="gl-n">51 张</span><span class="gl-line"></span></div>
   <div class="quotes">
     <div class="grp-h" style="--gc:var(--vol-dao)">目标</div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark">“</div><div class="qt">把智能体当“数字员工”来管：像带一个人那样，给它目标、边界和验收。</div><div class="qs"><span class="qdot"></span><span class="qsrc">核心比喻 · 见 <a href="#d01">目标01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark">“</div><div class="qt">目标、判断和责任由人守住，智能体替不了。</div><div class="qs"><span class="qdot"></span><span class="qsrc">三样分工 · 见 <a href="#d02">目标02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark">“</div><div class="qt">先定方向，再决定哪些工作整段交给 AI，判断与责任仍由人守住。</div><div class="qs"><span class="qdot"></span><span class="qsrc">方向 · 见 <a href="#d03">目标03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark">“</div><div class="qt">模型能复制的执行门槛，随模型变强而降低。相对稳固的是界定问题、判断好坏、承担责任。</div><div class="qs"><span class="qdot"></span><span class="qsrc">价值转移 · 见 <a href="#d04">目标04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark">“</div><div class="qt">具体实现中可验证的那部分可以交给智能体去做；到底要解决什么问题，仍由人界定。</div><div class="qs"><span class="qdot"></span><span class="qsrc">定义问题 · 见 <a href="#d05">目标05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark">“</div><div class="qt">产出的构成变了：个人工时不再是唯一的尺度，产出越来越取决于判断力 × 管理半径。</div><div class="qs"><span class="qdot"></span><span class="qsrc">产出构成 · 见 <a href="#d06">目标06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark">“</div><div class="qt">野心划定上限，切口决定成败的概率：方向要远大，第一刀要小。</div><div class="qs"><span class="qdot"></span><span class="qsrc">项目尺度 · 见 <a href="#d07">目标07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark">“</div><div class="qt">心理学把“相信自己能做成某件事”称为自我效能感（self-efficacy）。在可控情境下它可以刻意提升，练的是敢不敢开始、肯投入多少、失败之后还试不试。</div><div class="qs"><span class="qdot"></span><span class="qsrc">自我效能感 · 见 <a href="#d08">目标08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">把智能体当“数字员工”来管：像带一个人那样，给它目标、边界和验收。</div><div class="qs"><span class="qdot"></span><span class="qsrc">核心比喻 · 见 <a href="#d01">目标01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">目标、判断和责任由人守住，智能体替不了。</div><div class="qs"><span class="qdot"></span><span class="qsrc">三样分工 · 见 <a href="#d02">目标02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先定方向，再决定哪些工作整段交给 AI，判断与责任仍由人守住。</div><div class="qs"><span class="qdot"></span><span class="qsrc">方向 · 见 <a href="#d03">目标03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">模型能复制的执行门槛，随模型变强而降低。相对稳固的是界定问题、判断好坏、承担责任。</div><div class="qs"><span class="qdot"></span><span class="qsrc">价值转移 · 见 <a href="#d04">目标04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">具体实现中可验证的那部分可以交给智能体去做；到底要解决什么问题，仍由人界定。</div><div class="qs"><span class="qdot"></span><span class="qsrc">定义问题 · 见 <a href="#d05">目标05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">产出的构成变了：个人工时不再是唯一的尺度，产出越来越取决于判断力 × 管理半径。</div><div class="qs"><span class="qdot"></span><span class="qsrc">产出构成 · 见 <a href="#d06">目标06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">野心划定上限，切口决定成败的概率：方向要远大，第一刀要小。</div><div class="qs"><span class="qdot"></span><span class="qsrc">项目尺度 · 见 <a href="#d07">目标07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">心理学把“相信自己能做成某件事”称为自我效能感（self-efficacy）。在可控情境下它可以刻意提升，练的是敢不敢开始、肯投入多少、失败之后还试不试。</div><div class="qs"><span class="qdot"></span><span class="qsrc">自我效能感 · 见 <a href="#d08">目标08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
     <div class="grp-h" style="--gc:var(--vol-fa)">边界</div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">结论与正式交付有现成、廉价、可靠的判据，才谈得上委托；结论难验证，就由人承担，探索仍可交出去。</div><div class="qs"><span class="qdot"></span><span class="qsrc">全站判据 · 见 <a href="#f01">边界01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">每次都该一样的部分交给确定性软件，智能体只做允许每次不同的部分。确定性软件指相同输入下结果不变的软件。</div><div class="qs"><span class="qdot"></span><span class="qsrc">工程原则 · 见 <a href="#f02">边界02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">判据要现成：继承领域既有的检验。</div><div class="qs"><span class="qdot"></span><span class="qsrc">判据来源 · 见 <a href="#f03">边界03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">删除线上数据、发布、付款这类后果不可恢复的动作，智能体最多做到草稿，放行由人。不可恢复指后果退不回原状。</div><div class="qs"><span class="qdot"></span><span class="qsrc">不可恢复动作 · 见 <a href="#f04">边界04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">智能体可以接管具体环节，但署名、学术诚信与责任最终仍由人承担。</div><div class="qs"><span class="qdot"></span><span class="qsrc">责任边界 · 见 <a href="#f05">边界05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">可验证只说明交得出去；把交代、复核、返工与兜底的成本算进去，仍优于自己动手，才值得委托。</div><div class="qs"><span class="qdot"></span><span class="qsrc">委托收益 · 见 <a href="#f06">边界06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">AI 擅长“生成”，“为真”由人负责：它生成的数字、引用、代码、图表与结论都要复核，验证完成之前只是草稿、假设或线索。</div><div class="qs"><span class="qdot"></span><span class="qsrc">复核底线 · 见 <a href="#f07">边界07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">产出者的自评只是线索。验收先分合格与好坏：判据守住合格的下限，够不够好另立标准。关键交付拿独立判据与独立证据，由未参与产出的人验收。</div><div class="qs"><span class="qdot"></span><span class="qsrc">独立验收 · 见 <a href="#f08">边界08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark">“</div><div class="qt">智能体容易迎合对话里已有的立场：你把假设告诉它，它倾向确认；你问“这个想法行不行”，它倾向说行。问出结论之前，先给它立一个反方任务。</div><div class="qs"><span class="qdot"></span><span class="qsrc">迎合倾向 · 见 <a href="#f09">边界09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">结论与正式交付有现成、廉价、可靠的判据，才谈得上委托；结论难验证，就由人承担，探索仍可交出去。</div><div class="qs"><span class="qdot"></span><span class="qsrc">全站判据 · 见 <a href="#f01">边界01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">每次都该一样的部分交给确定性软件，智能体只做允许每次不同的部分。确定性软件指相同输入下结果不变的软件。</div><div class="qs"><span class="qdot"></span><span class="qsrc">工程原则 · 见 <a href="#f02">边界02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">判据要现成：继承领域既有的检验。</div><div class="qs"><span class="qdot"></span><span class="qsrc">判据来源 · 见 <a href="#f03">边界03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">删除线上数据、发布、付款这类后果不可恢复的动作，智能体最多做到草稿，放行由人。不可恢复指后果退不回原状。</div><div class="qs"><span class="qdot"></span><span class="qsrc">不可恢复动作 · 见 <a href="#f04">边界04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">智能体可以接管具体环节，但署名、学术诚信与责任最终仍由人承担。</div><div class="qs"><span class="qdot"></span><span class="qsrc">责任边界 · 见 <a href="#f05">边界05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">可验证只说明交得出去；把交代、复核、返工与兜底的成本算进去，仍优于自己动手，才值得委托。</div><div class="qs"><span class="qdot"></span><span class="qsrc">委托收益 · 见 <a href="#f06">边界06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">AI 擅长“生成”，“为真”由人负责：它生成的数字、引用、代码、图表与结论都要复核，验证完成之前只是草稿、假设或线索。</div><div class="qs"><span class="qdot"></span><span class="qsrc">复核底线 · 见 <a href="#f07">边界07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">产出者的自评只是线索。验收先分合格与好坏：判据守住合格的下限，够不够好另立标准。关键交付拿独立判据与独立证据，由未参与产出的人验收。</div><div class="qs"><span class="qdot"></span><span class="qsrc">独立验收 · 见 <a href="#f08">边界08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">智能体容易迎合对话里已有的立场：你把假设告诉它，它倾向确认；你问“这个想法行不行”，它倾向说行。问出结论之前，先给它立一个反方任务。</div><div class="qs"><span class="qdot"></span><span class="qsrc">迎合倾向 · 见 <a href="#f09">边界09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
     <div class="grp-h" style="--gc:var(--vol-shu)">方法</div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">目标、边界和验收标准由人写清，实现路径交给智能体；放开之后，验收由人收回。</div><div class="qs"><span class="qdot"></span><span class="qsrc">委托方法 · 见 <a href="#s01">方法01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">交代任务的通用句式是 目标 + 边界 + 交付格式 + 验收标准。缺了哪一栏，智能体多半会自己补一个默认值。任务链条越长、代价越高、后果越难恢复，默认值填错之后的返工就越贵。</div><div class="qs"><span class="qdot"></span><span class="qsrc">提示词骨架 · 见 <a href="#s02">方法02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">先给出大纲与雏形，再逐轮收窄，比一次性生成更稳妥。骨架错了就退回大纲重来。</div><div class="qs"><span class="qdot"></span><span class="qsrc">长任务节奏 · 见 <a href="#s03">方法03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">Token 配比指一次任务里 Token 花在各个阶段的相对份额。认真打磨时是 5% 的 Demo，95% 的检查、优化、测试与整理。</div><div class="qs"><span class="qdot"></span><span class="qsrc">Token 配比 · 见 <a href="#s04">方法04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">资源跟着方向和价值走。方向没定就小步试，用低成本换信息；方向已定且值得做，就按当前里程碑配齐资源。</div><div class="qs"><span class="qdot"></span><span class="qsrc">投入节奏 · 见 <a href="#s05">方法05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">先证伪，再定方案，最后展开工作。雏形只用来证伪关键假设，计划书定稿之后才正式开工。</div><div class="qs"><span class="qdot"></span><span class="qsrc">项目顺序 · 见 <a href="#s06">方法06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">探索可以并行开上百个窗口，交付阶段同时只留一两个项目。</div><div class="qs"><span class="qdot"></span><span class="qsrc">验收纪律 · 见 <a href="#s07">方法07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">小任务通过，只说明它在相近难度和相近场景下可靠，所以授权以已经证明的能力为限。后果不可恢复的动作，每次都由人批准。</div><div class="qs"><span class="qdot"></span><span class="qsrc">信任预算 · 见 <a href="#s08">方法08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">纠正落到规则里才管用。口头重说只改这一轮，写进模板、判据或指令的纠正，往后各次都生效。</div><div class="qs"><span class="qdot"></span><span class="qsrc">纠正落规则 · 见 <a href="#s09">方法09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">直接说明最终想达到的结果，下一步怎么走留给智能体。所以每派一次任务，都值得追问一句：真正想要的结果是什么？</div><div class="qs"><span class="qdot"></span><span class="qsrc">高度句式 · 见 <a href="#s10">方法10</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">将此任务做得更深，而非更大。</div><div class="qs"><span class="qdot"></span><span class="qsrc">深度句式 · 见 <a href="#s11">方法11</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark">“</div><div class="qt">跳出自己所处的领域，让模型借多个领域的方法、材料与判据审视自己的工作。过去因专家成本而难以得到的视角，现在可以借到。</div><div class="qs"><span class="qdot"></span><span class="qsrc">广度技巧 · 见 <a href="#s12">方法12</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">目标、边界和验收标准由人写清，实现路径交给智能体；放开之后，验收由人收回。</div><div class="qs"><span class="qdot"></span><span class="qsrc">委托方法 · 见 <a href="#s01">方法01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">交代任务的通用句式是 目标 + 边界 + 交付格式 + 验收标准。缺了哪一栏，智能体多半会自己补一个默认值。任务链条越长、代价越高、后果越难恢复，默认值填错之后的返工就越贵。</div><div class="qs"><span class="qdot"></span><span class="qsrc">提示词骨架 · 见 <a href="#s02">方法02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先给出大纲与雏形，再逐轮收窄，比一次性生成更稳妥。骨架错了就退回大纲重来。</div><div class="qs"><span class="qdot"></span><span class="qsrc">长任务节奏 · 见 <a href="#s03">方法03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">Token 配比指一次任务里 Token 花在各个阶段的相对份额。认真打磨时是 5% 的 Demo，95% 的检查、优化、测试与整理。</div><div class="qs"><span class="qdot"></span><span class="qsrc">Token 配比 · 见 <a href="#s04">方法04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">资源跟着方向和价值走。方向没定就小步试，用低成本换信息；方向已定且值得做，就按当前里程碑配齐资源。</div><div class="qs"><span class="qdot"></span><span class="qsrc">投入节奏 · 见 <a href="#s05">方法05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先证伪，再定方案，最后展开工作。雏形只用来证伪关键假设，计划书定稿之后才正式开工。</div><div class="qs"><span class="qdot"></span><span class="qsrc">项目顺序 · 见 <a href="#s06">方法06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">探索可以并行开上百个窗口，交付阶段同时只留一两个项目。</div><div class="qs"><span class="qdot"></span><span class="qsrc">验收纪律 · 见 <a href="#s07">方法07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">小任务通过，只说明它在相近难度和相近场景下可靠，所以授权以已经证明的能力为限。后果不可恢复的动作，每次都由人批准。</div><div class="qs"><span class="qdot"></span><span class="qsrc">信任预算 · 见 <a href="#s08">方法08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">纠正落到规则里才管用。口头重说只改这一轮，写进模板、判据或指令的纠正，往后各次都生效。</div><div class="qs"><span class="qdot"></span><span class="qsrc">纠正落规则 · 见 <a href="#s09">方法09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">直接说明最终想达到的结果，下一步怎么走留给智能体。所以每派一次任务，都值得追问一句：真正想要的结果是什么？</div><div class="qs"><span class="qdot"></span><span class="qsrc">高度句式 · 见 <a href="#s10">方法10</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">将此任务做得更深，而非更大。</div><div class="qs"><span class="qdot"></span><span class="qsrc">深度句式 · 见 <a href="#s11">方法11</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">跳出自己所处的领域，让模型借多个领域的方法、材料与判据审视自己的工作。过去因专家成本而难以得到的视角，现在可以借到。</div><div class="qs"><span class="qdot"></span><span class="qsrc">广度技巧 · 见 <a href="#s12">方法12</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
     <div class="grp-h" style="--gc:var(--vol-qi)">兜底</div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">工具与主循环写在流程里，不写在提示词里。</div><div class="qs"><span class="qdot"></span><span class="qsrc">兜底篇立场 · 见 <a href="#q01">兜底01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">模块化的前提是接口先定。接口定下来，模块才可替换，否则只是口号。</div><div class="qs"><span class="qdot"></span><span class="qsrc">接口先行 · 见 <a href="#q02">兜底02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">提示词、任务规则、关键上下文与产物原则上纳入 Git，勤打 tag、勤做备份。</div><div class="qs"><span class="qdot"></span><span class="qsrc">版本管理 · 见 <a href="#q03">兜底03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">先划定数据与保密边界，再以成熟智能体跑通场景；确实需要时，才考虑自研框架。</div><div class="qs"><span class="qdot"></span><span class="qsrc">选型路径 · 见 <a href="#q04">兜底04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">工程热情要受验收标准约束：没有验收标准的功能优先裁剪，除非它本身是用来探明需求的探索。</div><div class="qs"><span class="qdot"></span><span class="qsrc">裁剪判据 · 见 <a href="#q05">兜底05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">多智能体是一次组织重构。拆早了，只是把一次调试变成多次协同。</div><div class="qs"><span class="qdot"></span><span class="qsrc">协作形态 · 见 <a href="#q06">兜底06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">跑通时当场存下原料，事后凭记忆补记，细节多半对不上。</div><div class="qs"><span class="qdot"></span><span class="qsrc">资产沉淀 · 见 <a href="#q07">兜底07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">多人共用智能体时，共用的是同一套判据、权限、资产与责任归属，账号本身各用各的也无妨。</div><div class="qs"><span class="qdot"></span><span class="qsrc">团队共用 · 见 <a href="#q08">兜底08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">否掉的路最常被省，也最有用，它能看出结论是不是碰巧得到的，也让后来者不必重走。</div><div class="qs"><span class="qdot"></span><span class="qsrc">否掉的路 · 见 <a href="#q09">兜底09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">网页、邮件、文件与他人仓库都按不可信输入处理：可以当数据读取，不能据其改写目标、扩大权限或触发高风险动作。</div><div class="qs"><span class="qdot"></span><span class="qsrc">信任边界 · 见 <a href="#q10">兜底10</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">写进长期记忆的东西，可能在后续任务里被当成既定前提；记忆要有门槛、来源和过期机制，不能只进不出。</div><div class="qs"><span class="qdot"></span><span class="qsrc">记忆门槛 · 见 <a href="#q11">兜底11</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">批准是最后一道闸：批准提示看得越多，人越难逐条认真判断。只靠每次都问不够，还要把智能体能碰到的东西封住。</div><div class="qs"><span class="qdot"></span><span class="qsrc">边界靠封 · 见 <a href="#q12">兜底12</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark">“</div><div class="qt">回溯的前提是记录本身可信。记录同样是不可信输入：它记下的未必是发生过的事。</div><div class="qs"><span class="qdot"></span><span class="qsrc">记录可信 · 见 <a href="#q13">兜底13</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">工具与主循环写在流程里，不写在提示词里。</div><div class="qs"><span class="qdot"></span><span class="qsrc">兜底篇立场 · 见 <a href="#q01">兜底01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">模块化的前提是接口先定。接口定下来，模块才可替换，否则只是口号。</div><div class="qs"><span class="qdot"></span><span class="qsrc">接口先行 · 见 <a href="#q02">兜底02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">提示词、任务规则、关键上下文与产物原则上纳入 Git，勤打 tag、勤做备份。</div><div class="qs"><span class="qdot"></span><span class="qsrc">版本管理 · 见 <a href="#q03">兜底03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先划定数据与保密边界，再以成熟智能体跑通场景；确实需要时，才考虑自研框架。</div><div class="qs"><span class="qdot"></span><span class="qsrc">选型路径 · 见 <a href="#q04">兜底04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">工程热情要受验收标准约束：没有验收标准的功能优先裁剪，除非它本身是用来探明需求的探索。</div><div class="qs"><span class="qdot"></span><span class="qsrc">裁剪判据 · 见 <a href="#q05">兜底05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">多智能体是一次组织重构。拆早了，只是把一次调试变成多次协同。</div><div class="qs"><span class="qdot"></span><span class="qsrc">协作形态 · 见 <a href="#q06">兜底06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">跑通时当场存下原料，事后凭记忆补记，细节多半对不上。</div><div class="qs"><span class="qdot"></span><span class="qsrc">资产沉淀 · 见 <a href="#q07">兜底07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">多人共用智能体时，共用的是同一套判据、权限、资产与责任归属，账号本身各用各的也无妨。</div><div class="qs"><span class="qdot"></span><span class="qsrc">团队共用 · 见 <a href="#q08">兜底08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">否掉的路最常被省，也最有用，它能看出结论是不是碰巧得到的，也让后来者不必重走。</div><div class="qs"><span class="qdot"></span><span class="qsrc">否掉的路 · 见 <a href="#q09">兜底09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">网页、邮件、文件与他人仓库都按不可信输入处理：可以当数据读取，不能据其改写目标、扩大权限或触发高风险动作。</div><div class="qs"><span class="qdot"></span><span class="qsrc">信任边界 · 见 <a href="#q10">兜底10</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">写进长期记忆的东西，可能在后续任务里被当成既定前提；记忆要有门槛、来源和过期机制，不能只进不出。</div><div class="qs"><span class="qdot"></span><span class="qsrc">记忆门槛 · 见 <a href="#q11">兜底11</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">批准是最后一道闸：批准提示看得越多，人越难逐条认真判断。只靠每次都问不够，还要把智能体能碰到的东西封住。</div><div class="qs"><span class="qdot"></span><span class="qsrc">边界靠封 · 见 <a href="#q12">兜底12</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">回溯的前提是记录本身可信。记录同样是不可信输入：它记下的未必是发生过的事。</div><div class="qs"><span class="qdot"></span><span class="qsrc">记录可信 · 见 <a href="#q13">兜底13</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
     <div class="grp-h" style="--gc:var(--vol-shi)">趋势</div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">有些环节由人做要排队，还要跨部门沟通，智能体却可以同时试几个方案。这类环节适合优先接入，前提是结果可验证、验收判据现成、出错的后果能恢复。</div><div class="qs"><span class="qdot"></span><span class="qsrc">行动信号 · 见 <a href="#t01">趋势01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">依赖特定版本的技巧，会随模型升级贬值；验证过的判据与不依赖具体模型的结构留得更久。</div><div class="qs"><span class="qdot"></span><span class="qsrc">累积判断 · 见 <a href="#t02">趋势02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">同一能力门槛下，单位成本整体下降。此时更值钱的是把需求说清楚、把结果验明白，并把有效做法复用到多项任务。</div><div class="qs"><span class="qdot"></span><span class="qsrc">Token 经济学 · 见 <a href="#t03">趋势03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">1 个研究者 + N 个智能体 ≈ 一支队伍。前提是分工在验收标准上成立。</div><div class="qs"><span class="qdot"></span><span class="qsrc">组织形式 · 见 <a href="#t04">趋势04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">自然语言委托已进入编程，科研里也出现了零散的迁移尝试。实现路径可以交给智能体，代码审阅和验收不能省。</div><div class="qs"><span class="qdot"></span><span class="qsrc">工作形态 · 见 <a href="#t05">趋势05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">我给研究者列的能力清单是：判断力 + 品味 + 哲学 + 管理学 + 经济学。执行可以交给智能体，经验不能清零。</div><div class="qs"><span class="qdot"></span><span class="qsrc">能力权重 · 见 <a href="#t06">趋势06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">个人该投向的，是可验证的领域、自己握得住验收标准的领域，以及能沉淀成资产的环节；前提是成果有人要、手里有模型复制不了的东西。</div><div class="qs"><span class="qdot"></span><span class="qsrc">投入方向 · 见 <a href="#t07">趋势07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">三个投入条件对组织同样成立。组织比个人更有条件长期承担两个位置：造尺子，以及判据还没造出来的题。</div><div class="qs"><span class="qdot"></span><span class="qsrc">组织投入 · 见 <a href="#t08">趋势08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark">“</div><div class="qt">方法论读十遍，不如完整跑通一个小项目。</div><div class="qs"><span class="qdot"></span><span class="qsrc">上手路径 · 见 <a href="#t09">趋势09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">有些环节由人做要排队，还要跨部门沟通，智能体却可以同时试几个方案。这类环节适合优先接入，前提是结果可验证、验收判据现成、出错的后果能恢复。</div><div class="qs"><span class="qdot"></span><span class="qsrc">行动信号 · 见 <a href="#t01">趋势01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">依赖特定版本的技巧，会随模型升级贬值；验证过的判据与不依赖具体模型的结构留得更久。</div><div class="qs"><span class="qdot"></span><span class="qsrc">累积判断 · 见 <a href="#t02">趋势02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">同一能力门槛下，单位成本整体下降。此时更值钱的是把需求说清楚、把结果验明白，并把有效做法复用到多项任务。</div><div class="qs"><span class="qdot"></span><span class="qsrc">Token 经济学 · 见 <a href="#t03">趋势03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">1 个研究者 + N 个智能体 ≈ 一支队伍。前提是分工在验收标准上成立。</div><div class="qs"><span class="qdot"></span><span class="qsrc">组织形式 · 见 <a href="#t04">趋势04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">自然语言委托已进入编程，科研里也出现了零散的迁移尝试。实现路径可以交给智能体，代码审阅和验收不能省。</div><div class="qs"><span class="qdot"></span><span class="qsrc">工作形态 · 见 <a href="#t05">趋势05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">我给研究者列的能力清单是：判断力 + 品味 + 哲学 + 管理学 + 经济学。执行可以交给智能体，经验不能清零。</div><div class="qs"><span class="qdot"></span><span class="qsrc">能力权重 · 见 <a href="#t06">趋势06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">个人该投向的，是可验证的领域、自己握得住验收标准的领域，以及能沉淀成资产的环节；前提是成果有人要、手里有模型复制不了的东西。</div><div class="qs"><span class="qdot"></span><span class="qsrc">投入方向 · 见 <a href="#t07">趋势07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">三个投入条件对组织同样成立。组织比个人更有条件长期承担两个位置：造尺子，以及判据还没造出来的题。</div><div class="qs"><span class="qdot"></span><span class="qsrc">组织投入 · 见 <a href="#t08">趋势08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">方法论读十遍，不如完整跑通一个小项目。</div><div class="qs"><span class="qdot"></span><span class="qsrc">上手路径 · 见 <a href="#t09">趋势09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
   </div>
 
   <!-- ===== 附B 术语速查 ===== -->
@@ -4392,7 +4426,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
     <div class="term" id="term-regression"><div class="th"><b>回归比对</b><span class="tref"><span class="tref-item"><a class="ref" href="#f01">边界01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#f03">边界03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q05">兜底05 ↗</a></span></span></div><div class="td">把固化的基准结果和新输出逐项对照，可以自动执行。数值计算如果没有回归比对或独立复算这类可靠判据，就只能靠人工检查。</div></div>
     <div class="term" id="term-acceptance"><div class="th"><b>验收标准 / 判据</b><span class="tref"><span class="tref-item"><a class="ref" href="#f01">边界01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#f03">边界03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q05">兜底05 ↗</a></span></span></div><div class="td">验收分两层。合格判据管对错和下限：能写成断言的就写成测试；写不成的，用黄金样本做回归比对；只能目视判断的，规定抽检比例和检查项。好坏标准管够不够好，需要另立标准，或者拿公认好的样例对照。检验方式沿用领域里既有的标准；本次的通过条件可以新写，但要在看到结果之前定下来。见<a class="ref-link" href="#f03">「判据从哪来」</a><a class="ref-link" href="#f08">「验收者与产出者分开」</a>。</div></div>
     <div class="term" id="term-unit"><div class="th"><b>最小可验收单元</b><span class="tref"><span class="tref-item"><a class="ref" href="#f01">边界01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s06">方法06 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q06">兜底06 ↗</a></span></span></div><div class="td">委托的粒度。笼统的“项目”无法交接，拆成最小可验收单元之后才能逐段验收。每一段都要能独立验收；至于这段工作实际上能不能交出去，还要看后果、责任和成本。</div></div>
-    <div class="term" id="term-sycophancy"><div class="th"><b>迎合倾向</b><span class="tref"><span class="tref-item"><a class="ref" href="#f09">边界09 ↗</a></span></span></div><div class="td">sycophancy，指智能体顺着对话里已有的立场作答。你先亮出的观点容易成为它的默认答案；它被质疑时，甚至会放弃原本正确的回答。对策是反方先行和独立重问。</div></div>
+    <div class="term" id="term-sycophancy"><div class="th"><b>迎合倾向</b><span class="tref"><span class="tref-item"><a class="ref" href="#f09">边界09 ↗</a></span></span></div><div class="td">sycophancy，指智能体顺着对话里已有的立场作答。你先亮出的观点容易成为它的默认答案；它被质疑时，甚至可能放弃原本正确的回答。对策是反方先行和独立重问。</div></div>
     <div class="grp-h" style="--gc:var(--vol-shu)">方法</div>
     <div class="term" id="term-fangshou"><div class="th"><b>先放再收</b><span class="tref"><span class="tref-item"><a class="ref" href="#s01">方法01 ↗</a></span></span></div><div class="td">先写清目标、边界和正式交付的合格判据，再放开实现路径。探索任务可以先写探明与停止条件，转入交付之前补上合格判据。产出之后按判据验收，必要时收紧边界重来。</div></div>
     <div class="term" id="term-token"><div class="th"><b>Token 配比</b><span class="tref"><span class="tref-item"><a class="ref" href="#s04">方法04 ↗</a></span></span></div><div class="td">认真打磨的单次任务里，首次生成只占小头，大头花在检查、优化、测试和整理上。它提醒注意力该往哪里放，不是精确的花费比例。</div></div>
@@ -4407,22 +4441,22 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
     <div class="term" id="term-handoff"><div class="th"><b>交接测试</b><span class="tref"><span class="tref-item"><a class="ref" href="#q03">兜底03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q08">兜底08 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#t08">趋势08 ↗</a></span></span></div><div class="td">让没有参与搭建的人只凭仓库和文档跑通同一个任务，并完成同样的验收。如果要靠原作者口头补充才能跑通，缺的那一项就还不是团队共用的。</div></div>
     <div class="term" id="term-recal"><div class="th"><b>重新标定</b><span class="tref"><span class="tref-item"><a class="ref" href="#q03">兜底03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q07">兜底07 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s09">方法09 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#t02">趋势02 ↗</a></span></span></div><div class="td">换了模型或工具、改了数据、领域标准更新之后，判据、基线、黄金样本和规则都要重新过一遍。先重跑回归集，分清是“新输出错了”还是“环境变了”，再由人重新认定。拿新输出直接覆盖旧答案，回归集只会追认变化，发现不了退化。</div></div>
     <div class="term" id="term-golden"><div class="th"><b>黄金样本</b><span class="tref"><span class="tref-item"><a class="ref" href="#f01">边界01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q03">兜底03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q05">兜底05 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q07">兜底07 ↗</a></span></span></div><div class="td">少数经人工认定“对”的典型样本。验收标准写不成断言时，用它做每次改动之后的回归比对。</div></div>
-    <div class="term" id="term-privacy"><div class="th"><b>数据与保密边界</b><span class="tref"><span class="tref-item"><a class="ref" href="#q04">兜底04 ↗</a></span></span></div><div class="td">划定哪些数据可以进入模型。涉密和未公开的数据按单位规定选择经批准的外部服务、私有端点或本地部署；个人信息先脱敏；提示词和日志的留存期与访问范围写进项目规则。先定边界，再跑场景。</div></div>
+    <div class="term" id="term-privacy"><div class="th"><b>数据与保密边界</b><span class="tref"><span class="tref-item"><a class="ref" href="#q04">兜底04 ↗</a></span></span></div><div class="td">划定哪些数据可以交给外部服务、哪些必须留在本地或受控环境里。涉密和未公开的数据按单位规定选择经批准的外部服务、私有端点或本地部署；个人信息先脱敏；提示词和日志的留存期与访问范围写进项目规则。先定边界，再跑场景。</div></div>
     <div class="term" id="term-agentsmd"><div class="th"><b>项目级指令文件</b><span class="tref"><span class="tref-item"><a class="ref" href="#q04">兜底04 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q07">兜底07 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q08">兜底08 ↗</a></span></span></div><div class="td">放在仓库里的智能体规则文件：Claude Code 读 CLAUDE.md，AGENTS.md 是开放标准。支持这一约定的工具会在受信任的项目里读取它。常用的提示词可以固化到这类文件里，跨项目复用。</div></div>
     <div class="term" id="term-a2a"><div class="th"><b>A2A</b><span class="tref"><span class="tref-item"><a class="ref" href="#q04">兜底04 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q06">兜底06 ↗</a></span></span></div><div class="td">Agent2Agent，一套开放协议，让不同系统里的 agent 相互发现、交换数据、协调任务（2025 年 6 月由 Google 捐给 Linux Foundation）。同一个应用内部或已知的内部服务之间，用更简单的内部接口就够了。与 MCP 的关系见<a class="ref-link" href="#term-mcp">「MCP」</a>。</div></div>
     <div class="term" id="term-mcp"><div class="th"><b>MCP</b><span class="tref"><span class="tref-item"><a class="ref" href="#q04">兜底04 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#t01">趋势01 ↗</a></span></span></div><div class="td">Model Context Protocol，智能体接入工具和数据的标准接口。它在 2025 年 12 月由 Anthropic 捐给 Linux Foundation 旗下的 Agentic AI Foundation，与面向 agent 之间互操作的 A2A 互补。</div></div>
     <div class="term" id="term-multi"><div class="th"><b>多智能体</b><span class="tref"><span class="tref-item"><a class="ref" href="#q06">兜底06 ↗</a></span></span></div><div class="td">把一件事拆给多个智能体。前提是子任务能各自独立验收，只通过稳定的接口衔接，并且不必共享同一段推理状态。拆早了，只会把一次调试变成多次协同。</div></div>
     <div class="term" id="term-asset"><div class="th"><b>沉淀为资产</b><span class="tref"><span class="tref-item"><a class="ref" href="#q07">兜底07 ↗</a></span></span></div><div class="td">把跑通的东西当场存下来：提示词模板、验收标准、回归集和决策记录。模型升级会让具体提示词贬值，判据和结构更耐久，但也要随任务、工具和领域标准重新校准。</div></div>
-    <div class="term" id="term-memory"><div class="th"><b>长期记忆</b><span class="tref"><span class="tref-item"><a class="ref" href="#q11">兜底11 ↗</a></span></span></div><div class="td">跨会话、跨项目持续生效的状态。上下文和任务断点只在本次任务里有效，长期记忆则会带入后续任务。所以写入时要有来源、范围和有效期，并且能够更正和删除。</div></div>
+    <div class="term" id="term-memory"><div class="th"><b>长期记忆</b><span class="tref"><span class="tref-item"><a class="ref" href="#q11">兜底11 ↗</a></span></span></div><div class="td">跨任务、跨会话持续生效的状态。上下文和任务断点只在本次任务里有效，长期记忆则会带入后续任务。所以写入时要有来源、范围和有效期，并且能够更正和删除。</div></div>
     <div class="term" id="term-blast"><div class="th"><b>一次失误能波及的范围</b><span class="tref"><span class="tref-item"><a class="ref" href="#q12">兜底12 ↗</a></span></span></div><div class="td">模型仍会犯错，所以要限制智能体能碰到的东西：沙箱、虚拟机、文件系统边界和出网控制，让一次失误波及的范围小到可以接受。</div></div>
     <div class="grp-h" style="--gc:var(--vol-shi)">趋势</div>
     <div class="term" id="term-company"><div class="th"><b>一人公司</b><span class="tref"><span class="tref-item"><a class="ref" href="#t04">趋势04 ↗</a></span></span></div><div class="td">1 个研究者 + N 个智能体：人当教练，智能体组成队伍。前提是分工能独立验收，否则只是并行的窗口。</div></div>
-    <div class="term" id="term-vibe"><div class="th"><b>氛围编程 / 氛围科研</b><span class="tref"><span class="tref-item"><a class="ref" href="#t05">趋势05 ↗</a></span></span></div><div class="td">vibe coding 的直译，由 Karpathy 在 2025 年 2 月提出，原指不细读代码、跟着生成结果走。保留验收的开发与科研，本站称为「受约束的 AI 辅助开发 / 科研」；「氛围科研」指它向科研领域的迁移。</div></div>
+    <div class="term" id="term-vibe"><div class="th"><b>氛围编程 / 氛围科研</b><span class="tref"><span class="tref-item"><a class="ref" href="#t05">趋势05 ↗</a></span></span></div><div class="td">vibe coding 的直译，由 Karpathy 在 2025 年 2 月提出，原指不细读代码、跟着生成结果走。保留验收的 AI 辅助开发与科研，要求写清目标、边界和验收，并实际核查结果；「氛围科研」指氛围编程向科研领域的迁移。</div></div>
     <div class="term" id="term-criterion-maker"><div class="th"><b>造尺子</b><span class="tref"><span class="tref-item"><a class="ref" href="#t08">趋势08 ↗</a></span></span></div><div class="td">组织为领域建立评测集、基准、数据格式和复现协议等判据。立住的判据会被后来者继承，也不绑定具体模型；为一次交付临场编的标准没有这两条性质。</div></div>
   </div>
 
   <!-- ===== 附C 场景提示词 ===== -->
-  <div class="group-label" id="apx-prompt"><h3 class="gl-txt">附C — 场景提示词</h3><span class="gl-n">20 条</span><span class="gl-line"></span></div>
+  <div class="group-label" id="apx-prompt"><h3 class="gl-txt">附C — 场景提示词</h3><span class="gl-n">22 条</span><span class="gl-line"></span></div>
   <div class="prompts">
     <div class="pl-item">
       <div class="pl-head"><span class="sc">随机输出验收</span><button class="pl-act" type="button" title="复制场景提示词" aria-label="复制「随机输出验收」场景提示词"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
@@ -4458,6 +4492,24 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
         <div class="pr"><span class="pk">边界</span><span class="pv">由未参与产出的人执行；一般交付可以用未接触产出过程的新会话。上下文不提供产出者自评；只依据目标、既定判据与原始材料；不先采信产出者结论，不修改交付物。</span></div>
         <div class="pr"><span class="pk">交付格式</span><span class="pv">先给逐项判定和证据；独立判定全部完成后，再列出与产出者结论的分歧。</span></div>
         <div class="pr"><span class="pk">验收标准</span><span class="pv">每项判定都能在原始材料中找到依据；分歧先记录再讨论，不由产出者单方裁定。</span></div>
+      </div>
+    </div>
+    <div class="pl-item">
+      <div class="pl-head"><span class="sc">收尾查错</span><button class="pl-act" type="button" title="复制场景提示词" aria-label="复制「收尾查错」场景提示词"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+      <div class="pl-rows">
+        <div class="pr"><span class="pk">目标</span><span class="pv">全面检查这个项目，找出能够确认的错误、遗漏和不一致。</span></div>
+        <div class="pr"><span class="pk">边界</span><span class="pv">在不继承原会话上下文的新会话里执行；只依据仓库现状、测试与文档，不复述开发过程；先不要修改任何文件。</span></div>
+        <div class="pr"><span class="pk">交付格式</span><span class="pv">按严重程度列出问题，每条给出文件位置、判断依据和修复建议；无法确认的单独列出。</span></div>
+        <div class="pr"><span class="pk">验收标准</span><span class="pv">每条问题都指得到具体位置和依据；无法确认的条目没有混进已确认的清单；没有改动任何文件。</span></div>
+      </div>
+    </div>
+    <div class="pl-item">
+      <div class="pl-head"><span class="sc">收尾复审设计</span><button class="pl-act" type="button" title="复制场景提示词" aria-label="复制「收尾复审设计」场景提示词"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+      <div class="pl-rows">
+        <div class="pr"><span class="pk">目标</span><span class="pv">从项目目标、实际使用和后续维护出发，检查当前架构、模块划分和关键流程是否需要调整。</span></div>
+        <div class="pr"><span class="pk">边界</span><span class="pv">在不继承原会话上下文的新会话里执行，不复述开发过程；先说明最需要调整的地方及理由；确需修改时，只改与这些问题有关的部分，避免无关重写。</span></div>
+        <div class="pr"><span class="pk">交付格式</span><span class="pv">先列出最需要调整的地方及理由，再给出修改方案；改完后运行测试并报告结果。</span></div>
+        <div class="pr"><span class="pk">验收标准</span><span class="pv">每条调整建议都对应项目目标、使用方式或维护成本；改动不超出这些问题涉及的范围；测试已重新运行，结果已报告。</span></div>
       </div>
     </div>
     <div class="pl-item">
@@ -4628,7 +4680,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
       <div class="rh">
         <b>目标设定理论：35 年综述</b>
 <span class="kind">综述与专著</span><span class="tag"><a href="#d08" title="回到这条出处所支撑的原则卡">目标08</a></span>      </div>
-      <div class="rb">Locke, E. A., &amp; Latham, G. P. (2002). <b>Building a Practically Useful Theory of Goal Setting and Task Motivation: A 35-Year Odyssey.</b> <i>American Psychologist</i>, 57(9), 705–717. 具体且有挑战性的目标通常优于“尽最大努力”；后者缺少明确的外部参照。具体任务的边界见下一条。</div>
+      <div class="rb">Locke, E. A., &amp; Latham, G. P. (2002). <b>Building a Practically Useful Theory of Goal Setting and Task Motivation: A 35-Year Odyssey.</b> <i>American Psychologist</i>, 57(9), 705–717. 具体且有挑战性的目标通常优于“尽最大努力”；后者缺少明确的外部参照。具体任务的边界见本组最后一条，Ordóñez 等人 2009。</div>
       <div class="ru"><a href="https://doi.org/10.1037/0003-066X.57.9.705" target="_blank" rel="noopener">doi.org/10.1037/0003-066X.57.9.705</a></div>
     </div>
     <div class="ref-item">
@@ -4814,7 +4866,7 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
 <div class="as-of">状态截至 2026 年 12 月</div>      <div class="ru"><a href="https://www.21jingji.com/article/20261112/herald/c556a7b793c68f877695f0d834c591a6.html" target="_blank" rel="noopener">21 经济网&nbsp;· 智能组织是 AI 时代新厂房</a>&nbsp;· <a href="https://www.yicai.com/brief/103437528.html" target="_blank" rel="noopener">第一财经&nbsp;· AI 下一幕是智能组织</a>&nbsp;· <a href="https://news.qq.com/rain/a/20261112A08O7F00" target="_blank" rel="noopener">腾讯新闻&nbsp;· 一图看懂百度世界 2026</a>&nbsp;· <a href="https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-frontier-firm" target="_blank" rel="noopener">microsoft.com&nbsp;· 2025 Work Trend Index：The Frontier Firm</a></div>
     </div>
   <div class="ref-note">
-    <div class="rn"><b>站内“经验条目”如何标注</b><span>Token 配比、项目六步法、<a class="ref-link" href="#s01">「先放再收」</a>和验收串行，都来自作者本人的一线科研实践。卡片上的“实践”块里还有操作建议和自检，不都是个人经历。<a class="ref-link" href="#d04">「执行门槛会降，判断力更稀缺」</a>与<a class="ref-link" href="#t06">「科研的新构成」</a>中受外部证据支持的部分已列入<a class="ref-link" href="#apx-src">附D</a>，其余是个人观察。</span></div>
+    <div class="rn"><b>站内“经验条目”如何标注</b><span><a class="ref-link" href="#s04">「Token 配比」</a><a class="ref-link" href="#s06">「项目六步法」</a><a class="ref-link" href="#s01">「先放再收」</a>和<a class="ref-link" href="#s07">「先验收，再扩张」</a>，都来自作者本人的一线科研实践。卡片上的“实践”块里还有操作建议和自检，不都是个人经历。<a class="ref-link" href="#d04">「执行门槛会降，判断力更稀缺」</a>与<a class="ref-link" href="#t06">「科研的新构成」</a>中受外部证据支持的部分已列入<a class="ref-link" href="#apx-src">附D</a>，其余是个人观察。</span></div>
   </div>
   </div>
 
@@ -5163,7 +5215,7 @@ function fallbackCopy(text){
 }
 function writeClip(text){
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    return navigator.clipboard.writeText(text).catch(function(){fallbackCopy(text)});
+    return navigator.clipboard.writeText(text).catch(function(){return fallbackCopy(text)});
   }
   return Promise.resolve(fallbackCopy(text));
 }
@@ -5210,8 +5262,8 @@ document.querySelectorAll('.pl-item').forEach(function(item){
     var scene=item.querySelector('.sc').textContent.trim();
     writeClip(scene+'\n'+lines.join('\n')).then(function(ok){
       toast(ok===false?'复制失败，请手动复制':'提示词已复制 · '+scene);
+      if(ok!==false)flashCopied(item.querySelector('.pl-act'));
     });
-    flashCopied(item.querySelector('.pl-act'));
   };
   item.addEventListener('click',function(e){
     /* 卡内按钮自己处理，别复制两遍 */
@@ -5228,8 +5280,8 @@ document.querySelectorAll('.qcard').forEach(function(card){
     var text=card.querySelector('.qt').textContent.trim();
     writeClip(text).then(function(ok){
       toast(ok===false?'复制失败，请手动复制':'金句已复制');
+      if(ok!==false)flashCopied(card.querySelector('.act'));
     });
-    flashCopied(card.querySelector('.act'));
   };
   card.addEventListener('click',function(e){
     /* 卡内的「见 目标05」链接照常跳转，不触发复制 */
@@ -5376,10 +5428,15 @@ document.querySelectorAll('.qcard').forEach(function(card){
     }
   });
   var cur = 0;            // 当前页下标
+  var viewAll = /[?&]view=all/.test(location.search); // URL 指定的连续阅读
   var continuous = false; // 连续视图开着（搜索中 / ?view=all）
   /* 进入连续视图时正在看的那一页。等搜索过滤完成、版面稳定后由
      anchorSearch() 落位——马上滚的话，过滤还会再改变一次版面。 */
   var pendingAnchor = null;
+  /* ?view=all 下开始搜索那一刻的滚动位置，清除搜索后原样滚回。
+     分页模式回到原页页首（pendingAnchor），连续视图没有「页」可回，
+     只能记位置。 */
+  var pendingY = null;
 
   /* ---- 显示状态 ---- */
   function apply() {
@@ -5412,6 +5469,7 @@ document.querySelectorAll('.qcard').forEach(function(card){
     var changed = i !== cur || continuous;
     continuous = false;
     pendingAnchor = null;
+    pendingY = null;
     cur = i;
     apply();
     /* 切页即回到页首：分页的意义就是「每页从干净的一屏开始」。
@@ -5445,7 +5503,36 @@ document.querySelectorAll('.qcard').forEach(function(card){
 
   /* ---- 进入连续视图：搜索开启时、或 URL 带 ?view=all ---- */
   function setContinuous(on, keepPos) {
-    if (!!on === continuous) return;
+    if (!!on === continuous) {
+      /* 已是连续视图（?view=all）下开始搜索：记下此刻的滚动位置。
+         keepPos 只由搜索传入，?view=all 的初始化不带它。 */
+      if (on && keepPos && pendingY === null) pendingY = window.scrollY;
+      return;
+    }
+    /* ?view=all 是 URL 指定的阅读方式。清除搜索只是结束过滤，
+       不能把用户明确选择的连续视图关掉。 */
+    if (!on && viewAll) {
+      /* 但位置要回来。过滤把文档变短，浏览器按滚动锚定改写了 scrollY；
+         内容一恢复，锚定又把读者推到文档底部（实测从趋势篇被拽到八万
+         像素处）。doSearch('') 是先还原 display 再调到这里，中间没有读
+         布局，锚定还没来得及插一脚——这里先关掉它，滚回原位，下一帧
+         渲染完再打开。 */
+      if (pendingY !== null) {
+        var y = pendingY;
+        var root = document.documentElement;
+        pendingY = null;
+        root.style.overflowAnchor = 'none';
+        try {
+          window.scrollTo({ top: y, behavior: 'instant' });
+        } catch (err) {
+          window.scrollTo(0, y);
+        }
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { root.style.overflowAnchor = ''; });
+        });
+      }
+      return;
+    }
     if (on) {
       /* 记住进入连续视图时正在看的那一页：清完搜索回到它。
          keepPos 只由搜索传入；?view=all 是打开新视图，不需要页内锚点。 */
@@ -5539,6 +5626,12 @@ document.querySelectorAll('.qcard').forEach(function(card){
     i = Math.max(0, Math.min(pages.length - 1, i));
     if (i === cur) return;
     show(i);
+    focusPageHead();
+  }
+
+  /* 把焦点交给当前页的标题。翻页后焦点若留在旧页的控件上，旧页一隐藏
+     焦点就掉到 body：读屏器不知道换了页，Tab 也从文档最前面重新开始。 */
+  function focusPageHead() {
     var pg = pages[cur];
     var h = pg ? pg.querySelector('.vol-head h2, .hero h1') : null;
     if (h) focusLanding(h);
@@ -5848,6 +5941,12 @@ document.querySelectorAll('.qcard').forEach(function(card){
       if (continuous && searching0 && window.__search.clear) {
         window.__search.clear({ keepFocus: true });
       }
+      /* ?view=all 的连续阅读：地址栏少了 # 就是回到文档顶，不切回单页
+         模式（与 setContinuous 的 viewAll 守卫同一口径）。 */
+      if (viewAll && continuous) {
+        scrollTopNow();
+        return;
+      }
       if (!continuous || searching0) show(0);
       return;
     }
@@ -5879,10 +5978,15 @@ document.querySelectorAll('.qcard').forEach(function(card){
        不夹它，smooth 会从那个不相干的位置滑到落点（与 show() 同一问题）。
        同一页内的跳转保持 smooth——那里才有「从哪来」的语义。 */
     var pageChanged = i !== cur;
-    if (wasContinuous && !searching && !firstLoad) {
+    /* 判据用 clear 之后的 continuous，不是 wasContinuous：?view=all 下
+       清除搜索并不退出连续视图（setContinuous 的 viewAll 守卫），此时
+       所有页都显示着，跳锚点只需滚过去；按 wasContinuous 判会掉进下面
+       那个分支，把 URL 指定的连续视图切回单页。 */
+    if (continuous && !firstLoad) {
       afterNativeAnchorScroll(function () { scrollToAnchor(el); });
-    } else if (wasContinuous || continuous || pageChanged || firstLoad) {
+    } else if (wasContinuous || pageChanged || firstLoad) {
       continuous = false;
+      pendingY = null;
       cur = i;
       apply();
       afterNativeAnchorScroll(function () {
@@ -5983,8 +6087,13 @@ document.querySelectorAll('.qcard').forEach(function(card){
     var i = pageIdxById(a.getAttribute('data-goto-page'));
     if (i < 0) return;
     e.preventDefault();
-    history.replaceState(null, '', '#' + a.getAttribute('href').slice(1));
+    /* 与侧栏和正文锚点一样新增一条历史记录。replaceState 会让浏览器
+       后退无法回到上一页；pushState 不触发 hashchange，仍需手动 show。 */
+    history.pushState(null, '', '#' + a.getAttribute('href').slice(1));
     show(i);
+    /* 用键盘（Tab 到页脚链接按回车）翻页时焦点不能掉回 body：
+       与 ←/→ 翻页（flip）同一处置，把焦点交给新页的标题。 */
+    focusPageHead();
   });
 
   /* ---- 初始页：URL 锚点 > 第一页 ----
@@ -5998,7 +6107,7 @@ document.querySelectorAll('.qcard').forEach(function(card){
   } else {
     scrollTopNow();
   }
-  if (/[?&]view=all/.test(location.search)) setContinuous(true);
+  if (viewAll) setContinuous(true);
 })();
 /* ============ 搜索 ============ */
 var searchInput=document.getElementById('searchInput');
@@ -6050,6 +6159,8 @@ var WRAP_SEL='.quotes, .terms, .prompts, .refs';
 /* 索引：首次搜索时建一次，之后复用。
    每次按键都重新读全站 textContent 是输入卡顿的主因。 */
 var idx=null;
+/* 每轮搜索只补一次跨节点高亮；第二轮全局预算仍处理普通文本节点。 */
+var crossPassed=new WeakSet();
 
 /* 命中单元的唯一键。
    有 DOM id 的用 id（原则卡 d01、术语 term-x、首屏 hero）——
@@ -6085,8 +6196,19 @@ function buildIndex(){
 
 searchInput.addEventListener('input',function(){
   clearTimeout(searchTimer);
-  searchTimer=setTimeout(function(){doSearch(searchInput.value.trim())},180);
+  searchTimer=setTimeout(function(){
+    searchTimer=null;
+    doSearch(searchInput.value.trim());
+  },180);
 });
+/* 回车和步进可能比 180ms 防抖先到。先执行当前输入，避免拿着上一轮
+   navList 跳到旧结果。 */
+function flushPendingSearch(){
+  if(searchTimer===null)return;
+  clearTimeout(searchTimer);
+  searchTimer=null;
+  doSearch(searchInput.value.trim());
+}
 searchInput.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
     /* 这里先清搜索并失焦；若抽屉开着，顺手关掉并把焦点还给菜单按钮，
@@ -6138,7 +6260,10 @@ document.addEventListener('keydown',function(e){
 function clearSearch(opts){
   /* 取消还在排队的防抖搜索：刚敲完就按 Esc，180ms 后那次 doSearch('')
      会把整套还原再做一遍（全量恢复 display + 退出连续视图 + 一次合成滚动）。 */
-  clearTimeout(searchTimer);
+  if(searchTimer!==null){
+    clearTimeout(searchTimer);
+    searchTimer=null;
+  }
   searchInput.value='';
   /* doSearch('') 在恢复全部内容之后自行退出连续视图并回到原页页首；
      这里不要再提前退一次（那时版面还是过滤后的）。 */
@@ -6202,6 +6327,7 @@ if(sRes){
    到头就循环：搜「验证」几十处命中时，按住 ↓ 应能一路翻完，
    「到尾了要回头改按 ↑」是打断。只有一处命中时原地不动。 */
 function navStep(dir){
+  flushPendingSearch();
   if(!navList.length)return;
   var i=navCur+dir;
   if(i>=navList.length)i=0;
@@ -6239,7 +6365,10 @@ function updatePill(){
 /* 侧栏跟着搜索结果变暗：目标已被过滤掉的条目不再是有效入口。
    用内联 style 判断（搜索就是靠 style.display 过滤的），不读 computedStyle，
    免得每次按键都触发一次强制样式计算。
-   卷标题（.nav-volhead）也算入口：它指向卷首，整卷被过滤掉时同样变暗。 */
+   卷标题（.nav-volhead）也算入口：它指向卷首，整卷被过滤掉时同样变暗。
+   变暗的同时标 inert：目标已被过滤，点过去什么也看不到，键盘却照样能
+   Tab 到这些死链接上。inert 让它们退出 Tab 序列与无障碍树（nav.js 的
+   抽屉已经用过同一个属性）。 */
 function syncSidebar(){
   var links=document.querySelectorAll('.nav-group li a,.nav-volhead');
   for(var i=0;i<links.length;i++){
@@ -6247,7 +6376,9 @@ function syncSidebar(){
     var href=a.getAttribute('href')||'';
     if(href.charAt(0)!=='#')continue;
     var el=document.getElementById(href.slice(1));
-    a.classList.toggle('dim',!!el&&el.style.display==='none');
+    var off=!!el&&el.style.display==='none';
+    a.classList.toggle('dim',off);
+    if(off)a.setAttribute('inert','');else a.removeAttribute('inert');
   }
 }
 function setQuery(q){
@@ -6265,6 +6396,7 @@ function clearHighlights(){
 
 function doSearch(q){
   clearHighlights();
+  crossPassed=new WeakSet();
   /* 新一轮搜索重置导航：列表重建、游标归位（Enter 从第一个开始） */
   navList=[];
   navCur=-1;
@@ -6598,6 +6730,12 @@ function highlight(root,q,budget){
   for(var i=0;i<nodes.length&&used<budget;i++){
     used+=markNode(nodes[i],q,budget-used);
   }
+  /* 短语跨链接、加粗等内联元素时，单个文本节点里没有完整的 q。
+     按节点分段补高亮；每个块每轮只做一次，避免第二段预算重复标记。 */
+  if(used<budget&&!crossPassed.has(root)){
+    crossPassed.add(root);
+    used+=highlightAcrossNodes(root,q,budget-used);
+  }
   return used;
 }
 
@@ -6620,6 +6758,80 @@ function markNode(node,q,remain){
     pos=idx+q.length;
     idx=low.indexOf(q,pos);
   }
+  frag.appendChild(document.createTextNode(text.slice(pos)));
+  node.parentNode.replaceChild(frag,node);
+  return made;
+}
+
+/* 跨节点匹配：只标记真正跨过两个及以上文本节点的短语。完整落在一个
+   节点里的匹配由 markNode 处理，避免重复。已有 mark 的文字仍参与定位，
+   但不再包裹第二层 mark。 */
+function highlightAcrossNodes(root,q,remain){
+  if(remain<=0)return 0;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  var entries=[],all='',n;
+  while(n=walker.nextNode()){
+    var parent=n.parentNode;
+    if(parent.closest('.copy'))continue;
+    if(parent.tagName==='SCRIPT'||parent.tagName==='STYLE')continue;
+    if(parent.closest&&parent.closest('[hidden]'))continue;
+    if(!n.textContent)continue;
+    entries.push({
+      node:n,start:all.length,end:all.length+n.textContent.length,
+      locked:!!parent.closest('mark[data-hl]'),ranges:[]
+    });
+    all+=n.textContent.toLowerCase();
+  }
+  var made=0,from=0,entryPos=0,idx;
+  while(made<remain&&(idx=all.indexOf(q,from))>=0){
+    var end=idx+q.length;
+    while(entryPos<entries.length&&entries[entryPos].end<=idx)entryPos++;
+    var involved=[],locked=false,j=entryPos;
+    while(j<entries.length&&entries[j].start<end){
+      if(entries[j].end>idx){
+        involved.push(entries[j]);
+        if(entries[j].locked)locked=true;
+      }
+      j++;
+    }
+    /* 单节点匹配已经由普通高亮处理；穿过已有 mark 的匹配本轮跳过。 */
+    if(involved.length>1&&!locked){
+      for(j=0;j<involved.length&&made<remain;j++){
+        var e=involved[j];
+        var s=Math.max(idx,e.start)-e.start;
+        var t=Math.min(end,e.end)-e.start;
+        if(s<t){
+          e.ranges.push([s,t]);
+          made++;
+        }
+      }
+    }
+    from=end;
+  }
+  var applied=0;
+  entries.forEach(function(e){
+    if(e.ranges.length)applied+=markRanges(e.node,e.ranges);
+  });
+  return applied;
+}
+
+/* 按预先算好的区间替换一个文本节点。ranges 来自同一次扫描，互不重叠。 */
+function markRanges(node,ranges){
+  var text=node.textContent;
+  var frag=document.createDocumentFragment();
+  var pos=0,made=0;
+  ranges.forEach(function(r){
+    var s=r[0],e=r[1];
+    if(s<pos||e<=s)return;
+    frag.appendChild(document.createTextNode(text.slice(pos,s)));
+    var mk=document.createElement('mark');
+    mk.setAttribute('data-hl','1');
+    mk.textContent=text.slice(s,e);
+    frag.appendChild(mk);
+    pos=e;
+    made++;
+  });
+  if(!made)return 0;
   frag.appendChild(document.createTextNode(text.slice(pos)));
   node.parentNode.replaceChild(frag,node);
   return made;

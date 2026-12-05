@@ -48,6 +48,8 @@ var WRAP_SEL='.quotes, .terms, .prompts, .refs';
 /* 索引：首次搜索时建一次，之后复用。
    每次按键都重新读全站 textContent 是输入卡顿的主因。 */
 var idx=null;
+/* 每轮搜索只补一次跨节点高亮；第二轮全局预算仍处理普通文本节点。 */
+var crossPassed=new WeakSet();
 
 /* 命中单元的唯一键。
    有 DOM id 的用 id（原则卡 d01、术语 term-x、首屏 hero）——
@@ -83,8 +85,19 @@ function buildIndex(){
 
 searchInput.addEventListener('input',function(){
   clearTimeout(searchTimer);
-  searchTimer=setTimeout(function(){doSearch(searchInput.value.trim())},180);
+  searchTimer=setTimeout(function(){
+    searchTimer=null;
+    doSearch(searchInput.value.trim());
+  },180);
 });
+/* 回车和步进可能比 180ms 防抖先到。先执行当前输入，避免拿着上一轮
+   navList 跳到旧结果。 */
+function flushPendingSearch(){
+  if(searchTimer===null)return;
+  clearTimeout(searchTimer);
+  searchTimer=null;
+  doSearch(searchInput.value.trim());
+}
 searchInput.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
     /* 这里先清搜索并失焦；若抽屉开着，顺手关掉并把焦点还给菜单按钮，
@@ -136,7 +149,10 @@ document.addEventListener('keydown',function(e){
 function clearSearch(opts){
   /* 取消还在排队的防抖搜索：刚敲完就按 Esc，180ms 后那次 doSearch('')
      会把整套还原再做一遍（全量恢复 display + 退出连续视图 + 一次合成滚动）。 */
-  clearTimeout(searchTimer);
+  if(searchTimer!==null){
+    clearTimeout(searchTimer);
+    searchTimer=null;
+  }
   searchInput.value='';
   /* doSearch('') 在恢复全部内容之后自行退出连续视图并回到原页页首；
      这里不要再提前退一次（那时版面还是过滤后的）。 */
@@ -200,6 +216,7 @@ if(sRes){
    到头就循环：搜「验证」几十处命中时，按住 ↓ 应能一路翻完，
    「到尾了要回头改按 ↑」是打断。只有一处命中时原地不动。 */
 function navStep(dir){
+  flushPendingSearch();
   if(!navList.length)return;
   var i=navCur+dir;
   if(i>=navList.length)i=0;
@@ -237,7 +254,10 @@ function updatePill(){
 /* 侧栏跟着搜索结果变暗：目标已被过滤掉的条目不再是有效入口。
    用内联 style 判断（搜索就是靠 style.display 过滤的），不读 computedStyle，
    免得每次按键都触发一次强制样式计算。
-   卷标题（.nav-volhead）也算入口：它指向卷首，整卷被过滤掉时同样变暗。 */
+   卷标题（.nav-volhead）也算入口：它指向卷首，整卷被过滤掉时同样变暗。
+   变暗的同时标 inert：目标已被过滤，点过去什么也看不到，键盘却照样能
+   Tab 到这些死链接上。inert 让它们退出 Tab 序列与无障碍树（nav.js 的
+   抽屉已经用过同一个属性）。 */
 function syncSidebar(){
   var links=document.querySelectorAll('.nav-group li a,.nav-volhead');
   for(var i=0;i<links.length;i++){
@@ -245,7 +265,9 @@ function syncSidebar(){
     var href=a.getAttribute('href')||'';
     if(href.charAt(0)!=='#')continue;
     var el=document.getElementById(href.slice(1));
-    a.classList.toggle('dim',!!el&&el.style.display==='none');
+    var off=!!el&&el.style.display==='none';
+    a.classList.toggle('dim',off);
+    if(off)a.setAttribute('inert','');else a.removeAttribute('inert');
   }
 }
 function setQuery(q){
@@ -263,6 +285,7 @@ function clearHighlights(){
 
 function doSearch(q){
   clearHighlights();
+  crossPassed=new WeakSet();
   /* 新一轮搜索重置导航：列表重建、游标归位（Enter 从第一个开始） */
   navList=[];
   navCur=-1;
@@ -596,6 +619,12 @@ function highlight(root,q,budget){
   for(var i=0;i<nodes.length&&used<budget;i++){
     used+=markNode(nodes[i],q,budget-used);
   }
+  /* 短语跨链接、加粗等内联元素时，单个文本节点里没有完整的 q。
+     按节点分段补高亮；每个块每轮只做一次，避免第二段预算重复标记。 */
+  if(used<budget&&!crossPassed.has(root)){
+    crossPassed.add(root);
+    used+=highlightAcrossNodes(root,q,budget-used);
+  }
   return used;
 }
 
@@ -618,6 +647,80 @@ function markNode(node,q,remain){
     pos=idx+q.length;
     idx=low.indexOf(q,pos);
   }
+  frag.appendChild(document.createTextNode(text.slice(pos)));
+  node.parentNode.replaceChild(frag,node);
+  return made;
+}
+
+/* 跨节点匹配：只标记真正跨过两个及以上文本节点的短语。完整落在一个
+   节点里的匹配由 markNode 处理，避免重复。已有 mark 的文字仍参与定位，
+   但不再包裹第二层 mark。 */
+function highlightAcrossNodes(root,q,remain){
+  if(remain<=0)return 0;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  var entries=[],all='',n;
+  while(n=walker.nextNode()){
+    var parent=n.parentNode;
+    if(parent.closest('.copy'))continue;
+    if(parent.tagName==='SCRIPT'||parent.tagName==='STYLE')continue;
+    if(parent.closest&&parent.closest('[hidden]'))continue;
+    if(!n.textContent)continue;
+    entries.push({
+      node:n,start:all.length,end:all.length+n.textContent.length,
+      locked:!!parent.closest('mark[data-hl]'),ranges:[]
+    });
+    all+=n.textContent.toLowerCase();
+  }
+  var made=0,from=0,entryPos=0,idx;
+  while(made<remain&&(idx=all.indexOf(q,from))>=0){
+    var end=idx+q.length;
+    while(entryPos<entries.length&&entries[entryPos].end<=idx)entryPos++;
+    var involved=[],locked=false,j=entryPos;
+    while(j<entries.length&&entries[j].start<end){
+      if(entries[j].end>idx){
+        involved.push(entries[j]);
+        if(entries[j].locked)locked=true;
+      }
+      j++;
+    }
+    /* 单节点匹配已经由普通高亮处理；穿过已有 mark 的匹配本轮跳过。 */
+    if(involved.length>1&&!locked){
+      for(j=0;j<involved.length&&made<remain;j++){
+        var e=involved[j];
+        var s=Math.max(idx,e.start)-e.start;
+        var t=Math.min(end,e.end)-e.start;
+        if(s<t){
+          e.ranges.push([s,t]);
+          made++;
+        }
+      }
+    }
+    from=end;
+  }
+  var applied=0;
+  entries.forEach(function(e){
+    if(e.ranges.length)applied+=markRanges(e.node,e.ranges);
+  });
+  return applied;
+}
+
+/* 按预先算好的区间替换一个文本节点。ranges 来自同一次扫描，互不重叠。 */
+function markRanges(node,ranges){
+  var text=node.textContent;
+  var frag=document.createDocumentFragment();
+  var pos=0,made=0;
+  ranges.forEach(function(r){
+    var s=r[0],e=r[1];
+    if(s<pos||e<=s)return;
+    frag.appendChild(document.createTextNode(text.slice(pos,s)));
+    var mk=document.createElement('mark');
+    mk.setAttribute('data-hl','1');
+    mk.textContent=text.slice(s,e);
+    frag.appendChild(mk);
+    pos=e;
+    made++;
+  });
+  if(!made)return 0;
   frag.appendChild(document.createTextNode(text.slice(pos)));
   node.parentNode.replaceChild(frag,node);
   return made;

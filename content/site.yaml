@@ -130,6 +130,16 @@ howto:
       href: '#apx-quote'
 index:
   label: 原则总表
+# 搜索无结果时面板上给出的入手词。写死在这里，由 check.py 保证每个词
+# 都能在卡片正文里搜到——读者照着提示去搜，不会再得到一次空结果。
+no_hit:
+  suggestions:
+  - 判据
+  - 验收
+  - 提示词
+  - 上下文
+  - 权限
+  - 记忆
 appendix:
   groups:
   - href: '#apx-quote'

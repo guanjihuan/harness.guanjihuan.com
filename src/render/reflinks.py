@@ -197,6 +197,9 @@ def _link_names(html, name2id):
 # 构建/校验共用的单例：content 层的编号集合固定，启动时装一次。
 _no2id = {}
 _name2id = {}
+# 映射装入前的兜底：init_refs 之前调用 link_refs 时原样返回 html
+# （编号与名称都查不到，链接全部静默丢失），而不是抛 NameError。
+_linker = make_linker(_no2id, _name2id)
 
 
 def init_refs(no2id, name2id=None):

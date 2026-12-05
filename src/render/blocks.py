@@ -20,6 +20,8 @@ _STRONG_RE = re.compile(r'<strong>(.*?)</strong>', re.S)
 # 全站卡内间距只取这四档（tokens.css），10px 这类档外值会造出第五种呼吸。
 _GAP_RE = re.compile(r'^(?:6|12|18|24)px$')
 _COLOR_RE = re.compile(r'^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$')
+# 公式片段的 t 决定 class，只能取这四种；校验与渲染共用同一份白名单。
+FORMULA_PART_TYPES = frozenset({'text', 'st', 'fn', 'cm'})
 # md_inline 的段界保护：单个裸换行（前后都不是换行）提升成段界。
 # 已是 \n\n 的不动（作者显式写的双换行）。YAML 折叠标量见 blocks.py
 # md_inline 的注释。
@@ -208,6 +210,9 @@ def render_formula(b):
 
     for p in b['parts']:
         t = p.get('t')
+        # 非法值在内容校验阶段会报错；渲染器仍退到 cm，避免把 t 拼进 class。
+        if t not in FORMULA_PART_TYPES:
+            t = 'cm'
         v = p.get('v', '')
         if t == 'text':
             # 函数名后面跟的参数列表属于同一行（prompt (a, b, c)）

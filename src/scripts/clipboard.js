@@ -13,7 +13,7 @@ function fallbackCopy(text){
 }
 function writeClip(text){
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    return navigator.clipboard.writeText(text).catch(function(){fallbackCopy(text)});
+    return navigator.clipboard.writeText(text).catch(function(){return fallbackCopy(text)});
   }
   return Promise.resolve(fallbackCopy(text));
 }
@@ -60,8 +60,8 @@ document.querySelectorAll('.pl-item').forEach(function(item){
     var scene=item.querySelector('.sc').textContent.trim();
     writeClip(scene+'\n'+lines.join('\n')).then(function(ok){
       toast(ok===false?'复制失败，请手动复制':'提示词已复制 · '+scene);
+      if(ok!==false)flashCopied(item.querySelector('.pl-act'));
     });
-    flashCopied(item.querySelector('.pl-act'));
   };
   item.addEventListener('click',function(e){
     /* 卡内按钮自己处理，别复制两遍 */
@@ -78,8 +78,8 @@ document.querySelectorAll('.qcard').forEach(function(card){
     var text=card.querySelector('.qt').textContent.trim();
     writeClip(text).then(function(ok){
       toast(ok===false?'复制失败，请手动复制':'金句已复制');
+      if(ok!==false)flashCopied(card.querySelector('.act'));
     });
-    flashCopied(card.querySelector('.act'));
   };
   card.addEventListener('click',function(e){
     /* 卡内的「见 目标05」链接照常跳转，不触发复制 */

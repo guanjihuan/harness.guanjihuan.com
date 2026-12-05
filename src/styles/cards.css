@@ -113,7 +113,11 @@
 }
 .card .core em{
   font-style:normal;color:var(--vc);font-weight:800;
-  background:linear-gradient(to top,color-mix(in srgb,var(--vc) 18%,transparent) 0 32%,transparent 32%);
+  /* 底部色带只掺 6%：18% 时卷色字压在色带上，六卷里五卷不到 4.5:1
+     （墨面 目标 3.82 / 附录 3.78 / 边界·趋势 4.13，米纸 边界 4.09 /
+     附录 4.13 / 方法 4.14），色带正好垫在字的下半截，最坏处就在这里。
+     6% 时全部过线（墨面 4.58–5.68，米纸 4.85–5.74），色带仍在。 */
+  background:linear-gradient(to top,color-mix(in srgb,var(--vc) 6%,transparent) 0 32%,transparent 32%);
 }
 /* 正文里的加粗不只改字重，也略提墨色，避免重点淹没在大段灰字里。 */
 .exp b,.duo .d b:not(.t){color:var(--ink);font-weight:750}
@@ -214,9 +218,9 @@
 .aside .lbl{
   display:inline-flex;align-items:center;margin:0 var(--sp-1) var(--sp-1) 0;
   padding:1px var(--sp-1);border-radius:4px;
-  /* 底色只掺 9%：13% 时浅色主题金底把 --gold 的对比度压到 4.59，
-     11.5px 的小字贴着 AA 边线；降到 9% 留出余量。 */
-  background:color-mix(in srgb,var(--gold) 9%,var(--card));
+  /* 底色只掺 5%：浅色主题下金底把 --gold 的对比度压到 4.17（13%）、
+     4.40（9%），13.5px 的小字不到 AA 的 4.5；5% 是 4.62。 */
+  background:color-mix(in srgb,var(--gold) 5%,var(--card));
   font-size:var(--fs-micro);font-weight:800;color:var(--gold);letter-spacing:.12em;
 }
 .aside b{color:var(--ink)}

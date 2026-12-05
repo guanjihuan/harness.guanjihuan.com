@@ -295,9 +295,12 @@ async def run(b, base):
         }
         return '';
     }""")
+    # 搜索前先记下所在页。连续视图下所有页都显示着，cur_page() 只会返回
+    # 文档里的第一页——先搜索再记，记到的永远是 pg-hero，第 8 步「回到
+    # 搜索前页」就成了一句恒真的话。
+    before = await cur_page(pg)
     await pg.fill('#searchInput', term)
     await pg.wait_for_timeout(500)
-    before = await cur_page(pg)
     await wheel(300, 3)
     r = await cur_page(pg)
     body_paged = await pg.evaluate("document.body.classList.contains('paged')")

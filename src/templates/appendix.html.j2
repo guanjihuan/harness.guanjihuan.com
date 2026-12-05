@@ -25,7 +25,7 @@
 {% set qn.prev = q.vol %}
     <div class="grp-h" style="--gc:var(--vol-{{ q.vol }})">{{ vol_meta[q.vol].chain_name }}</div>
 {% endif %}
-    <div class="qcard" style="--qc:var(--vol-{{ q.vol }})"><div class="qmark">“</div><div class="qt">{{ q.text }}</div><div class="qs"><span class="qdot"></span><span class="qsrc">{{ q.label }} · 见 {% for r in q.ref_links %}{% if r.href %}<a href="{{ r.href }}">{{ r.no }}</a>{% else %}{{ r.no }}{% endif %}{% if not loop.last %}、{% endif %}{% endfor %}</span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-{{ q.vol }})"><div class="qmark" aria-hidden="true">“</div><div class="qt">{{ q.text }}</div><div class="qs"><span class="qdot"></span><span class="qsrc">{{ q.label }} · 见 {% for r in q.ref_links %}{% if r.href %}<a href="{{ r.href }}">{{ r.no }}</a>{% else %}{{ r.no }}{% endif %}{% if not loop.last %}、{% endif %}{% endfor %}</span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
 {% endfor %}
   </div>
 {% endif %}

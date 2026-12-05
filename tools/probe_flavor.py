@@ -40,12 +40,22 @@ DASH = re.compile(r'——')
 
 
 def prose_lines(path):
-    """卡片的散文行：去掉 frontmatter 与块标记，只留人读的句子。"""
+    """卡片的散文行：去掉 frontmatter 与块标记，只留人读的句子。
+
+    行号是文件里的真实行号。早先从正文起算，差一个 frontmatter 的长度；
+    报告写的是「文件:行号」，读者按它跳过去看到的是别处。
+    """
     with open(path, encoding='utf-8') as f:
         raw = f.read()
-    body = raw.split('---', 2)[2] if raw.startswith('---') else raw
+    all_lines = raw.splitlines()
+    start = 0
+    if raw.startswith('---'):
+        for idx in range(1, len(all_lines)):
+            if all_lines[idx].strip() == '---':
+                start = idx + 1
+                break
     out = []
-    for i, line in enumerate(body.splitlines(), 1):
+    for i, line in enumerate(all_lines[start:], start + 1):
         s = line.strip()
         if not s or s.startswith(':::'):
             continue
@@ -83,24 +93,28 @@ def scan_files(paths, label, yaml=False):
     for path in paths:
         lines = yaml_prose_lines(path) if yaml else prose_lines(path)
         whole = '\n'.join(t for _, t in lines)
+
+        def line_of(pos):
+            """命中处在文件里的行号：whole 的第 k 行就是 lines[k]。"""
+            return lines[whole.count('\n', 0, pos)][0]
+
         for name, pat in FLAVOR.items():
             for m in re.finditer(pat, whole):
-                line = whole.count('\n', 0, m.start()) + 1
                 print('%-30s %s:%-4d [%s] …%s…'
-                      % (label, os.path.basename(path), line, name,
+                      % (label, os.path.basename(path), line_of(m.start()), name,
                          whole[max(0, m.start() - 18):m.end() + 18]))
                 hits += 1
         for m in re.finditer(ABSOLUTE, whole):
-            line = whole.count('\n', 0, m.start()) + 1
             print('%-30s %s:%-4d [绝对化] …%s…'
-                  % (label, os.path.basename(path), line,
+                  % (label, os.path.basename(path), line_of(m.start()),
                      whole[max(0, m.start() - 18):m.end() + 18]))
             hits += 1
         # 破折号密度按卡计
         n_dash = len(DASH.findall(whole))
         if n_dash > 1:
+            first = DASH.search(whole)
             print('%-30s %s:%-4d [破折号×%d] 超过单卡 1 处'
-                  % (label, os.path.basename(path), 1, n_dash))
+                  % (label, os.path.basename(path), line_of(first.start()), n_dash))
             hits += 1
         # 超长句：一句超过 100 字（口径来自第九十五轮：112 字长句已拆过；
         # 90 字以内是中文长句的常态，不算异常）

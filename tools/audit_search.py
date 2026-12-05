@@ -62,6 +62,10 @@ async def run(b, base):
         idxrow: vis('.idx-row'),
         volmap: q('#volmap'), howto: q('#howto'), index: q('#index'),
         hiddenVolHead: Array.from(document.querySelectorAll('.volume')).filter(e=>e.style.display==='none').map(e=>e.id),
+        /* 命中的卡片所在卷被整卷隐藏：屏幕上就找不到这处命中 */
+        orphanCards: Array.from(document.querySelectorAll('.card')).filter(e =>
+          e.style.display !== 'none' && e.closest('.volume')
+          && e.closest('.volume').style.display === 'none').length,
       };
     }""")
     print('搜索「%s」:' % term, r)
@@ -73,6 +77,17 @@ async def run(b, base):
                    % (term, r['cards'], r['idxrow']))
     if '项' not in r['res']:
         bad.append('结果面板应报「N 项」，实测 %r' % r['res'])
+    # 命中的卡片必须真的在屏幕上：它所在的卷、组和总表所在的 section
+    # 都要留着。这几项原先只打印不断言——「命中卡片却整卷隐藏」这类
+    # 事故（计数照报、屏幕上一处都找不到）正好是这道闸该拦的。
+    if not (r['volumes'] and r['groups'] and r['idxvol']):
+        bad.append('搜索「%s」命中卡片时卷/组/总表卷头应留着，实测 卷%d/组%d/总表卷%d'
+                   % (term, r['volumes'], r['groups'], r['idxvol']))
+    if r['index'] != 'shown':
+        bad.append('搜索「%s」命中总表行时 #index 应留着，实测 %r' % (term, r['index']))
+    if r['orphanCards']:
+        bad.append('搜索「%s」有 %d 张命中的卡片所在的卷被整卷隐藏'
+                   % (term, r['orphanCards']))
 
     # --- 高亮片段是否都来自本次搜索词 ---
     # 探针词取自卡片标题，命中时必然有高亮；mark 为 0 说明高亮整体失效，
@@ -96,9 +111,9 @@ async def run(b, base):
     print('搜索无结果:', r3)
     if r3['noHit'] != 'block':
         bad.append('搜无结果时 #noHit 应显示，实测 %r' % r3['noHit'])
-    if r3['volumesVisible'] or r3['groupsVisible']:
-        bad.append('搜无结果时应藏全部卷与组，实测 卷%d/组%d'
-                   % (r3['volumesVisible'], r3['groupsVisible']))
+    if r3['volumesVisible'] or r3['groupsVisible'] or r3['labelVisible']:
+        bad.append('搜无结果时应藏全部卷、组与总表标题，实测 卷%d/组%d/总表标题%d'
+                   % (r3['volumesVisible'], r3['groupsVisible'], r3['labelVisible']))
 
     # --- 清除 ---
     await pg.fill('#searchInput', '')

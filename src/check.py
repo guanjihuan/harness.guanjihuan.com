@@ -17,7 +17,7 @@ from render.content import load_all_principles, load_yaml, read
 from render.reflinks import (APX_ANCHORS as APX_ANCHOR_BY_LETTER, NUM,
                              SERIES_RE, VOL, build_name_index)
 # 块类型表与 gap / 颜色白名单：与渲染器同一份，不在这里另抄一遍
-from render.blocks import RENDERERS, _COLOR_RE, _GAP_RE
+from render.blocks import FORMULA_PART_TYPES, RENDERERS, _COLOR_RE, _GAP_RE
 
 VOL_PREFIX = {'dao': '目标', 'fa': '边界', 'shu': '方法', 'qi': '兜底', 'shi': '趋势'}
 # 附录组的字母写法 ↔ 锚点：正文里常写「附D」，模板里是 #apx-src。
@@ -171,8 +171,12 @@ def main():
             errors.append('术语 %s 的 refs 重复指向 %s'
                           % (t['id'], '、'.join(dup_href)))
         for r in refs:
-            rid = (r.get('href') or '').lstrip('#')
-            if rid not in by_id and rid not in APX_ANCHORS:
+            href = r.get('href') or ''
+            if not href.startswith('#'):
+                errors.append('术语 %s 的 href %r 必须以 # 开头——模板原样输出，'
+                              '省略 # 会变成相对文件链接' % (t['id'], href))
+            rid = href[1:] if href.startswith('#') else href
+            if href.startswith('#') and rid not in by_id and rid not in APX_ANCHORS:
                 errors.append('术语 %s 指向不存在的锚点 %s' % (t['id'], rid))
             if r.get('no') and no_to_id.get(r['no']) != rid:
                 errors.append('术语 %s 的编号 %s 与锚点 %s 不符'
@@ -237,6 +241,16 @@ def main():
                     errors.append(
                         '%s 的 map 块有 %d 项，但样式按 %d 列排（cards.css）——'
                         '项数改了要同步改列数（或写 cols）' % (p['id'], n, cols))
+            if b['type'] == 'formula':
+                for j, part in enumerate(b.get('parts') or []):
+                    if not isinstance(part, dict):
+                        errors.append('%s 的 formula 第 %d 个片段不是键值映射'
+                                      % (p['id'], j + 1))
+                    elif part.get('t') not in FORMULA_PART_TYPES:
+                        errors.append(
+                            '%s 的 formula 第 %d 个片段类型 %r 不合法——只允许 %s'
+                            % (p['id'], j + 1, part.get('t'),
+                               ' / '.join(sorted(FORMULA_PART_TYPES))))
             if b['type'] == 'ratio':
                 for it in (b.get('items') or []):
                     if it.get('cls') not in ('r5', 'r95'):
@@ -550,9 +564,12 @@ def main():
     #     附录组的锚点对齐 site.yaml 与模板——模板里渲染成 id，两处须同源）
     apx_groups = site.get('appendix', {}).get('groups') or []
     for g in apx_groups:
-        rid = (g.get('href') or '').lstrip('#')
+        href = g.get('href') or ''
+        rid = href[1:] if href.startswith('#') else href
         no = str(g.get('no') or '')
-        if rid not in APX_ANCHORS:
+        if not href.startswith('#'):
+            errors.append('附录侧栏组「%s」的 href %r 必须以 # 开头' % (no, href))
+        elif rid not in APX_ANCHORS:
             errors.append('附录侧栏组「%s」的锚点 %s 不在已知附录锚点中'
                           % (no, g.get('href')))
         # 组名「附A」与锚点必须对上：写成 附A → #apx-term 时，侧栏与正文里
@@ -833,6 +850,17 @@ def main():
             else:
                 warnings.append('术语「%s」只出现在卷文案里，卡片正文没有——'
                                 '读者在附B 看到它，按编号跳过去仍读不到这个词' % name)
+
+    # 21c. 无结果面板的入手词：site.yaml 里手写的每个词都要在卡片正文里
+    #     搜得到。读者搜不到东西时照着这几个词再搜一次，词本身不能再
+    #     指向空结果。派生词（site.yaml 没写时由构建从首卡标题取）不会
+    #     落到这里，所以这一条只管手写的。
+    for w in (site.get('no_hit') or {}).get('suggestions') or []:
+        if not w or not isinstance(w, str):
+            errors.append('site.yaml 的 no_hit.suggestions 里有空词或非字符串：%r' % (w,))
+        elif w not in body_text:
+            errors.append('无结果面板的入手词「%s」在卡片正文里搜不到——'
+                          '换一个正文里有的词，或删掉' % w)
 
     # 21b. 附B 术语的每一个引用点，正文里必须真的出现这个术语名。
     #     21 条只问「这个词全站有没有出现过」；这一条问得更严：

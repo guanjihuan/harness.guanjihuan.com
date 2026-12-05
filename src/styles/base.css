@@ -44,6 +44,13 @@ body{text-spacing-trim:normal}
 }
 /* 代码与公式块例外：等宽排版靠字符对齐，标点一挤压就串列 */
 .formula,code,pre{text-spacing-trim:space-all;text-autospace:no-autospace}
+/* 行内代码（正文里的文件名、指令名）：等宽 + 略小字号 + 代码块同款底色。
+   没有这几行时它与周围正文同字体同字号，读者分不出那是一个文件名。 */
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.92em;padding:1px 5px;border-radius:4px;
+  background:var(--code-bg);color:var(--code-fg);
+}
 /* 原则编号是标识符：链接里的编号（「见 目标01」「方法10」）不自动加空——
    与编号徽章（.no）同口径，01 紧贴「目标」，不排成「目标 01」。
    路标链接的其余内容（「Git 与备份」等）源文本本就带空格，不受影响。 */

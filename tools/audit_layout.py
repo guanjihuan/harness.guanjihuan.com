@@ -283,6 +283,11 @@ async def audit(p, base):
         await pg.evaluate("() => localStorage.clear()")
         await pg.reload(wait_until='load')
         for pid in PAGES:
+            # 页 id 不存在时不能静默过去：下面会把所有页都藏起来，量到的
+            # 全是 0，overflow / clipped 计数为 0，闸门打印「通过」。
+            if await pg.evaluate("(pid) => !document.getElementById(pid)", pid):
+                raise SystemExit('排版审计：产物里没有页 %s——PAGES 与 volumes.yaml 不同步，'
+                                 '本次测量无效' % pid)
             # 量之前先显示该页：隐藏元素 rect 全是 0，拿它做偏移差会得到假数据
             await pg.evaluate(
                 """(pid) => {

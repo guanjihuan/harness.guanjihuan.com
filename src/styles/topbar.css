@@ -94,10 +94,11 @@
   color:var(--ink-3);border:1px solid var(--line);border-radius:4px;
   padding:1px var(--sp-1);background:var(--bg-soft);
 }
-/* 有查询词时，用 ✕ 顶掉 / 提示键 */
+/* 有查询词时，用 ✕ 顶掉 / 提示键。24px：可点目标的最低尺寸（WCAG 2.2
+   SC 2.5.8），原先的 21px 在它下面；绝对定位，不占搜索框的宽度。 */
 .searchbox .sclear{
   position:absolute;right:7px;top:50%;transform:translateY(-50%);
-  width:21px;height:21px;border-radius:6px;
+  width:24px;height:24px;border-radius:6px;
   display:none;place-items:center;
   color:var(--ink-3);font-size:var(--fs-meta);line-height:1;
 }
@@ -119,10 +120,11 @@
   transition:opacity .15s,transform .15s;
 }
 .sres.show{opacity:1;transform:none;pointer-events:auto}
-/* 步进按钮：小方钮，尺寸踩 44px 可点目标的下半档——顶栏下的悬浮件，
-   再大就喧宾夺主；键盘上另有 Enter/↓/↑ 全套等价路径。 */
+/* 步进按钮：小方钮。顶栏下的悬浮件，再大就喧宾夺主；键盘上另有
+   Enter/↓/↑ 全套等价路径。24px 是 WCAG 2.2 对可点目标的最低尺寸
+   （SC 2.5.8），原先的 22px 在它下面。 */
 .sres button{
-  width:22px;height:22px;border-radius:6px;border:none;
+  width:24px;height:24px;border-radius:6px;border:none;
   display:grid;place-items:center;
   background:transparent;color:var(--ink-3);
   font-size:var(--fs-meta);line-height:1;cursor:pointer;

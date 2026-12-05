@@ -4,13 +4,21 @@
   /* 墨面主题打印 = 白纸白字：--ink 在暗色下是 #ECE7DC（浅奶白），
      纸面却是白的，字几乎看不见。打印必须整体复位亮色令牌——
      只把 body 背景刷白不够，文字色、线色都取自主题变量。
-     :root 与 data-theme 都列上：两态一起盖，无论当前主题。 */
+     :root 与 data-theme 都列上：两态一起盖，无论当前主题。
+     卷色与金色同理：墨面的 --vol-* 是给暗底配的浅色，印在白纸上只有
+     2.3–3.0:1，而编号徽章、核心句高亮、块标签、卷头竖线全是它。
+     这里取米纸主题那一档（对白纸 5.9–7.1:1）。 */
   :root,[data-theme="dark"],[data-theme="light"]{
     --bg:#fff;--bg-soft:#f4f2ed;--card:#fff;
     --ink:#111;--ink-2:#333;--ink-3:#555;
     --line:#bbb;--line-2:#888;--hairline:#ddd;
     --primary:#1F242E;--secondary:#5B6B7E;--accent:#A34626;
     --code-bg:#fff;--code-fg:#111;
+    --gold:#8A6A1F;--seq:#4A4438;--seqbg:#232936;
+    --vol-dao:#3D5A80;--vol-fa:#A3482C;--vol-shu:#7E5F1A;
+    --vol-qi:#356B48;--vol-shi:#6A4C95;--vol-apx:#5C6572;
+    --volbg-dao:#3D5A80;--volbg-fa:#A3482C;--volbg-shu:#7E5F1A;
+    --volbg-qi:#356B48;--volbg-shi:#6A4C95;--volbg-apx:#5C6572;
   }
   body,body.drawer-open{background:#fff;overflow:visible}
   /* 卷色底纹（比例条、光谱格）是内容的一部分：
@@ -100,11 +108,12 @@
      .ref-item .rh .tag a）压过上面的 a 规则——纸面上恰恰是这条规则要救的
      那一处，不补这两条，出处链接与回链全是无下划线。
      屏幕上的「下边框」在纸面一律去掉：下划线已经承担了这件事，
-     两条线叠在文字下面。 */
+     两条线叠在文字下面。附A 的「见 目标05」也是下边框 + 纸面下划线
+     叠成两条线，一并列进来。 */
   a{text-decoration:underline;text-decoration-thickness:.5px;text-underline-offset:2px}
   a.idx-row,a.vrow,.foot-nav a{text-decoration:none}
   .ref-item .ru a,.ref-item .rh .tag a{text-decoration:underline}
-  .ref-link,.ref-item .ru a,.ref-item .rh .tag a{border-bottom:0!important}
+  .ref-link,.ref-item .ru a,.ref-item .rh .tag a,.qcard .qs .qsrc a{border-bottom:0!important}
   /* 锚点跳转的落点样式（卷色左线、内容右移 14px、上边框透明）是屏幕上的
      提示。点过侧栏条目后地址栏就停在某张卡上，这时打印，全篇只有那一张卡
      带左线、少一条分隔线、内容还错位 14px。纸面一律复位。 */

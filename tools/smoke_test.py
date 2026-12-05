@@ -185,7 +185,20 @@ async def probe(page, url):
       const bad = [];
       for (const a of links) {
         const href = a.getAttribute('href');
+        const hashBefore = location.hash;
         a.click();
+        /* hashchange 是排队任务，pager 接到之后还要再等两帧才开始平滑
+           滚动：立刻开始数「不动」的帧，等于在滚动启动之前就判停稳。
+           先等 hash 真的变了（兜底 400ms），再等两帧，然后才数。 */
+        await new Promise(r => {
+          const t0 = performance.now();
+          const w = () => {
+            if (location.hash !== hashBefore || performance.now() - t0 > 400) r();
+            else setTimeout(w, 16);
+          };
+          w();
+        });
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         /* 等滚动停稳再量高亮：附录四组彼此相距数千像素，平滑滚动
            900ms 还没走完，量到的是过路位置而不是落点。 */
         await new Promise(r => {
@@ -205,14 +218,19 @@ async def probe(page, url):
       }
       return bad;
     }""")
-    # 扫描把页面留在了最后一卷：复位到序页，后面的断言都从序页起算
-    await page.evaluate("() => { location.hash = '#hero'; }")
-    await page.wait_for_timeout(900)
-    # 键盘 ← 回第一页
+    # 扫描把页面留在了最后一卷。← 只退一页，Home 才回第一页。
+    # （早先先 location.hash='#hero' 再按 ←：hash 一变就已经在首页，
+    #   ← 什么都不做，那条断言永远为真——测不到任何东西。）
     await page.keyboard.press('ArrowLeft')
     await page.wait_for_timeout(200)
+    out['paged_left_is_prev'] = await page.evaluate(
+        "() => !document.getElementById('pg-vol-shi').hidden"
+        " && document.getElementById('pg-apx').hidden")
+    await page.keyboard.press('Home')
+    await page.wait_for_timeout(200)
     out['paged_back_is_hero'] = await page.evaluate(
-        "() => !document.getElementById('pg-hero').hidden")
+        "() => !document.getElementById('pg-hero').hidden"
+        " && [...document.querySelectorAll('.page[data-page]')].filter(s => !s.hidden).length === 1")
     # 回第一页，开始行为断言（其余断言在连续视图里做：搜索本来就切连续，
     # 但折叠/复制这些直接断言在连续视图下更简单——连续视图所有内容可见）
     await page.evaluate("() => window.__pager.setContinuous(true)")
@@ -408,10 +426,11 @@ async def probe(page, url):
 
     # 3. 复制卡片链接（读 toast 文案）
     # 复制钮是「悬停显现」的：先悬停到卡上让按钮显形，再点它（真实用户路径）
-    await page.evaluate('window.scrollTo(0,0)')
     card = await page.query_selector('#d01')
-    cbox = await card.bounding_box()
-    await page.mouse.move(cbox['x'] + cbox['width'] / 2, cbox['y'] + 30)
+    # hover() 自己先把卡片滚进视口。早先按 bounding_box 的坐标移动鼠标，
+    # 而卡片在视口之外（连续视图下 #d01 在第二页），鼠标落在窗口外，
+    # 悬停根本没发生——「真实用户路径」只走了个形式。
+    await card.hover()
     await page.wait_for_timeout(150)
     btn = await page.query_selector('#d01 button.copy')
     await btn.click()
@@ -424,7 +443,10 @@ async def probe(page, url):
                      .replace('★', '').strip())
 
     # 4. 复制金句 / 场景提示词
-    q = await page.query_selector('.qcard')
+    # 点金句正文而不是整卡中心：卡底是「见 目标05」链接，中心一旦落在
+    # 链接上，clipboard.js 按设计不复制，toast 留着上一条，断言因与复制
+    # 无关的原因变红。
+    q = await page.query_selector('.qcard .qt')
     await q.click()
     await page.wait_for_timeout(250)
     out['toast_quote'] = (await page.text_content('#toast') or '').strip()
@@ -937,6 +959,91 @@ async def probe(page, url):
         "() => !document.body.classList.contains('paged')"
         " && [...document.querySelectorAll('.page[data-page]')].every(s => !s.hidden)")
 
+    # 10b. ?view=all 下清除搜索仍应保持连续视图，不能偷偷切回分页；
+    #      从较深位置搜索后，清除也不应把读者拽到别的卷。
+    await page.evaluate("""() => {
+      const y = document.getElementById('q06').getBoundingClientRect().top + scrollY - 120;
+      window.__viewAllBeforeY = y;
+      window.scrollTo({top: y, behavior: 'instant'});
+    }""")
+    await page.fill('#searchInput', '验收')
+    await page.wait_for_timeout(350)
+    await page.click('#sClear')
+    await page.wait_for_timeout(500)
+    out['view_all_clear_scroll_delta'] = await page.evaluate(
+        "() => Math.round(scrollY - window.__viewAllBeforeY)")
+    out['view_all_clear_stays_continuous'] = await page.evaluate(
+        "() => !document.body.classList.contains('paged')"
+        " && [...document.querySelectorAll('.page[data-page]')].every(s => !s.hidden)"
+        " && /[?&]view=all/.test(location.search)")
+    out['view_all_clear_scroll_stable'] = await page.evaluate(
+        "() => Math.abs(scrollY - window.__viewAllBeforeY) <= innerHeight / 2")
+
+    # 11. 防抖期间按 Enter：必须先执行当前输入，不能跳到上一轮结果。
+    await page.goto(url, wait_until='load')
+    await page.fill('#searchInput', '野心')
+    await page.wait_for_timeout(350)
+    out['quick_enter_current_query'] = await page.evaluate("""() => {
+      const input = document.getElementById('searchInput');
+      input.value = '不存在的东西';
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      input.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Enter', bubbles: true, cancelable: true
+      }));
+      return (document.getElementById('sRes').textContent || '').trim();
+    }""")
+
+    # 12. 跨链接的短语：索引按 textContent 命中，高亮也要覆盖链接两侧。
+    phrase = await page.evaluate("""() => {
+      const a = document.querySelector('#d01 .evi a.ref-link');
+      if (!a || !a.previousSibling || !a.nextSibling) return '';
+      return a.previousSibling.textContent.slice(-6) + a.textContent
+           + a.nextSibling.textContent.slice(0, 6);
+    }""")
+    await page.fill('#searchInput', phrase)
+    await page.wait_for_timeout(400)
+    out['cross_node_highlight'] = await page.evaluate("""() => {
+      const card = document.getElementById('d01');
+      return !!card && card.querySelectorAll('mark[data-hl]').length >= 2;
+    }""")
+
+    # 13. 两种复制通道都失败时，金句和提示词不能同时显示成功图标。
+    out['copy_failure'] = await page.evaluate("""async () => {
+      document.execCommand = () => false;
+      const reject = () => Promise.reject(new Error('copy denied'));
+      if (navigator.clipboard) {
+        Object.defineProperty(navigator.clipboard, 'writeText',
+                              {configurable: true, value: reject});
+      } else {
+        Object.defineProperty(navigator, 'clipboard',
+                              {configurable: true, value: {writeText: reject}});
+      }
+      document.querySelector('#d01 button.copy').click();
+      document.querySelector('.qcard').click();
+      document.querySelector('.pl-item .pl-act').click();
+      await new Promise(r => setTimeout(r, 250));
+      const ca = document.querySelector('#d01 button.copy');
+      const qa = document.querySelector('.qcard .act');
+      const pa = document.querySelector('.pl-item .pl-act');
+      return {
+        cardSuccess: ca.classList.contains('done') || ca.title.includes('已复制'),
+        quoteSuccess: qa.classList.contains('done') || qa.title.includes('已复制'),
+        promptSuccess: pa.classList.contains('done') || pa.title.includes('已复制'),
+        toastFailure: document.getElementById('toast').textContent.includes('复制失败')
+      };
+    }""")
+
+    # 14. 页脚翻页应新增历史记录，浏览器后退能回到上一页。
+    await page.goto(url + '#hero', wait_until='load')
+    await page.click('.page:not([hidden]) .page-foot [data-goto-page]')
+    await page.wait_for_timeout(200)
+    await page.evaluate('history.back()')
+    await page.wait_for_timeout(500)
+    out['footer_history_back'] = await page.evaluate("""() => ({
+      hash: location.hash,
+      page: (document.querySelector('.page[data-page]:not([hidden])') || {}).id || null
+    })""")
+
     await page.close()
     return out
 
@@ -954,6 +1061,7 @@ EXPECT = {
     'paged_click_sidebar_on': ['#g-dao-3'],
     'sidebar_click_all': [],
     'paged_second_is_dao': True,
+    'paged_left_is_prev': True,
     'paged_back_is_hero': True,
     'paged_anchor_jump': {'vis': 'pg-vol-dao', 'd01inpage': True, 'd01topOK': True},
     'reflink_series': {'both': True, 'textKept': True},
@@ -997,6 +1105,13 @@ EXPECT = {
     'mobile_drawer_nav': {'closed': True, 'unlocked': True,
                           'hash': '#volmap', 'landed': True},
     'view_all_anchor_stays_continuous': True,
+    'view_all_clear_stays_continuous': True,
+    'view_all_clear_scroll_stable': True,
+    'quick_enter_current_query': '没有匹配的内容',
+    'cross_node_highlight': True,
+    'copy_failure': {'cardSuccess': False, 'quoteSuccess': False,
+                     'promptSuccess': False, 'toastFailure': True},
+    'footer_history_back': {'hash': '#hero', 'page': 'pg-hero'},
     'voltext_hit': True,
     'no_orphan_sections': [],
     'hero_searchable': True,
@@ -1069,6 +1184,15 @@ async def main():
         bad.append('搜「不存在的东西」时没有出现无结果提示')
     if got.get('cards:不存在的东西') not in (0, None):
         bad.append('搜「不存在的东西」时仍有卡片可见')
+    # 总表逐行过滤：README 说这道闸覆盖它，而 rows:* 原先只打印不断言——
+    # 总表行从不过滤、一直全亮，这道闸也照样全绿。
+    if got.get('rows:不存在的东西') not in (0, None):
+        bad.append('搜「不存在的东西」时仍有总表行可见')
+    for q in ('野心', 'Token', '自我效能'):
+        rows = got.get('rows:' + q)
+        total = got.get('row_total') or 0
+        if not isinstance(rows, int) or not (0 < rows <= total):
+            bad.append('搜「%s」时总表应留下 1–%d 行，实测 %r' % (q, total, rows))
     # 计数口径：面板数字应等于唯一命中单元数（去重后）
     cu = got.get('count_vs_unique') or {}
     for q, r in cu.items():

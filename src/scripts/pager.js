@@ -20,10 +20,15 @@
     }
   });
   var cur = 0;            // 当前页下标
+  var viewAll = /[?&]view=all/.test(location.search); // URL 指定的连续阅读
   var continuous = false; // 连续视图开着（搜索中 / ?view=all）
   /* 进入连续视图时正在看的那一页。等搜索过滤完成、版面稳定后由
      anchorSearch() 落位——马上滚的话，过滤还会再改变一次版面。 */
   var pendingAnchor = null;
+  /* ?view=all 下开始搜索那一刻的滚动位置，清除搜索后原样滚回。
+     分页模式回到原页页首（pendingAnchor），连续视图没有「页」可回，
+     只能记位置。 */
+  var pendingY = null;
 
   /* ---- 显示状态 ---- */
   function apply() {
@@ -56,6 +61,7 @@
     var changed = i !== cur || continuous;
     continuous = false;
     pendingAnchor = null;
+    pendingY = null;
     cur = i;
     apply();
     /* 切页即回到页首：分页的意义就是「每页从干净的一屏开始」。
@@ -89,7 +95,36 @@
 
   /* ---- 进入连续视图：搜索开启时、或 URL 带 ?view=all ---- */
   function setContinuous(on, keepPos) {
-    if (!!on === continuous) return;
+    if (!!on === continuous) {
+      /* 已是连续视图（?view=all）下开始搜索：记下此刻的滚动位置。
+         keepPos 只由搜索传入，?view=all 的初始化不带它。 */
+      if (on && keepPos && pendingY === null) pendingY = window.scrollY;
+      return;
+    }
+    /* ?view=all 是 URL 指定的阅读方式。清除搜索只是结束过滤，
+       不能把用户明确选择的连续视图关掉。 */
+    if (!on && viewAll) {
+      /* 但位置要回来。过滤把文档变短，浏览器按滚动锚定改写了 scrollY；
+         内容一恢复，锚定又把读者推到文档底部（实测从趋势篇被拽到八万
+         像素处）。doSearch('') 是先还原 display 再调到这里，中间没有读
+         布局，锚定还没来得及插一脚——这里先关掉它，滚回原位，下一帧
+         渲染完再打开。 */
+      if (pendingY !== null) {
+        var y = pendingY;
+        var root = document.documentElement;
+        pendingY = null;
+        root.style.overflowAnchor = 'none';
+        try {
+          window.scrollTo({ top: y, behavior: 'instant' });
+        } catch (err) {
+          window.scrollTo(0, y);
+        }
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { root.style.overflowAnchor = ''; });
+        });
+      }
+      return;
+    }
     if (on) {
       /* 记住进入连续视图时正在看的那一页：清完搜索回到它。
          keepPos 只由搜索传入；?view=all 是打开新视图，不需要页内锚点。 */
@@ -183,6 +218,12 @@
     i = Math.max(0, Math.min(pages.length - 1, i));
     if (i === cur) return;
     show(i);
+    focusPageHead();
+  }
+
+  /* 把焦点交给当前页的标题。翻页后焦点若留在旧页的控件上，旧页一隐藏
+     焦点就掉到 body：读屏器不知道换了页，Tab 也从文档最前面重新开始。 */
+  function focusPageHead() {
     var pg = pages[cur];
     var h = pg ? pg.querySelector('.vol-head h2, .hero h1') : null;
     if (h) focusLanding(h);
@@ -492,6 +533,12 @@
       if (continuous && searching0 && window.__search.clear) {
         window.__search.clear({ keepFocus: true });
       }
+      /* ?view=all 的连续阅读：地址栏少了 # 就是回到文档顶，不切回单页
+         模式（与 setContinuous 的 viewAll 守卫同一口径）。 */
+      if (viewAll && continuous) {
+        scrollTopNow();
+        return;
+      }
       if (!continuous || searching0) show(0);
       return;
     }
@@ -523,10 +570,15 @@
        不夹它，smooth 会从那个不相干的位置滑到落点（与 show() 同一问题）。
        同一页内的跳转保持 smooth——那里才有「从哪来」的语义。 */
     var pageChanged = i !== cur;
-    if (wasContinuous && !searching && !firstLoad) {
+    /* 判据用 clear 之后的 continuous，不是 wasContinuous：?view=all 下
+       清除搜索并不退出连续视图（setContinuous 的 viewAll 守卫），此时
+       所有页都显示着，跳锚点只需滚过去；按 wasContinuous 判会掉进下面
+       那个分支，把 URL 指定的连续视图切回单页。 */
+    if (continuous && !firstLoad) {
       afterNativeAnchorScroll(function () { scrollToAnchor(el); });
-    } else if (wasContinuous || continuous || pageChanged || firstLoad) {
+    } else if (wasContinuous || pageChanged || firstLoad) {
       continuous = false;
+      pendingY = null;
       cur = i;
       apply();
       afterNativeAnchorScroll(function () {
@@ -627,8 +679,13 @@
     var i = pageIdxById(a.getAttribute('data-goto-page'));
     if (i < 0) return;
     e.preventDefault();
-    history.replaceState(null, '', '#' + a.getAttribute('href').slice(1));
+    /* 与侧栏和正文锚点一样新增一条历史记录。replaceState 会让浏览器
+       后退无法回到上一页；pushState 不触发 hashchange，仍需手动 show。 */
+    history.pushState(null, '', '#' + a.getAttribute('href').slice(1));
     show(i);
+    /* 用键盘（Tab 到页脚链接按回车）翻页时焦点不能掉回 body：
+       与 ←/→ 翻页（flip）同一处置，把焦点交给新页的标题。 */
+    focusPageHead();
   });
 
   /* ---- 初始页：URL 锚点 > 第一页 ----
@@ -642,5 +699,5 @@
   } else {
     scrollTopNow();
   }
-  if (/[?&]view=all/.test(location.search)) setContinuous(true);
+  if (viewAll) setContinuous(true);
 })();
