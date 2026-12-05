@@ -24,8 +24,6 @@ setup()
 
 import serve
 
-from playwright.async_api import async_playwright
-
 # 「唯一命中单元」的独立实现：与页面的计数口径一一对应，但独立写一遍，
 # 页面改错了这里才会红。键的规则：有 DOM id 的用 id（原则卡 d01 <-> 总表行 d01
 # 自动合并成「一条原则」），没有 id 的用各自独立的序号。
@@ -355,13 +353,20 @@ async def probe(page, url):
           const m = (n.textContent || '').match(/[一-鿿]{3,}/);
           if (m) { q = m[0]; break; }
         }
-        out[name] = q ? {q, sel} : null;
+        out[name] = {q, sel};
       }
       return out;
     }""")
     out['search_surface_misses'] = []
     for name, probe in surface_probes.items():
         if not probe:
+            # 选择器取不到元素：这类版面（读法卡 / 地图行 / 卷头问题 / 总表卷头 /
+            # 组描述 / 附D 说明）要么被改名、要么被删掉了。探针原本会静默跳过，
+            # 搜索从此不再覆盖它，却仍打印「全部通过」——改成报出来。
+            out['search_surface_misses'].append('%s: 选择器取不到元素（版面改名或被删？）' % name)
+            continue
+        if not probe['q']:
+            out['search_surface_misses'].append('%s: 取不到中文探针词（版面里没有 ≥3 字的连续中文）' % name)
             continue
         await page.fill('#searchInput', probe['q'])
         await page.wait_for_timeout(350)
@@ -413,6 +418,10 @@ async def probe(page, url):
     await page.wait_for_timeout(250)
     out['toast_d01'] = (await page.text_content('#toast') or '').strip()
     out['copy_title'] = await page.get_attribute('#d01 button.copy', 'title')
+    # 断言用的编号 / 场景名现场从产物读，不写死：改稿改了编号或场景名，
+    # 断言测的仍是「toast 报的是这一条」而不是一句过期的文案。
+    out['d01_no'] = ((await page.text_content('#d01 .top .no') or '')
+                     .replace('★', '').strip())
 
     # 4. 复制金句 / 场景提示词
     q = await page.query_selector('.qcard')
@@ -424,6 +433,7 @@ async def probe(page, url):
     await pl.click()
     await page.wait_for_timeout(250)
     out['toast_prompt'] = (await page.text_content('#toast') or '').strip()
+    out['prompt_scene'] = (await page.text_content('.pl-item .sc') or '').strip()
 
     # 5. 主题切换与持久化（默认暗色：首载未存偏好落在墨面）
     out['theme_default'] = await page.evaluate(
@@ -448,7 +458,7 @@ async def probe(page, url):
     await page.wait_for_timeout(200)
 
     # 6. 锚点跳转（五卷地图）：从序页点地图行 → 落到对应卷页。
-    #    reload 后恢复了上次所在页（localStorage），先回到首页再点。
+    #    先把地址栏定到 #hero 再刷新，确保从序页开始。
     await page.evaluate("() => history.replaceState(null, '', '#hero')")
     await page.reload(wait_until='load')
     await page.wait_for_selector('#d01', state='attached')
@@ -916,6 +926,17 @@ async def probe(page, url):
       landed: document.getElementById('volmap').getBoundingClientRect().top < innerHeight
     })""")
 
+    # 10. ?view=all 是连续阅读：点总表的锚点只滚到目标，不应被切回单页模式。
+    #     搜索过滤中的跳转不在此列——那时必须先清搜索并退回分页。
+    await page.set_viewport_size({'width': 1440, 'height': 900})
+    await page.goto(url + '?view=all', wait_until='load')
+    await page.wait_for_timeout(300)
+    await page.click('a.idx-row')
+    await page.wait_for_timeout(500)
+    out['view_all_anchor_stays_continuous'] = await page.evaluate(
+        "() => !document.body.classList.contains('paged')"
+        " && [...document.querySelectorAll('.page[data-page]')].every(s => !s.hidden)")
+
     await page.close()
     return out
 
@@ -975,6 +996,7 @@ EXPECT = {
     'mobile_drawer_open': {'open': True, 'locked': True, 'scrim': True},
     'mobile_drawer_nav': {'closed': True, 'unlocked': True,
                           'hash': '#volmap', 'landed': True},
+    'view_all_anchor_stays_continuous': True,
     'voltext_hit': True,
     'no_orphan_sections': [],
     'hero_searchable': True,
@@ -1019,28 +1041,15 @@ def check_invariants(got, bad):
 
 
 async def main():
-    httpd = None
-    base = None
-    if '--base' in sys.argv:
-        base = sys.argv[sys.argv.index('--base') + 1]
-    else:
-        httpd, base = serve.start()
-
-    async with async_playwright() as p:
-        b = await p.chromium.launch()
+    async with serve.session(serve.base_arg()) as (b, base):
         errs = []
-        pg = await b.new_page(viewport={'width': 1440, 'height': 900})
         # 页面带一个第三方访客统计脚本，与被测行为无关：断网或对方不可达时
-        # 它会在控制台留下一条加载失败，「页面报错」断言就红了。测试里把它
-        # 换成空脚本，测试结果只取决于产物本身。
-        await pg.route('**/stats.guanjihuan.com/**', lambda route: route.fulfill(
-            status=200, content_type='application/javascript', body=''))
+        # 它会在控制台留下一条加载失败，「页面报错」断言就红了。serve.new_page
+        # 统一把它换成空脚本（各浏览器工具同一份），测试结果只取决于产物本身。
+        pg = await serve.new_page(b, viewport={'width': 1440, 'height': 900})
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         got = await probe(pg, base + '/index.html')
-        await b.close()
-    if httpd:
-        httpd.shutdown()
 
     bad = []
     # 页数相关期望值按现场读出的总页数参数化（页序列改了测试自动跟随）
@@ -1074,8 +1083,22 @@ async def main():
     if got.get('BAD_search_nav'):
         bad.append(got['BAD_search_nav'])
     if got.get('search_surface_misses'):
-        bad.append('以下非卡片版面的自身文本命中后不可见或未高亮：%s'
+        bad.append('以下非卡片版面未被搜索覆盖（选择器取不到元素 / 取不到探针词），'
+                   '或自身文本命中后不可见或未高亮：%s'
                    % '；'.join(got['search_surface_misses']))
+    # 复制：三处 toast 必须报「已复制」并带上现场读出的编号 / 场景名。
+    # 原先这三项只打印不断言——复制功能整体坏掉（toast 空了、文案错了、
+    # 复制失败），冒烟测试照样全绿，而 README 说这道闸覆盖「复制」。
+    no = got.get('d01_no') or ''
+    t1 = got.get('toast_d01') or ''
+    if not t1.startswith('链接已复制') or not no or no not in t1:
+        bad.append('复制卡片链接后 toast 应为「链接已复制 · %s」，实测 %r' % (no, t1))
+    if got.get('toast_quote') != '金句已复制':
+        bad.append('复制金句后 toast 应为「金句已复制」，实测 %r' % got.get('toast_quote'))
+    scene = got.get('prompt_scene') or ''
+    t3 = got.get('toast_prompt') or ''
+    if not t3.startswith('提示词已复制') or not scene or scene not in t3:
+        bad.append('复制场景提示词后 toast 应为「提示词已复制 · %s」，实测 %r' % (scene, t3))
     cs = got.get('clear_search_scroll') or {}
     if cs and not cs.get('ok'):
         bad.append('清除无结果搜索后未回到原页页首：%r' % cs)
@@ -1092,4 +1115,5 @@ async def main():
     return 0
 
 
-sys.exit(asyncio.run(main()))
+if __name__ == '__main__':
+    sys.exit(asyncio.run(main()))

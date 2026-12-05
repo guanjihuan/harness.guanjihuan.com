@@ -167,10 +167,14 @@ def scan_cross_card():
 
 
 def main():
-    files = sorted(glob.glob(os.path.join('content', 'principles', '*.md')))
+    # 路径锚定仓库根（与本文件的 scan_cross_card 同一口径）：写成相对路径时，
+    # 从别的目录运行会一个文件都扫不到，打印「共 0 处」——看着像「干净」。
+    root = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), 'content')
+    files = sorted(glob.glob(os.path.join(root, 'principles', '*.md')))
     hits = scan_files(files, '原则')
     if '--all' in sys.argv:
-        extra = [os.path.join('content', f)
+        extra = [os.path.join(root, f)
                  for f in ('site.yaml', 'volumes.yaml', 'appendix.yaml')]
         hits += scan_files(extra, '卷导/附录', yaml=True)
     print('\n共 %d 处（机扫只定位，措辞仍需人判断）' % hits)

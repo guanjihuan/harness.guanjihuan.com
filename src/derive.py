@@ -64,13 +64,17 @@ def write_atomic(path, text):
     临时文件名必须带随机后缀：多个会话同时构建时，固定的 path + '.tmp'
     会被两个进程以 'w' 同时打开、互相截断，替换出去的可能是 interleaved
     的坏文件。os.replace 在同分区内是原子的，故临时文件仍放在目标目录。
+
+    newline='\\n'：文本模式默认按平台行尾翻译，Windows 上构建出的
+    index.html 是 CRLF、Linux 上是 LF——同一份内容在两个平台产出两种
+    字节，diff 与校验都对不上。产物行尾一律 LF。
     """
     directory = os.path.dirname(path) or '.'
     os.makedirs(directory, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=os.path.basename(path) + '.',
                                suffix='.tmp', dir=directory)
     try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:
             f.write(text)
         os.replace(tmp, path)
     except BaseException:

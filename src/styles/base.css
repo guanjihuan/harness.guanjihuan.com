@@ -76,6 +76,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   *,*::before,*::after{
     animation-duration:.01ms!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important;scroll-behavior:auto!important;
+    /* 延迟也要清：抽屉关闭靠「visibility 0s .25s」退出无障碍树，
+       只压时长的话，那 250ms 里关掉的抽屉仍在树里、仍能被 Tab 到。 */
+    transition-delay:0s!important;animation-delay:0s!important;
   }
 }
 

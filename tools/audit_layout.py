@@ -20,8 +20,8 @@ from console import setup
 
 setup()
 
+from derive import write_atomic
 import serve
-from playwright.async_api import async_playwright
 
 ROOT = serve.ROOT
 BASE_JSON = os.path.join(ROOT, 'shots', 'audit-layout.json')
@@ -44,7 +44,7 @@ TALL_DIFF_MAX = 250
 PROBE = r"""
 () => {
   const out = {overflow: [], clipped: [], badge: [], offsets: [], tall: [],
-               lines: {}, hole: [], colgap: [], order: []};
+               lines: {}, hole: [], colgap: [], order: [], detailCols: 0};
   const de = document.documentElement;
   const vw = de.clientWidth;
 
@@ -215,6 +215,7 @@ PROBE = r"""
     if (cs.display.indexOf('grid') >= 0) {
       const kids = [...d.children].map(k => k.getBoundingClientRect().height);
       if (kids.length < 2) continue;
+      out.detailCols++;
       const diff = Math.round(Math.max(...kids) - Math.min(...kids));
       if (diff > 40) out.colgap.push({id: id, diff: diff});
       continue;
@@ -223,6 +224,7 @@ PROBE = r"""
     // 直接比子元素的 bounding rect 会把跨栏的块算重。
     const nCols = parseInt(cs.columnCount) || 0;
     if (nCols < 2) continue;
+    out.detailCols++;
     const r = d.getBoundingClientRect();
     const gap = parseFloat(cs.columnGap) || 40;
     const colW = (r.width - gap * (nCols - 1)) / nCols;
@@ -276,7 +278,7 @@ PROBE = r"""
 async def audit(p, base):
     res = {}
     for w in WIDTHS:
-        pg = await p.new_page(viewport={'width': w, 'height': 900})
+        pg = await serve.new_page(p, viewport={'width': w, 'height': 900})
         await pg.goto(base + '/index.html', wait_until='load')
         await pg.evaluate("() => localStorage.clear()")
         await pg.reload(wait_until='load')
@@ -297,15 +299,35 @@ async def audit(p, base):
 
 async def main():
     compare = '--compare' in sys.argv
-    httpd, base = serve.start()
     failed = []
-    try:
-        async with async_playwright() as p:
-            b = await p.chromium.launch()
-            res = await audit(b, base)
-            await b.close()
-    finally:
-        httpd.shutdown()
+    async with serve.session() as (b, base):
+        res = await audit(b, base)
+
+    # 基线：--compare 时必须存在且可解析。原先「--compare 且基线不存在」
+    # 会落进「写基线」的 else 分支——不比对，反而把这次结果存成新基线，
+    # 然后打印「排版审计通过」。基线一丢（换机、git clean、路径改名），
+    # 这道闸门就等于没拦任何东西，而且没人看得出来。
+    def load_base():
+        with open(BASE_JSON, encoding='utf-8') as f:
+            data = json.load(f)
+        # 形状不对（不是 {页键: {overflow, clipped, …}}）按「读不到」处理：
+        # 否则后面的 old.values() / r['overflow'] 会抛 AttributeError 或
+        # KeyError，闸门以一堆堆栈收场，而不是一句「基线读不到」。
+        if not isinstance(data, dict) or not all(
+                isinstance(r, dict) and 'overflow' in r and 'clipped' in r
+                for r in data.values()):
+            raise ValueError('结构不是 {页键: {overflow, clipped, …}}')
+        return data
+
+    old = None
+    if compare:
+        try:
+            old = load_base()
+        except (OSError, ValueError) as e:
+            print('\n× 排版审计未过：--compare 需要基线 %s，但读不到（%s）——'
+                  '先不带参数跑一次 python tools/audit_layout.py 生成基线并入库'
+                  % (BASE_JSON, e))
+            return 1
 
     n_ov = n_cl = 0
     for key, r in sorted(res.items()):
@@ -372,11 +394,12 @@ async def main():
                 print('   %-22s 最高差 %dpx' % (key, d))
             # 基线里已有的超门槛存量（如 d03 行的 308px，多轮确认接受）不算失败——
             # 闸门拦的是「新出现的」：与基线同键同值（容 ±2px 抖动）即视为既有。
+            # 存量豁免只在有基线时生效；读不到就当基线为空，超门槛的全都算新增。
             try:
-                old = json.load(open(BASE_JSON, encoding='utf-8'))
-            except Exception:
-                old = {}
-            old_over = {(key, t['diff']) for key, r in old.items()
+                old_tall = load_base()
+            except (OSError, ValueError):
+                old_tall = {}
+            old_over = {(key, t['diff']) for key, r in old_tall.items()
                         for t in (r.get('tall') or []) if t['diff'] > TALL_DIFF_MAX}
             new_over = [(d, key) for d, key, _ in over
                         if (key, d) not in old_over
@@ -431,57 +454,75 @@ async def main():
     else:
         print('\n行尾空洞：无（>24px 的空档 0 处）')
 
-    # 详解区两栏栏高差：释义长、实践短时右栏空一大片
+    # 详解区两栏栏高差（释义长、实践短时右栏空一大片）与分栏流的阅读顺序
+    # （块的起始栏必须单调不减）。两项都只在详解区是网格或分栏流时才量得到：
+    # 全站单列时探测一条也走不到，印「无」「正确」会被读成「量过没问题」，
+    # 所以单列时明说「不适用」。
+    n_detail_cols = sum(r.get('detailCols') or 0 for r in res.values())
     gaps = []
     for key, r in sorted(res.items()):
         for c in (r.get('colgap') or []):
             gaps.append((c['diff'], key, c['id']))
-    if gaps:
-        gaps.sort(key=lambda x: -x[0])
-        print('\n=== 详解区两栏栏高差（top 8）===')
-        for d, key, cid in gaps[:8]:
-            print('%-22s 卡 %-6s 两栏差 %dpx' % (key, cid, d))
-    else:
-        print('详解区两栏栏高差：无（>40px 的差 0 处）')
-
-    # 分栏流的阅读顺序：块的起始栏必须单调不减（左栏→右栏）
     orders = []
     for key, r in sorted(res.items()):
         for o in (r.get('order') or []):
             orders.append((key, o))
-    if orders:
-        print('\n=== 分栏流阅读顺序倒序 ===')
-        for key, o in orders[:8]:
-            print('%-22s 卡 %-6s 块 %-8s 从第 %d 栏跳回第 %d 栏'
-                  % (key, o['id'], o['cls'], o['from'], o['to']))
-        failed.append('column-order')
+    if not n_detail_cols:
+        print('\n详解区为单列：两栏栏高差与分栏阅读顺序不适用（未探测）')
     else:
-        print('分栏流阅读顺序：正确（无倒序）')
+        if gaps:
+            gaps.sort(key=lambda x: -x[0])
+            print('\n=== 详解区两栏栏高差（top 8）===')
+            for d, key, cid in gaps[:8]:
+                print('%-22s 卡 %-6s 两栏差 %dpx' % (key, cid, d))
+        else:
+            print('详解区两栏栏高差：无（>40px 的差 0 处）')
+        if orders:
+            print('\n=== 分栏流阅读顺序倒序 ===')
+            for key, o in orders[:8]:
+                print('%-22s 卡 %-6s 块 %-8s 从第 %d 栏跳回第 %d 栏'
+                      % (key, o['id'], o['cls'], o['from'], o['to']))
+            failed.append('column-order')
+        else:
+            print('分栏流阅读顺序：正确（无倒序）')
 
     # 硬报：溢出与截断（版面坏了）、同排卡高差超门槛、卡片标题偏移不齐、
     # 分栏流阅读顺序倒序。每行字数、栏高差、行尾空洞是信息项，只报不拦。
     if n_ov or n_cl:
         failed.append('overflow/clipped')
-    if compare and os.path.exists(BASE_JSON):
-        old = json.load(open(BASE_JSON, encoding='utf-8'))
+    if compare:
+        # 对比只报数：溢出与截断的判定是绝对的（有一项就失败），不依赖基线，
+        # 所以这里不再重复追加失败原因——原先的 baseline-regression 与
+        # overflow/clipped 是同一个条件，失败清单里出现两次。
         print('\n=== 与基线对比 ===')
         o_ov = sum(len(r['overflow']) for r in old.values())
         n_ov = sum(len(r['overflow']) for r in res.values())
         o_cl = sum(len(r['clipped']) for r in old.values())
         n_cl = sum(len(r['clipped']) for r in res.values())
         print('溢出项 %d → %d；截断项 %d → %d' % (o_ov, n_ov, o_cl, n_cl))
-        if n_ov or n_cl:
-            failed.append('baseline-regression')
         # 同排卡高差也进对比：它是「版面像没排完」最直接的量化，
         # 只报 top 5 的话，改稿后最大的那处不见了也不会有人知道。
         def _max_tall(rs):
             vals = [t['diff'] for r in rs.values() for t in r.get('tall') or []]
             return max(vals) if vals else 0
-        print('同排卡最大高差 %dpx → %dpx' % (_max_tall(old), _max_tall(res)))
+        # 单列布局下「同排」只有一张卡，量不到高差：印「0px → 0px」会被读成
+        # 「并排的卡一样高」，其实是没得比。明说。
+        if not _max_tall(old) and not _max_tall(res):
+            print('同排卡高差：全站单列，无从比较（哨兵待命）')
+        else:
+            print('同排卡最大高差 %dpx → %dpx' % (_max_tall(old), _max_tall(res)))
     else:
         os.makedirs(os.path.dirname(BASE_JSON), exist_ok=True)
-        json.dump(res, open(BASE_JSON, 'w', encoding='utf-8'), ensure_ascii=False)
-        print('\n基线已存：%s' % BASE_JSON)
+        if failed:
+            # 有失败项时不刷新基线：--compare 现在硬性依赖这个文件，
+            # 把一次失败的测量写进去，等于替下一次比对把问题洗成「既有存量」。
+            print('\n× 有失败项（%s），不写基线——先修版面，再刷新基线'
+                  % '、'.join(failed))
+        else:
+            # 原子写：直接 open(..., 'w') 会先截断旧基线，写到一半崩了就只剩
+            # 半截 JSON，下一次 --compare 直接读不出来。
+            write_atomic(BASE_JSON, json.dumps(res, ensure_ascii=False))
+            print('\n基线已存：%s' % BASE_JSON)
 
     if failed:
         print('\n× 排版审计未过：%s' % '、'.join(failed))

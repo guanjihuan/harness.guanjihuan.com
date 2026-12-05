@@ -134,14 +134,52 @@ document.addEventListener('keydown',function(e){
 });
 
 function clearSearch(opts){
+  /* 取消还在排队的防抖搜索：刚敲完就按 Esc，180ms 后那次 doSearch('')
+     会把整套还原再做一遍（全量恢复 display + 退出连续视图 + 一次合成滚动）。 */
+  clearTimeout(searchTimer);
   searchInput.value='';
   /* doSearch('') 在恢复全部内容之后自行退出连续视图并回到原页页首；
      这里不要再提前退一次（那时版面还是过滤后的）。 */
   doSearch('');
   if(!(opts&&opts.keepFocus))searchInput.focus();
 }
-/* 供 pager.js 在跨页锚点跳转前清除搜索 */
-window.__search={clear:clearSearch};
+/* 供 pager.js 在跨页锚点跳转前判断 / 清除搜索。
+   isActive 看输入框而不是某个内部标志：防抖还没触发时也算搜索中，
+   此时跳锚点同样要先取消排队中的搜索并还原内容。 */
+window.__search={
+  clear:clearSearch,
+  isActive:function(){return !!searchInput.value.trim();}
+};
+
+/* 打印要的是全文（页脚写着「全文可打印或存为 PDF」）。过滤是靠内联
+   style.display 做的，打印样式表管不到——内联样式压过一切规则——带着
+   过滤状态打印，纸面上就是一本被搜残的书，「没有匹配的内容」面板也会
+   印上去。打印前清掉，打完把原词恢复回去。 */
+var printQuery=null;
+function printEnter(){
+  var q=searchInput.value.trim();
+  if(!q||printQuery!==null)return;
+  printQuery=q;
+  clearSearch({keepFocus:true});
+}
+function printExit(){
+  if(printQuery===null)return;
+  var q=printQuery;
+  printQuery=null;
+  searchInput.value=q;
+  doSearch(q);
+}
+/* 两个入口都挂，且都幂等：beforeprint / afterprint 是标准事件；个别内核
+   不派发它们，matchMedia('print') 的变化是通用的兜底。重复触发由
+   printQuery 这个「正在打印」标记挡住（先进来的那个已经把词存好了）。 */
+window.addEventListener('beforeprint',printEnter);
+window.addEventListener('afterprint',printExit);
+if(window.matchMedia){
+  var printMQ=window.matchMedia('print');
+  var onPrintMQ=function(mq){if(mq.matches)printEnter();else printExit()};
+  if(printMQ.addEventListener)printMQ.addEventListener('change',onPrintMQ);
+  else if(printMQ.addListener)printMQ.addListener(onPrintMQ);
+}
 
 /* ---- 命中导航 ---- */
 /* pill 里的两个步进按钮：innerHTML 每次搜索都重建，点击委托到容器——
@@ -260,6 +298,7 @@ function doSearch(q){
     document.querySelectorAll(PROSE_SEL).forEach(function(e){e.style.display=''});
     document.querySelectorAll(SUBHEAD_SEL).forEach(function(e){e.style.display=''});
     document.querySelectorAll(WRAP_SEL).forEach(function(e){e.style.display=''});
+    document.querySelectorAll(VOLTEXT_SEL).forEach(function(e){e.style.display=''});
     noHit.style.display='none';
     sRes.innerHTML='';
     sRes.classList.remove('show');
@@ -392,6 +431,13 @@ function doSearch(q){
       highlight(v.el,qq,PER_BLOCK);
       if(budget>0)budget-=highlight(v.el,qq,budget);
       var vol=v.el.closest?v.el.closest('.volume'):null;
+      /* 卷末交接（.vol-handoff）不在 .volume 里，是 section.page 的直接子元素：
+         closest('.volume') 取不到，卷头会被判为「无命中」而隐藏，
+         屏幕上只剩一段交接语。改从所在页里找卷头。 */
+      if(!vol&&v.el.closest){
+        var pg=v.el.closest('.page');
+        vol=pg?pg.querySelector('.volume'):null;
+      }
       if(vol)volHit[vol.id]=true;
     }
   });
@@ -442,6 +488,16 @@ function doSearch(q){
       });
     }
     v.style.display=has?'':'none';
+  });
+
+  /* 卷末交接（.vol-handoff）是 section.page 的直接子元素，不在 .volume 里：
+     卷头被过滤掉时它不会跟着藏，整卷就只剩一段「交给下一卷的是……」悬在
+     页面上。卷头留着时它照常留着（与卷描述同一口径）；自己命中也留着。 */
+  document.querySelectorAll('.vol-handoff').forEach(function(h){
+    var pg=h.closest('.page');
+    var vol=pg?pg.querySelector('.volume'):null;
+    var own=h.textContent.toLowerCase().indexOf(qq)>=0;
+    h.style.display=(own||(vol&&vol.style.display!=='none'))?'':'none';
   });
 
   /* 从属小标题与容器：它们自己不判定命中，只随内容显隐——

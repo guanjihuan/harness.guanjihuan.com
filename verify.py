@@ -22,15 +22,21 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
 
-from console import setup
+from console import setup, repo_root
 
 ENC = setup()
+ROOT = repo_root()
 
 
 def run(label, script, *args):
     print('── %s ──────────────────────────────' % label)
-    r = subprocess.run([sys.executable, script, *args], capture_output=True,
-                       text=True, encoding=ENC, errors='replace')
+    # 子脚本路径锚定仓库根：与各入口自己的约定一致（不依赖进程 cwd）。
+    # 写相对路径时，从别的目录运行 verify.py 会得到一句
+    # 「can't open file .../src/check.py」，然后被报成「内容校验 未过」——
+    # 闸门没跑，却以失败的样子停下。
+    r = subprocess.run([sys.executable, os.path.join(ROOT, script), *args],
+                       capture_output=True, text=True, encoding=ENC,
+                       errors='replace')
     sys.stdout.write(r.stdout or '')
     if r.stderr:
         sys.stderr.write(r.stderr)

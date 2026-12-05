@@ -14,6 +14,36 @@
   });
   var ticking = false;
   var lastActive = -1;
+  /* 小节在文档流里的起点缓存。anchorFlowTop 对 sticky 元素要
+     「写 style.position → 读 rect（强制同步布局）→ 写回」，连续视图下
+     28 个小节每个滚动帧各来一遍（实测 rAF 回调平均 1.1ms、峰值 5.9ms）。
+     起点只在版面变化时才会变，所以缓存起来，版面变了再清：
+     窗口尺寸变化，或 .main 的尺寸变化——切页、搜索过滤、字体加载都会
+     改它，ResizeObserver 在布局之后、绘制之前回调。
+     清完顺手重算一次：ResizeObserver 的回调排在同一帧的 rAF 之后，
+     刚被合成 scroll 触发的那次计算用的是旧值，不重算高亮会停在错位上。
+     没有 Map / ResizeObserver 的老浏览器不缓存，行为与从前一致。 */
+  var flowCache = (typeof Map === 'function' && typeof ResizeObserver === 'function')
+    ? new Map() : null;
+  function flowTop(sec) {
+    if (!flowCache) return anchorFlowTop(sec);
+    var t = flowCache.get(sec);
+    if (t === undefined) {
+      t = anchorFlowTop(sec);
+      flowCache.set(sec, t);
+    }
+    return t;
+  }
+  if (flowCache) {
+    var mainEl = document.querySelector('.main');
+    if (mainEl) {
+      new ResizeObserver(function () {
+        flowCache.clear();
+        onScroll();
+      }).observe(mainEl);
+    }
+    window.addEventListener('resize', function () { flowCache.clear(); }, { passive: true });
+  }
 
   /* 判定线：滚动落点按 scroll-margin-top（144px）算，
      判定线取同样的 144px 加一点余量，差几像素的亚像素不会让高亮在两组之间跳。 */
@@ -36,7 +66,7 @@
         var sec = sections[i];
         if (!sec || !sec.getClientRects().length) continue;
         if (firstVisible < 0) firstVisible = i;
-        if (anchorFlowTop(sec) <= y) curIdx = i;
+        if (flowTop(sec) <= y) curIdx = i;
       }
       /* 卷首在第一组标题之前：此时没有越过判定线的小节，
          应点亮当前可见页的第一组，而不是回退到隐藏页的第一条。 */

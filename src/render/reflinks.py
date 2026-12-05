@@ -10,8 +10,9 @@ refs.py 的 strip_refs 负责括号内的作者索引（剥掉）；散在散文
 
 规则：
 - 完整编号（目标01 / 边界02 / …）→ <a class="ref-link" href="#id">。
-- 连写展开：「方法09、10、11」「方法09–11」「方法01/02/03」里省略
-  前缀的后续段，沿用首段前缀展开成完整编号再各自成链；展开出一号
+- 连写展开：「方法09、10、11」「方法09–11」「方法09至11」「方法01/02/03」
+  「方法01+02」里省略前缀的后续段，沿用首段前缀展开成完整编号再各自
+  成链；后续段自带前缀时（「方法09、边界02」）用它的前缀；展开出一号
   不存在就整体放弃（宁缺毋错——「数据 07」这类非编号数字不受影响，
   但防御内容层把编号删了之后连写还挂着旧号）。
 - 已在 <a>…</a> 内的文本跳过（related 药丸已是链接，不套娃）。
@@ -35,10 +36,19 @@ refs.py 的 strip_refs 负责括号内的作者索引（剥掉）；散在散文
 import re
 
 # 编号的「段」：完整（目标01）与省略前缀（10、11 / –04 / /02/03）
-_FULL_RE = re.compile(r'(?:目标|边界|方法|兜底|趋势)\s?\d{1,2}')
-_SERIES_RE = re.compile(
-    r'((?:目标|边界|方法|兜底|趋势)\d{1,2})'
-    r'((?:\s*[、，,]\s*\d{1,2}|\s*[–\-—~]\s*\d{1,2}|\s*[/／]\s*\d{1,2})+)')
+VOL = r'(?:目标|边界|方法|兜底|趋势)'
+# 数字后面不能再跟数字：「方法01，2026 年」里的「20」不是连写的一段
+NUM = r'\d{1,2}(?!\d)'
+# 连写的分隔符（捕获分隔符本身，展开时原样留在链接外）与后续段形状。
+# 转链（本文件）与内容校验（check.py 20 段）共用这一份：校验认得的写法
+# 必须正好是转链会展开的写法。两处原先各写各的，集合互不相同——
+# 「方法09、10、11」校验只认首段，「方法09至11」转链根本不认；删掉中间
+# 那条之后，转链整体放弃（读者拿到一段死文本），校验却放行。
+_SEP = r'\s*([、，,–\-—~至/／+＋])\s*'
+SERIES_TAIL = r'(?:%s%s?%s)+' % (_SEP, VOL, NUM)
+FULL_RE = re.compile(r'%s\s?%s' % (VOL, NUM))
+SERIES_RE = re.compile(r'(%s%s)(%s)' % (VOL, NUM, SERIES_TAIL))
+_SEG_RE = re.compile(r'%s(%s?%s)' % (_SEP, VOL, NUM))
 
 # 附录组 → 附录页内的小节锚点（与 site.yaml 的 appendix.groups 同源）
 APX_ANCHORS = {
@@ -96,7 +106,9 @@ def make_linker(no2id, name2id=None):
     编号已改写成名称，名称同样要能点。缺省为 None 时只认编号。
     """
     def link_full(m):
-        href = no2id.get(m.group(0).replace(' ', ''))
+        # 前缀与数字之间允许一个空格（含全角空格）：查表前一律去掉，
+        # 只去半角空格的话「方法　09」会查不到，链接静默丢失。
+        href = no2id.get(re.sub(r'\s+', '', m.group(0)))
         if not href:
             return m.group(0)
         return '<a class="ref-link" href="#%s">%s</a>' % (href, m.group(0))
@@ -115,21 +127,23 @@ def make_linker(no2id, name2id=None):
 
     def expand_series(m):
         head, rest = m.group(1), m.group(2)
-        prefix = re.match(r'(目标|边界|方法|兜底|趋势)', head).group(1)
+        prefix = head[:2]
         head_id = no2id.get(head)
         if not head_id:
             return m.group(0)
         # 头一段 + 后续各段（分隔符 + 补全前缀的编号），各自成链；
         # 分隔符留在链接外——「方法09、10、11」读者读作「09 到 11」，
-        # 点的是编号本身，分隔符是排版不是路标。
+        # 点的是编号本身，分隔符是排版不是路标。后续段自带前缀时
+        # （「方法09、边界02」）用它的前缀，不套首段的。
         out = ['<a class="ref-link" href="#%s">%s</a>' % (head_id, head)]
-        for seg in re.finditer(r'([、，,/／–\-—~])\s*(\d{1,2})', rest):
+        for seg in _SEG_RE.finditer(rest):
             sep, num = seg.group(1), seg.group(2)
-            href = no2id.get(prefix + num)
+            full = num if not num[0].isdigit() else prefix + num
+            href = no2id.get(full)
             if not href:
                 return m.group(0)   # 展开出一号不存在就整体放弃，宁缺毋错
             out.append('%s<a class="ref-link" href="#%s">%s</a>'
-                       % (sep, href, prefix + num))
+                       % (sep, href, full))
         return ''.join(out)
 
     def linker(html):
@@ -138,7 +152,8 @@ def make_linker(no2id, name2id=None):
         # 快速判定：这段里有没有需要处理的东西。名称路标也算——
         # 正文改写成名称之后，一段里往往只有「见『某某』」而没有编号，
         # 早退条件若只看编号与附组，名称路标就永远轮不到被处理。
-        if not re.search(r'[目标边界方法兜底趋势]\d|附[ABCD]|「', html):
+        # 编号与前缀之间允许一个空格（「目标 01」），与 FULL_RE 同一形状。
+        if not re.search(r'[目标边界方法兜底趋势]\s?\d|附[ABCD]|「', html):
             return html
         out = []
         PLACE = '\x01{}\x02'
@@ -148,9 +163,9 @@ def make_linker(no2id, name2id=None):
                 out.append(seg)
                 continue
             stash.clear()           # 每段独立，占位符不跨段
-            seg = _SERIES_RE.sub(lambda m: stash.append(
+            seg = SERIES_RE.sub(lambda m: stash.append(
                 expand_series(m)) or PLACE.format(len(stash) - 1), seg)
-            seg = _FULL_RE.sub(link_full, seg)
+            seg = FULL_RE.sub(link_full, seg)
             seg = _APX_RE.sub(link_apx, seg)
             seg = _link_names(seg, name2id)
             seg = re.sub(r'\x01(\d+)\x02', lambda m: stash[int(m.group(1))], seg)

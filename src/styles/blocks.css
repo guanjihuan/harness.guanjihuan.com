@@ -14,7 +14,10 @@
 
 /* ============ 回到顶部 ============ */
 .backtop{
-  position:fixed;right:26px;bottom:26px;z-index:90;
+  /* 88：压在遮罩（90）与翻页提示（89）之下。同为 90 时按文档顺序取后者，
+     抽屉打开时这个按钮会画在遮罩上面——读者点的是「关抽屉」，结果页面
+     还被滚回了顶部。 */
+  position:fixed;right:26px;bottom:26px;z-index:88;
   width:40px;height:40px;border-radius:12px;
   background:var(--card);border:1px solid var(--line);color:var(--ink-2);
   display:grid;place-items:center;cursor:pointer;

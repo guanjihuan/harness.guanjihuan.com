@@ -16,7 +16,9 @@
   /* 卷色底纹（比例条、光谱格）是内容的一部分：
      浏览器默认不打印背景，卷色会整块消失，只剩白底文字 */
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .topbar,.sidebar,.drawer-scrim,.searchbox,.icon-btn,.menu-toggle,.progress,.backtop,.toast,.skip,.kbhint,.page-foot{display:none!important}
+  /* .no-hit 是「没有匹配的内容」面板：search.js 在 beforeprint 里会清掉
+     搜索，这里再兜一层——事件没触发时（个别内核）它不该印到纸上。 */
+  .topbar,.sidebar,.drawer-scrim,.searchbox,.icon-btn,.menu-toggle,.progress,.backtop,.toast,.skip,.kbhint,.page-foot,.no-hit{display:none!important}
   /* 快捷键说明是屏幕上的东西——纸面上没有键盘可按。
      与 .kbhint 一并撤掉（原来漏了，纸面页脚里印着「←/→ 翻页」）。 */
   .kbd-line{display:none!important}
@@ -27,8 +29,10 @@
      内容不满一页时下半张全空。打印时把高度撤掉。 */
   .page,body.paged .page{min-height:0}
   .main{max-width:none;padding:0}
-  /* 统计行在纸面横排 */
   .hero{display:block;max-width:840px}
+  /* 统计行在纸面横排：纸宽 688px 会命中 main ≤900 的三列网格，
+     不显式恢复就印成 3×2。 */
+  .hero-stats{display:flex;flex-wrap:wrap}
   @page{margin:14mm}
   /* 卡片内容全量渲染，单卡轻易高过一页；
      整块 break-inside:avoid 会把卡片整体推到下一页，纸面留下整页空白。
@@ -56,9 +60,13 @@
   .cards{display:block}
   /* 纸面正文区约 180mm（≈680px），容器查询会退到窄屏版式：
      五卷地图的「条数」被挤到描述下面另起一行。
-     纸面按桌面的宽版式排，别让窄屏折行上纸。 */
+     纸面按桌面的宽版式排，别让窄屏折行上纸。
+     四个格子都要复位：窄屏规则把 vg / vt / vcnt 钉在第 1 行、
+     把 vmain 钉在第 2 行（grid-row:2）。只复位 vmain 的 grid-column
+     不够——它仍被钉在第 2 行，auto 放置会把它放进第 2 行第 1 列
+     （34px 宽），问题与提要逐字折行，一行地图占掉大半张纸。 */
   .vrow{grid-template-columns:34px 92px minmax(0,1fr) auto;row-gap:2px}
-  .vrow .vmain{grid-column:auto}
+  .vrow .vg,.vrow .vt,.vrow .vcnt,.vrow .vmain{grid-column:auto;grid-row:auto}
   /* 纸面公理 2×2 / 读法三栏的横排已在上方统一恢复（纸宽够） */
   /* 附录四组与总表屏幕上是单列长清单：纸面保持块级流，
      条目逐个自然断页（Chromium 对 grid 容器 + break-inside:avoid
@@ -84,8 +92,30 @@
   /* 纸面上链接与正文要分得开：屏幕靠卷色与下边框，灰度打印后两者
      都会淡掉——纸面改用下划线（附D 的每条出处都是链接，读者据此自行复核）。
      不额外补打 URL：附D 的链接文字本身就写着域名，再补一遍就成了
-     「doi.org/… (https://doi.org/…)」的重复。 */
+     「doi.org/… (https://doi.org/…)」的重复。
+     整行、整块本身就是链接的导航行（总表行、五卷地图行、页脚导航）不加
+     下划线：一行摘要整段划线，读起来像重点。
+     附D 的出处链接与回链要单独点出来：屏幕上它们特意去掉了下划线（靠
+     颜色与下边框），两条更具体的选择器（.ref-item .ru a /
+     .ref-item .rh .tag a）压过上面的 a 规则——纸面上恰恰是这条规则要救的
+     那一处，不补这两条，出处链接与回链全是无下划线。
+     屏幕上的「下边框」在纸面一律去掉：下划线已经承担了这件事，
+     两条线叠在文字下面。 */
   a{text-decoration:underline;text-decoration-thickness:.5px;text-underline-offset:2px}
+  a.idx-row,a.vrow,.foot-nav a{text-decoration:none}
+  .ref-item .ru a,.ref-item .rh .tag a{text-decoration:underline}
+  .ref-link,.ref-item .ru a,.ref-item .rh .tag a{border-bottom:0!important}
+  /* 锚点跳转的落点样式（卷色左线、内容右移 14px、上边框透明）是屏幕上的
+     提示。点过侧栏条目后地址栏就停在某张卡上，这时打印，全篇只有那一张卡
+     带左线、少一条分隔线、内容还错位 14px。纸面一律复位。 */
+  .card:target{box-shadow:none;animation:none;border-top-color:var(--line)}
+  .card:target > .top,.card:target > .parts{padding-left:0}
+  /* 纸宽约 688px：屏幕上的容器查询命中的是窄档（main 480–720、card <900），
+     纸面要的是宽档排法。h1 在 480–720 档被排成 3+2，纸面一行放得下；
+     步骤间的箭头只在 card ≥900 时画（见 cards.css），纸面按六步横排补上。 */
+  .hero h1{display:flex}
+  .steps{gap:var(--sp-3)}
+  .step-link{display:block}
   /* 去掉纯交互元素，保留内容 */
   .card .copy,.qcard .act,.pl-item .pl-act,.qcard .qmark,.how-card .how-go{display:none!important}
   .qcard,.pl-item{cursor:default}

@@ -16,6 +16,20 @@ setup()
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
         'meta', 'param', 'source', 'track', 'wbr'}
 
+# 只认 id 属性本身：\bid= 会把 data-site-id= 这类以 id 结尾的属性也当成 id
+# （产物里就有 data-site-id），两处 data-card-id 撞车会被报成「重复的 id」。
+_ID_RE = re.compile(r'(?<![\w-])id="([^"]+)"')
+
+
+def _blank(m):
+    """把注释 / script / style 整段换成等量的换行。
+
+    换空串会让行号整体前移：产物 6400 多行，剥掉 CSS 与 JS 只剩 2600 行，
+    正文里报的「第 N 行」能差出三千多行，等于没给行号。留等量换行，
+    后面所有 m.start() 数出来的行号就与原文对齐。
+    """
+    return '\n' * m.group(0).count('\n')
+
 
 def check_ids(html):
     """重复的 id：分页模式里页 id / 卷头 id 撞车，浏览器只会认第一个，
@@ -23,7 +37,7 @@ def check_ids(html):
     所以在这里查产物。"""
     problems = []
     seen = {}
-    for m in re.finditer(r'\bid="([^"]+)"', html):
+    for m in _ID_RE.finditer(html):
         i = m.group(1)
         if i in seen:
             line = html[:m.start()].count('\n') + 1
@@ -42,7 +56,7 @@ def check_nav_anchors(html):
     页面上什么都看不出来，所以在这里查产物。
     """
     problems = []
-    ids = set(re.findall(r'\bid="([^"]+)"', html))
+    ids = set(_ID_RE.findall(html))
     # 只查页内锚点（#…）：外链与脚本链接不在此列
     for m in re.finditer(r'<a\b[^>]*\bhref="#([^"]+)"[^>]*>', html):
         target = m.group(1)
@@ -54,10 +68,10 @@ def check_nav_anchors(html):
 
 def check(path):
     html = open(path, encoding='utf-8').read()
-    # 去掉注释、script、style 内容
-    html = re.sub(r'<!--.*?-->', '', html, flags=re.S)
-    html = re.sub(r'<script\b.*?</script>', '', html, flags=re.S | re.I)
-    html = re.sub(r'<style\b.*?</style>', '', html, flags=re.S | re.I)
+    # 去掉注释、script、style 内容（留等量换行，行号与原文对齐）
+    html = re.sub(r'<!--.*?-->', _blank, html, flags=re.S)
+    html = re.sub(r'<script\b.*?</script>', _blank, html, flags=re.S | re.I)
+    html = re.sub(r'<style\b.*?</style>', _blank, html, flags=re.S | re.I)
 
     stack = []
     problems = []

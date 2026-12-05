@@ -11,12 +11,15 @@ import sys
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
 
-from console import setup
+from console import repo_root, setup
 
 setup()
 
-FILES = ([os.path.join('content', f) for f in ('site.yaml', 'volumes.yaml', 'appendix.yaml')]
-         + sorted(glob.glob('content/principles/*.md')))
+# 路径锚定仓库根：写成相对路径时，从别的目录运行会一个文件都扫不到，
+# 打印「共 0 处」——看起来是「干净」，其实是没扫。
+CONTENT = os.path.join(repo_root(), 'content')
+FILES = ([os.path.join(CONTENT, f) for f in ('site.yaml', 'volumes.yaml', 'appendix.yaml')]
+         + sorted(glob.glob(os.path.join(CONTENT, 'principles', '*.md'))))
 
 # (正则, 说明)
 # 注意：「方」「法」「势」「器」在正常词里到处是（方法、方式、趋势、工具），
@@ -31,7 +34,9 @@ PATS = [
     (r'见\s*[道法术器势]\s*[0-9]', '旧单字编号'),
     (r'「[道法术器势]」', '旧单字加引号'),
     (r'(五卷|五篇)(原则|公理)', '量词不一致'),
-    (r'\b(道法术器势)\b', '旧五字串'),
+    # \b 是「\w 与 \W 之间」，而汉字全是 \w：夹在中文里的旧五字串永远不匹配，
+    # 只有紧挨着 ASCII 标点或行首行尾才算。改成「两侧都不是汉字」。
+    (r'(?<![一-鿿])道法术器势(?![一-鿿])', '旧五字串'),
 ]
 
 

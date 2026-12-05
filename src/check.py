@@ -14,7 +14,10 @@ setup()
 
 from derive import EXPECTED_VOL_ORDER, STAT_SOURCES
 from render.content import load_all_principles, load_yaml, read
-from render.reflinks import APX_ANCHORS as APX_ANCHOR_BY_LETTER, build_name_index
+from render.reflinks import (APX_ANCHORS as APX_ANCHOR_BY_LETTER, NUM,
+                             SERIES_RE, VOL, build_name_index)
+# 块类型表与 gap / 颜色白名单：与渲染器同一份，不在这里另抄一遍
+from render.blocks import RENDERERS, _COLOR_RE, _GAP_RE
 
 VOL_PREFIX = {'dao': '目标', 'fa': '边界', 'shu': '方法', 'qi': '兜底', 'shi': '趋势'}
 # 附录组的字母写法 ↔ 锚点：正文里常写「附D」，模板里是 #apx-src。
@@ -201,6 +204,13 @@ def main():
     MAP_COLS = 5
     for p in principles:
         for b in p['blocks']:
+            # 未知块类型：parse_blocks 接受任何 `::: <词>`，只有渲染器会在
+            # 构建时抛错。`verify.py --quick` 叫「内容校验」，不该在内容
+            # 写错块名时照样通过。
+            if b['type'] not in RENDERERS:
+                errors.append(
+                    '%s 有未知块类型 %r（可用：%s）'
+                    % (p['id'], b['type'], ' / '.join(sorted(RENDERERS))))
             if b['type'] == 'steps' and len(b.get('items') or []) != STEPS_COLS:
                 errors.append(
                     '%s 的 steps 块有 %d 步，但样式按 %d 列排（cards.css）——'
@@ -233,6 +243,33 @@ def main():
                         errors.append(
                             '%s 的 ratio 块有未知宽度类 %r——样式只定义了 r5 / r95'
                             '（cards.css）' % (p['id'], it.get('cls')))
+            # duo 两格并排（cards.css，窄卡折单列）：三格会排成 2+1。
+            if b['type'] == 'duo' and len(b.get('items') or []) != 2:
+                errors.append(
+                    '%s 的 duo 块有 %d 格，但样式按 2 列排（cards.css）——'
+                    '格数改了要同步改列数，否则多出来的一格独占一行、右边空一排'
+                    % (p['id'], len(b.get('items') or [])))
+            # plan 默认 2 列、卡宽 ≥900px 时 4 列（index.css）：只有 2 项或
+            # 4 项在两种宽度下都排得满，3 项在宽卡上会空一格。
+            if b['type'] == 'plan' and len(b.get('items') or []) not in (2, 4):
+                errors.append(
+                    '%s 的 plan 块有 %d 项——样式默认 2 列、卡宽 ≥900px 时 4 列'
+                    '（index.css），只接受 2 项或 4 项'
+                    % (p['id'], len(b.get('items') or [])))
+            # exp 的 gap：README 写明「只接受 6/12/18/24px」。渲染器对档外值
+            # 是静默丢弃（blocks.py），间距悄悄没了却没有任何提示。
+            gap = b.get('gap')
+            if b['type'] == 'exp' and gap and not _GAP_RE.match(str(gap)):
+                errors.append(
+                    '%s 的 exp 写了 gap=%r——只接受 6/12/18/24px'
+                    '（--sp-1..4 四档），档外值渲染时会被静默丢弃'
+                    % (p['id'], gap))
+            for c in (b.get('cells') or []):
+                color = c.get('color')
+                if color and not _COLOR_RE.match(str(color)):
+                    errors.append(
+                        '%s 的 spectrum 格色 %r 不是 #RGB / #RRGGBB 形状——'
+                        '渲染时会被静默丢弃' % (p['id'], color))
 
     # 8. 逻辑骨架：每条原则都要说清自己的位置，每卷都要有问句与内部逻辑
     for p in principles:
@@ -538,8 +575,15 @@ def main():
     for p in principles:
         for b in p['blocks']:
             if b['type'] in ('evi', 'aside'):
-                lbl = (b.get('label') or '实践').strip()
-                if lbl not in EVI_LABELS:
+                # 缺标签不能默认成「实践」：渲染器对空标签是整枚标签不渲染，
+                # 块首就少了一个词。写法是「::: evi 实践」。
+                lbl = (b.get('label') or '').strip()
+                if not lbl:
+                    errors.append('%s 的 %s 块没有标签——写成「::: %s 实践」，'
+                                  '标签只允许 %s'
+                                  % (p['id'], b['type'], b['type'],
+                                     '/'.join(sorted(EVI_LABELS))))
+                elif lbl not in EVI_LABELS:
                     errors.append('%s 的 %s 标签「%s」不在允许范围 %s'
                                   % (p['id'], b['type'], lbl, '/'.join(sorted(EVI_LABELS))))
 
@@ -667,17 +711,29 @@ def main():
     #     这里把正文（卡片散文 / 卷文案 / 附录文字）里的编号与附录组引用
     #     逐个解析出来，对不上就报错。
     def _scan_refs(text, where):
-        # 「目标01」「方法09–11」「兜底01/02/05」：首段必须带卷前缀，
-        # 后续段可省略前缀（沿用上一段），也可用连号或斜杠并列。
-        for m in re.finditer(
-                r'((?:目标|边界|方法|兜底|趋势))(\d\d)((?:\s*[–\-—~至]\s*(?:目标|边界|方法|兜底|趋势)?\d\d'
-                r'|\s*/\s*(?:目标|边界|方法|兜底|趋势)?\d\d)*)', text):
-            prefix = m.group(1)
-            for seg in re.findall(r'((?:目标|边界|方法|兜底|趋势)?)(\d\d)', m.group(0)):
-                pfx = seg[0] or prefix
-                no = pfx + seg[1]
-                if no not in no_to_id:
-                    errors.append('%s 引用的编号 %s 不存在' % (where, no))
+        # 「目标01」「方法09–11」「方法09、10、11」「兜底01/02/05」：首段必须
+        # 带卷前缀，后续段可省略前缀（沿用首段）。连写的形状与转链共用
+        # reflinks 的 SERIES_RE——校验认得的写法必须正好是转链会展开的写法，
+        # 否则删掉中间一条之后，转链整体放弃（死路），校验却只认首段（放行）。
+        seen_bad = set()
+
+        def _bad(no):
+            if no not in no_to_id and no not in seen_bad:
+                seen_bad.add(no)
+                errors.append('%s 引用的编号 %s 不存在' % (where, no))
+
+        for m in SERIES_RE.finditer(text):
+            head, rest = m.group(1), m.group(2)
+            prefix = head[:2]
+            _bad(head)
+            for pfx, digits in re.findall(r'(%s)?(%s)' % (VOL, NUM), rest):
+                _bad((pfx or prefix) + digits)
+        # 单个完整编号：前缀后紧跟两位数。带空格的写法（「方法 09」）只交给
+        # 转链——它查得到才成链，查不到就留作普通文字，不会变成死链；校验
+        # 若也认空格，「趋势 20 年」「方法 3 步」这类行文会被误报成死引用，
+        # 把构建拦下。宁可漏报也不能误报。
+        for m in re.finditer(r'%s\d{2}(?!\d)' % VOL, text):
+            _bad(m.group(0))
         # 「附D」「附录 C」只认 A–D 四个组（与 reflinks 转链同一张表），字母
         # 与锚点的对应由 14 段守着。正文里若写了「附E」，转链与这里都当普通
         # 文字——新增附录组时三处要一起改：appendix.yaml 的 groups、模板里的
@@ -699,13 +755,30 @@ def main():
                 errors.append('%s 引用的名称「%s」不存在' % (where, m.group(1)))
 
     def _principle_text(p):
+        """一条原则的全部文字（交叉引用与术语落点校验用）。
+
+        结构化块的每个字符串字段都要进来：items（duo / tips / steps / plan /
+        map）、cells 与 caption（spectrum）、parts（formula）、tail（map）。
+        漏掉任何一个，藏在图示格里的死编号、改名后的旧名称就没人查得到
+        （audit_reflinks 只认已登记的名称）；反过来，术语名只出现在图示格里
+        时，21 / 21b 会误报「那条正文里没有这个词」。
+
+        这些字段里有一部分（图示格的 a / b、公式的 v、条目标题）渲染时只做
+        转义、不过转链：那里写了编号，20 段照查它指不指得到东西，但页面上
+        不会变成可点的链接。
+        """
         out = [p.get('summary') or '', p.get('role_md') or '']
         for b in p['blocks']:
             if b.get('md'):
                 out.append(b['md'])
-            for it in (b.get('items') or []):
-                if isinstance(it, dict):
-                    out.extend(str(v) for v in it.values() if isinstance(v, str))
+            for key in ('items', 'cells', 'parts'):
+                for it in (b.get(key) or []):
+                    if isinstance(it, dict):
+                        out.extend(str(v) for v in it.values() if isinstance(v, str))
+            out.extend(str(v) for v in (b.get('caption') or []) if isinstance(v, str))
+            tail = b.get('tail')
+            if isinstance(tail, dict):
+                out.extend(str(v) for v in tail.values() if isinstance(v, str))
         return '\n'.join(out)
 
     for p in principles:

@@ -337,19 +337,22 @@
   /* 两行说明时按行宽均分，别让最后一行只剩两个字 */
   text-wrap:balance;
 }
-.step-link{display:none}
+/* 步骤间的方向箭头：定位与样式是常驻的，只有「画不画」跟着宽度走——
+   足够宽的六步横排才画，三列 / 两列折行时不跨行乱指。
+   （原先整套样式都写在容器查询里，纸面按六步横排时查询不命中，
+   print.css 要把定位与样式再抄一遍；拆开之后纸面只需 display:block。） */
+.step-link{
+  display:none;position:absolute;left:100%;top:50%;width:var(--sp-3);
+  transform:translateY(-50%);color:var(--vc);font-size:var(--fs-read);line-height:1;
+  text-align:center;pointer-events:none;
+}
 @container card (min-width:660px){
   .steps{grid-template-columns:repeat(6,minmax(0,1fr))}
   .step{padding:var(--sp-2) 8px}
 }
-/* 足够宽的六步横排才画方向箭头；三列 / 两列折行时不跨行乱指。 */
 @container card (min-width:900px){
   .steps{gap:var(--sp-3)}
-  .step-link{
-    display:block;position:absolute;left:100%;top:50%;width:var(--sp-3);
-    transform:translateY(-50%);color:var(--vc);font-size:var(--fs-read);line-height:1;
-    text-align:center;pointer-events:none;
-  }
+  .step-link{display:block}
 }
 @container card (max-width:340px){
   .steps{grid-template-columns:repeat(2,1fr)}

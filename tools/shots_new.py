@@ -11,7 +11,7 @@ import asyncio
 import os
 import sys
 
-from playwright.async_api import async_playwright
+import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
@@ -23,37 +23,35 @@ setup()
 OUT = os.path.join(serve.ROOT, 'shots/current')
 THEME_KEY = 'agent-philosophy-theme'   # 与 src/scripts/theme.js 一致
 
+# 页序列从 volumes.yaml 派生（与构建、audit_layout 同一来源）：加一卷，
+# 桌面那套自动多拍一页；写死七个 id 时新卷会被静默漏拍。
+with open(os.path.join(serve.ROOT, 'content', 'volumes.yaml'), encoding='utf-8') as _f:
+    _VOL_IDS = [v['id'] for v in yaml.safe_load(_f)
+                if v.get('id') and v['id'] != 'apx']
+
+
+def _views(prefix, vol_ids):
+    views = [('%s01-hero' % prefix, 'pg-hero')]
+    for i, vid in enumerate(vol_ids):
+        views.append(('%s%02d-%s' % (prefix, i + 2, vid), 'pg-vol-%s' % vid))
+    views.append(('%s%02d-apx' % (prefix, len(vol_ids) + 2), 'pg-apx'))
+    return views
+
 
 # 书卷模式：按「页」拍——每页一个主题，页脚导航是分页独有的版面
-PAGER_VIEWS = [
-    ('pg01-hero', 'pg-hero'),
-    ('pg02-dao', 'pg-vol-dao'),
-    ('pg03-fa', 'pg-vol-fa'),
-    ('pg04-shu', 'pg-vol-shu'),
-    ('pg05-qi', 'pg-vol-qi'),
-    ('pg06-shi', 'pg-vol-shi'),
-    ('pg07-apx', 'pg-apx'),
-]
-PAGER_MOBILE = [
-    ('pgm01-hero', 'pg-hero'),
-    ('pgm02-dao', 'pg-vol-dao'),
-    ('pgm03-apx', 'pg-apx'),
-]
-LIGHT = [
-    ('lt01-hero', 'pg-hero'),
-    ('lt02-dao', 'pg-vol-dao'),
-    ('lt03-apx', 'pg-apx'),
-]
+PAGER_VIEWS = _views('pg', _VOL_IDS)
+# 移动与米纸两套各拍三页：序、第一卷、附录
+PAGER_MOBILE = _views('pgm', _VOL_IDS[:1])
+LIGHT = _views('lt', _VOL_IDS[:1])
 
 
-async def shoot(p, views, width, height, base, theme=None):
+async def shoot(b, views, width, height, base, theme=None):
     """分页模式截图：切到对应页后拍整屏。
 
     theme 缺省即默认主题（墨面）；要拍米纸才写 'light'。早先另有一套
     「墨面」名单，拍的页、视口与桌面那套完全相同，等于把同样的图存两遍。
     """
-    b = await p.chromium.launch()
-    pg = await b.new_page(viewport={'width': width, 'height': height})
+    pg = await serve.new_page(b, viewport={'width': width, 'height': height})
     await pg.goto(base + '/index.html', wait_until='load')
     await pg.evaluate("() => localStorage.clear()")
     if theme:
@@ -68,25 +66,16 @@ async def shoot(p, views, width, height, base, theme=None):
             "   window.scrollTo({top: 0, behavior: 'instant'}); } }", page_id)
         await pg.wait_for_timeout(250)
         await pg.screenshot(path=os.path.join(OUT, name + '.png'))
-    await b.close()
+    await pg.close()
 
 
 async def main():
     os.makedirs(OUT, exist_ok=True)
-    if '--base' in sys.argv:
-        base = sys.argv[sys.argv.index('--base') + 1]
-        httpd = None
-    else:
-        httpd, base = serve.start()
-    try:
-        async with async_playwright() as p:
-            await shoot(p, PAGER_VIEWS, 1440, 900, base)
-            await shoot(p, PAGER_MOBILE, 390, 844, base)
-            await shoot(p, LIGHT, 1440, 900, base, 'light')
-        print('done')
-    finally:
-        if httpd:
-            httpd.shutdown()
+    async with serve.session(serve.base_arg()) as (b, base):
+        await shoot(b, PAGER_VIEWS, 1440, 900, base)
+        await shoot(b, PAGER_MOBILE, 390, 844, base)
+        await shoot(b, LIGHT, 1440, 900, base, 'light')
+    print('done')
 
 
 if __name__ == '__main__':

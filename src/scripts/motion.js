@@ -60,6 +60,10 @@ function anchorFlowTop(el) {
    instant，保持 smooth。 */
 function scrollToAnchor(el, opts) {
   if (!el) return;
+  /* 目标所在页已被隐藏时（分页切换与锚点跳转撞在同一帧）rect 全是 0，
+     算出来的 top 就是 0：会把读者甩到页首，而不是锚点处。量不到就不滚，
+     留给切页自己的页首落位。 */
+  if (!el.getClientRects().length) return;
   var o = opts || {};
   var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
   var top = Math.max(0, anchorFlowTop(el) - margin);

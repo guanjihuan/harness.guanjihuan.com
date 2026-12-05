@@ -23,7 +23,7 @@
 {% for q in appendix.quotes %}
 {% if q.vol != qn.prev %}
 {% set qn.prev = q.vol %}
-    <div class="grp-h" style="--gc:{{ {'dao':'var(--vol-dao)','fa':'var(--vol-fa)','shu':'var(--vol-shu)','qi':'var(--vol-qi)','shi':'var(--vol-shi)'}[q.vol] }}">{{ {'dao':'目标','fa':'边界','shu':'方法','qi':'兜底','shi':'趋势'}[q.vol] }}</div>
+    <div class="grp-h" style="--gc:var(--vol-{{ q.vol }})">{{ vol_meta[q.vol].chain_name }}</div>
 {% endif %}
     <div class="qcard" style="--qc:var(--vol-{{ q.vol }})"><div class="qmark">“</div><div class="qt">{{ q.text }}</div><div class="qs"><span class="qdot"></span><span class="qsrc">{{ q.label }} · 见 {% for r in q.ref_links %}{% if r.href %}<a href="{{ r.href }}">{{ r.no }}</a>{% else %}{{ r.no }}{% endif %}{% if not loop.last %}、{% endif %}{% endfor %}</span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
 {% endfor %}
@@ -38,7 +38,9 @@
 {% for t in appendix.terms %}
 {% if t.vol != tn.prev %}
 {% set tn.prev = t.vol %}
-    <div class="grp-h" style="--gc:{{ {'dao':'var(--vol-dao)','fa':'var(--vol-fa)','shu':'var(--vol-shu)','qi':'var(--vol-qi)','shi':'var(--vol-shi)','misc':'var(--ink-3)'}[t.vol] }}">{{ {'dao':'目标','fa':'边界','shu':'方法','qi':'兜底','shi':'趋势','misc':'案例背景'}[t.vol] }}</div>
+{# 卷名与卷色由 volumes.yaml 派生；misc 不是卷（案例背景），走中性色。 #}
+{% set tv = vol_meta.get(t.vol) %}
+    <div class="grp-h" style="--gc:{{ ('var(--vol-' ~ t.vol ~ ')') if tv else 'var(--ink-3)' }}">{{ tv.chain_name if tv else '案例背景' }}</div>
 {% endif %}
     <div class="term" id="{{ t.id }}"><div class="th"><b>{{ t.name }}</b>{% if t.refs %}<span class="tref">{% for r in t.refs %}<span class="tref-item"><a class="ref" href="{{ r.href }}">{{ r.no }} ↗</a>{% if not loop.last %}<span class="tref-sep">·</span>{% endif %}</span>{% endfor %}</span>{% endif %}</div><div class="td">{{ t.desc | reflink }}</div></div>
 {% endfor %}
@@ -110,12 +112,10 @@
       <a href="#volmap">{{ site.volmap.nav }}</a><span class="fn-sep">·</span>
       <a href="#howto">{{ site.howto.nav }}</a><span class="fn-sep">·</span>
       <a href="#index">原则总表</a><span class="fn-sep">·</span>
-      <a href="#vol-dao">目标篇</a><span class="fn-sep">·</span>
-      <a href="#vol-fa">边界篇</a><span class="fn-sep">·</span>
-      <a href="#vol-shu">方法篇</a><span class="fn-sep">·</span>
-      <a href="#vol-qi">兜底篇</a><span class="fn-sep">·</span>
-      <a href="#vol-shi">趋势篇</a><span class="fn-sep">·</span>
-      <a href="#vol-apx">附录</a>
+{% for v in volumes if v.id != 'apx' %}
+      <a href="#vol-{{ v.id }}">{{ v.short }}</a><span class="fn-sep">·</span>
+{% endfor %}
+      <a href="#vol-apx">{{ vol_meta['apx'].short }}</a>
     </nav>
   </footer>
   <div class="page-foot" data-pf="pg-apx"></div>

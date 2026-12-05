@@ -19,7 +19,6 @@
       e.target.classList.remove('entering');
     }
   });
-  var KEY = 'harness:page';
   var cur = 0;            // 当前页下标
   var continuous = false; // 连续视图开着（搜索中 / ?view=all）
   /* 进入连续视图时正在看的那一页。等搜索过滤完成、版面稳定后由
@@ -36,18 +35,20 @@
     /* 切页时先点亮当前页的第一条；随后 sidebar.js 按页内滚动位置
        更新到具体小节，连续视图也走同一套滚动判定。 */
     syncSidebar();
-    persist();
     /* 切页后进度条要立刻跟上（切页本身不产生 scroll 事件） */
     window.dispatchEvent(new Event('scroll'));
   }
 
-  function persist() {
-    /* 连续视图（搜索中）不写也不删：读到的是当前页的位置，
-       搜完回到这一页才对。删掉就等于「搜一次就丢了阅读位置」。 */
-    if (continuous) return;
+  /* 立刻回到文档顶。
+     必须 instant：html{scroll-behavior:smooth} 会把 window.scrollTo(0, 0)
+     变成动画——新页比旧页高时，浏览器先按旧 scrollY 摆位（不夹），
+     再花半秒从那个不相干的位置滚回页首（实测 dao→fa：1500 → 0）。 */
+  function scrollTopNow() {
     try {
-      localStorage.setItem(KEY, pages[cur].getAttribute('data-page'));
-    } catch (e) {}
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (err) {
+      window.scrollTo(0, 0);
+    }
   }
 
   function show(i, opts) {
@@ -58,15 +59,9 @@
     cur = i;
     apply();
     /* 切页即回到页首：分页的意义就是「每页从干净的一屏开始」。
-       必须 instant：html{scroll-behavior:smooth} 会把 window.scrollTo(0, 0)
-       变成动画——新页比旧页高时，浏览器先按旧 scrollY 摆位（不夹），
-       再花半秒从那个不相干的位置滚回页首（实测 dao→fa：1500 → 0）。 */
+       落点由 scrollTopNow() 负责（必须 instant 的原因见那里）。 */
     if (changed && !(opts && opts.keepScroll)) {
-      try {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      } catch (err) {
-        window.scrollTo(0, 0);
-      }
+      scrollTopNow();
     }
     /* 切页落位提示：给刚亮起的页挂一个一次性入场类，CSS 播一段
        短促的淡入（仅 opacity，不用 transform——transform 会让页内的
@@ -142,8 +137,11 @@
       var on = lit && links[i].getAttribute('data-page') === curPage;
       if (on) lit = false;   // 只亮第一条
       links[i].classList.toggle('on', on);
-      if (on) links[i].setAttribute('aria-current', 'page');
-      else links[i].removeAttribute('aria-current');
+      /* 这里不写 aria-current：apply() 随后派发的合成 scroll 会让
+         sidebar.js 在下一帧按滚动位置重算一遍，那时它给当前小节写
+         "location"、把其余条目上的标记全清掉——在这里写 "page" 必然被
+         覆盖，是一行永远不生效的代码。页级语义由卷头（.nav-volhead）
+         的 aria-current="page" 承担，条目级语义归 sidebar.js。 */
     }
     for (var j = 0; j < heads.length; j++) {
       var hon = !continuous && heads[j].getAttribute('data-page') === curPage;
@@ -169,11 +167,26 @@
     if (t && t.closest && t.closest('.formula, pre, code')) return;
     if (t && t.isContentEditable) return;
     if (continuous) return;
-    if (e.key === 'ArrowLeft') { show(cur - 1); }
-    else if (e.key === 'ArrowRight') { show(cur + 1); }
-    else if (e.key === 'Home') { e.preventDefault(); show(0); }
-    else if (e.key === 'End') { e.preventDefault(); show(pages.length - 1); }
+    if (e.key === 'ArrowLeft') { flip(cur - 1); }
+    else if (e.key === 'ArrowRight') { flip(cur + 1); }
+    /* 已经在首页 / 末页时 Home / End 不拦：preventDefault 之后 show() 发现
+       页面没换就不滚，Home / End 在这两页成了哑键（页脚却写着「Home/End
+       首末页」）。不拦时浏览器按原生行为滚到当前页的顶 / 底。 */
+    else if (e.key === 'Home') { if (cur !== 0) { e.preventDefault(); flip(0); } }
+    else if (e.key === 'End') { if (cur !== pages.length - 1) { e.preventDefault(); flip(pages.length - 1); } }
   });
+
+  /* 键盘翻页：切页后把焦点交给新页的标题。
+     焦点原先落在 body 上：读屏器不知道换了页，Tab 也从文档最前面重新开始。
+     滚轮 / 触屏翻页不走这里——鼠标用户不需要焦点跟着跑。 */
+  function flip(i) {
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    if (i === cur) return;
+    show(i);
+    var pg = pages[cur];
+    var h = pg ? pg.querySelector('.vol-head h2, .hero h1') : null;
+    if (h) focusLanding(h);
+  }
 
   /* ---- 连续滚轮：页底续滚 = 下一页，页顶续滚 = 上一页 ----
      分页把文档切成一页一屏后，滚轮滚到页边界就「哑火」——想读下一卷
@@ -469,7 +482,19 @@
      语义，动画是反馈。 */
   function openFromHash(byUser, firstLoad) {
     var id = (location.hash || '').slice(1);
-    if (!id) return;
+    if (!id) {
+      /* 链接不带 #：回到全站最上面（序页 + 文档顶），不接着上次读。
+         搜索开着时先清搜索——否则过滤后的内容配上分页，会跳到一片空白。
+         只是 ?view=all 的连续阅读则保持连续，不因为地址栏少了 # 就被
+         切回单页模式。 */
+      var searching0 = !!(window.__search && window.__search.isActive
+                          && window.__search.isActive());
+      if (continuous && searching0 && window.__search.clear) {
+        window.__search.clear({ keepFocus: true });
+      }
+      if (!continuous || searching0) show(0);
+      return;
+    }
     var el = document.getElementById(id);
     if (!el) return;
     /* 搜索中点了带锚点的链接：先清搜索。搜索开着时其他页是「被过滤」
@@ -478,7 +503,12 @@
        continuous，同卷目标会掉进「既没切页、也不重滚」的分支，清完搜索
        后目标仍在屏外。 */
     var wasContinuous = continuous;
-    if (continuous && window.__search && window.__search.clear) {
+    /* ?view=all 的连续视图没有搜索过滤：所有页本来就显示着，跳锚点只需
+       滚过去，不必退出连续视图。搜索中则必须先 clear——它会还原全部块并
+       同步退出连续视图，否则目标可能还被过滤着。 */
+    var searching = !!(window.__search && window.__search.isActive
+                       && window.__search.isActive());
+    if (continuous && searching && window.__search.clear) {
       window.__search.clear({ keepFocus: true });
     }
     var sec = el.closest ? el.closest('.page[data-page]') : null;
@@ -493,7 +523,9 @@
        不夹它，smooth 会从那个不相干的位置滑到落点（与 show() 同一问题）。
        同一页内的跳转保持 smooth——那里才有「从哪来」的语义。 */
     var pageChanged = i !== cur;
-    if (wasContinuous || continuous || pageChanged || firstLoad) {
+    if (wasContinuous && !searching && !firstLoad) {
+      afterNativeAnchorScroll(function () { scrollToAnchor(el); });
+    } else if (wasContinuous || continuous || pageChanged || firstLoad) {
       continuous = false;
       cur = i;
       apply();
@@ -540,9 +572,10 @@
 
   /* 浏览器的滚动恢复（前进 / 后退 / 刷新把 scrollY 摆回「旧布局的同一
      数值」）在分页站上必落错位：恢复值是按上次会话的文档算的，这里
-     刷新后只显示一页，位置全错——「回到上次所在页」由 localStorage
-     的 harness:page 负责，滚动位置一律归零重读。设 manual 关掉它，
-     首载带 # 的落位交给 openFromHash 的 instant 定锚（见上）。 */
+     刷新后只显示一页，位置全错。设 manual 关掉它，滚动位置一律归零重读；
+     首载带 # 的落位交给 openFromHash 的 instant 定锚（见上），不带 # 的
+     由初始化末尾的 scrollTopNow() 显式回到文档顶——manual 是标准行为，
+     不认它的内核（部分国内浏览器）也有一道兜底。 */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   /* ---- 每页页脚导航：下一站（卷名 + 一句提要） ---- */
@@ -598,14 +631,16 @@
     show(i);
   });
 
-  /* ---- 初始页：URL 锚点 > localStorage > 第一页 ---- */
-  var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
-  var si = saved ? pageIdxById(saved) : -1;
-  if (si >= 0) cur = si;
-  /* 先应用一次分页状态，再由 openFromHash(..., true) 处理首载 hash 定锚；
-     这样无 hash、hash 无效和目标就在当前页时，初始状态都一致。 */
+  /* ---- 初始页：URL 锚点 > 第一页 ----
+     不带 # 的链接一律从全站最上面开始：这里不读任何「上次读到哪」的
+     记录——早先会把上次的卷存进 localStorage（harness:page），下次
+     打开站点直接落在那一卷。地址栏里没有锚点就是「从头看」，读者
+     要接着读，点的会是带 # 的那条链接。 */
   apply();
-  if (location.hash) openFromHash(false, true);
+  if (location.hash) {
+    openFromHash(false, true);
+  } else {
+    scrollTopNow();
+  }
   if (/[?&]view=all/.test(location.search)) setContinuous(true);
 })();

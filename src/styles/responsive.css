@@ -8,6 +8,11 @@
 @media (max-width: 1020px){
   .sidebar{
     position:fixed;left:0;top:var(--topbar-h);z-index:95;
+    /* 桌面侧栏的高度是 calc(100vh - 顶栏)，抽屉沿用。手机浏览器的地址栏
+       会伸缩，100vh 是地址栏收起时的高度：抽屉底边落在可见区域之下，
+       最后几条目录和底部留白压在地址栏后面。dvh 跟着可见区域走；
+       不认 dvh 的内核忽略这行，退回 100vh。 */
+    height:calc(100dvh - var(--topbar-h));
     transform:translateX(-105%);
     /* 关着的抽屉不能只靠位移移出屏幕：它仍在无障碍树里，
        键盘 Tab 会掉进一个看不见的目录。visibility 让它真正退出。 */

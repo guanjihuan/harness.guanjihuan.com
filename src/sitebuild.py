@@ -290,9 +290,11 @@ def build():
                 # 分隔符放在后一个词前面，与该词同组换行：行尾不会留下
                 # 孤零零的「·」，行首也不会只有分隔符。
                 if wi > 0 and wi - 1 < len(seps):
-                    item += '<i class="hs">%s</i>' % seps[wi - 1]
+                    item += '<i class="hs">%s</i>' % escape(seps[wi - 1])
+                # 词来自 site.yaml 的 h1，要进 HTML：一律转义，
+                # 免得标题里出现 & 或 < 时把标签结构撑破。
                 item += ('<i class="hw" style="--hc:var(--vol-%s)">%s</i>'
-                         % (vol_ids[wi], word))
+                         % (vol_ids[wi], escape(word)))
                 spans.append('<span class="hitem">%s</span>' % item)
             site['hero']['h1_spans'] = ''.join(spans)
 
@@ -470,6 +472,9 @@ def build():
         'volumes': volumes,
         'by_id': by_id,
         'appendix': appendix,
+        # 卷 id → 卷定义：附录分组标题与页脚导航按它派生，
+        # 模板里不再各抄一份「目标/边界/方法/兜底/趋势」的对照表。
+        'vol_meta': {v['id']: v for v in volumes},
         'idx_vols': idx_vols,
         'total': total,
         'vol_count': vol_count,

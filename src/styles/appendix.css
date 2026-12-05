@@ -21,8 +21,8 @@
    分隔线，首排让位。（单列后首排只有一条，补齐规则不再分层。） */
 .grp-h + .qcard{border-top-color:transparent}
 .grp-h + .qcard:hover{border-top-color:transparent}
-.qcard{display:flex;flex-direction:column;cursor:pointer}
 .qcard{
+  display:flex;flex-direction:column;cursor:pointer;
   border-top:1px solid var(--hairline);
   /* 附录四组（金句/术语/提示词/出处）条目的上下留白统一为一组值：
      上 24 / 下 22（降密轮 20/18→+4）。附录是查询区，条目密度本可以高；
@@ -32,7 +32,8 @@
   transition:border-color .18s;
 }
 .qcard:hover{border-top-color:color-mix(in srgb,var(--qc) 45%,transparent)}
-.qcard:focus-visible,.pl-item:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* 整卡是可点击的 div，但没有 tabindex，键盘走不到它；复制由卡内的
+   .act 按钮承担，焦点样式在按钮上（全局 :focus-visible 也仍生效）。 */
 .qcard .qmark{
   position:absolute;top:8px;right:0;font-size:34px;line-height:1;
   color:color-mix(in srgb,var(--qc) 16%,transparent);font-weight:800;

@@ -7,7 +7,6 @@ import asyncio
 import os
 import sys
 
-from playwright.async_api import async_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
@@ -20,11 +19,9 @@ setup()
 
 
 async def main():
-    httpd, base = serve.start()
-    try:
-        await run(base)
-    finally:
-        httpd.shutdown()
+    # 退出码必须传出去：verify.py 只看退出码判闸门是否拦下。
+    async with serve.session() as (b, base):
+        return await run(b, base)
 
 
 def cur_page(pg):
@@ -44,6 +41,7 @@ async def run_touch(browser, base):
         has_touch=True, is_mobile=True, device_scale_factor=2)
     try:
         pg = await ctx.new_page()
+        await serve.stub_stats(pg)
         await pg.goto(base + '/index.html', wait_until='load')
         await pg.wait_for_timeout(300)
         cdp = await ctx.new_cdp_session(pg)
@@ -194,171 +192,168 @@ async def run_touch(browser, base):
     return ok
 
 
-async def run(base):
+async def run(b, base):
     ok = True
-    async with async_playwright() as p:
-        b = await p.chromium.launch()
-        pg = await b.new_page(viewport={'width': 1440, 'height': 900})
-        await pg.goto(base + '/index.html', wait_until='load')
-        await pg.wait_for_timeout(300)
+    pg = await serve.new_page(b, viewport={'width': 1440, 'height': 900})
+    await pg.goto(base + '/index.html', wait_until='load')
+    await pg.wait_for_timeout(300)
 
-        async def wheel(y, n=1, gap=60):
-            """发送 n 次 deltaY=y 的滚轮事件（默认间隔 60ms，模拟连续滚动）"""
-            for _ in range(n):
-                await pg.mouse.wheel(0, y)
-                await pg.wait_for_timeout(gap)
+    async def wheel(y, n=1, gap=60):
+        """发送 n 次 deltaY=y 的滚轮事件（默认间隔 60ms，模拟连续滚动）"""
+        for _ in range(n):
+            await pg.mouse.wheel(0, y)
+            await pg.wait_for_timeout(gap)
 
-        # --- 1. 页中间滚动不翻页 ---
-        await pg.evaluate("window.scrollTo(0, 400)")
-        await wheel(300)
+    # --- 1. 页中间滚动不翻页 ---
+    await pg.evaluate("window.scrollTo(0, 400)")
+    await wheel(300)
+    r = await cur_page(pg)
+    print('页中间下滚 →', r, '(期望 pg-hero)')
+    ok &= (r == 'pg-hero')
+
+    # --- 2. 滚到页底，继续下滚一格（100px）不翻，两格翻 ---
+    await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    await pg.wait_for_timeout(100)
+    await wheel(100, 1)
+    r = await cur_page(pg)
+    print('页底 + 1 格(100px) →', r, '(期望 pg-hero：一格不翻)')
+    ok &= (r == 'pg-hero')
+
+    await wheel(120, 1)
+    r = await cur_page(pg)
+    print('页底 + 再 1 格(累计220) →', r, '(期望 pg-vol-dao)')
+    ok &= (r == 'pg-vol-dao')
+
+    # --- 3. 翻页后落在新页顶 ---
+    y = await pg.evaluate("window.scrollY")
+    print('翻页后 scrollY =', y, '(期望 0)')
+    ok &= (y == 0)
+
+    # --- 4. 触控板惯性尾巴（2 秒事件流）最多翻一页 ---
+    await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    await pg.wait_for_timeout(50)
+    await wheel(150, 20)  # 密集滚 2 秒：同一手势，惯性尾巴
+    r = await cur_page(pg)
+    print('惯性尾巴狂滚 2s →', r, '(期望只翻一页：pg-vol-fa)')
+    ok &= (r == 'pg-vol-fa')
+
+    # --- 5. 连续下滚走完全站 ---
+    for _ in range(200):
         r = await cur_page(pg)
-        print('页中间下滚 →', r, '(期望 pg-hero)')
-        ok &= (r == 'pg-hero')
-
-        # --- 2. 滚到页底，继续下滚一格（100px）不翻，两格翻 ---
+        if r == 'pg-apx':
+            break
         await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
-        await pg.wait_for_timeout(100)
-        await wheel(100, 1)
+        await pg.wait_for_timeout(120)
+        await wheel(140, 2)
+        await pg.wait_for_timeout(700)   # 越过 600ms 冷却
+    r = await cur_page(pg)
+    print('连滚到底 →', r, '(期望 pg-apx)')
+    ok &= (r == 'pg-apx')
+
+    # --- 6. 页顶续滚 = 上一页，落点在上一页底部 ---
+    await pg.evaluate("window.scrollTo(0, 0)")
+    await pg.wait_for_timeout(700)
+    await wheel(-140, 2)
+    await pg.wait_for_timeout(200)
+    r = await cur_page(pg)
+    y = await pg.evaluate("""() => {
+        const h = document.documentElement;
+        return Math.round(window.scrollY - (h.scrollHeight - h.clientHeight));
+    }""")
+    print('页顶续滚上翻 →', r, '(期望 pg-vol-shi)，距该页底', y, 'px (期望 ≈0)')
+    ok &= (r == 'pg-vol-shi' and abs(y) < 4)
+
+    # --- 6b. 已在第一页：页顶续上滚不翻页、不报错（y 保持 0 附近）---
+    for _ in range(20):
         r = await cur_page(pg)
-        print('页底 + 1 格(100px) →', r, '(期望 pg-hero：一格不翻)')
-        ok &= (r == 'pg-hero')
-
-        await wheel(120, 1)
-        r = await cur_page(pg)
-        print('页底 + 再 1 格(累计220) →', r, '(期望 pg-vol-dao)')
-        ok &= (r == 'pg-vol-dao')
-
-        # --- 3. 翻页后落在新页顶 ---
-        y = await pg.evaluate("window.scrollY")
-        print('翻页后 scrollY =', y, '(期望 0)')
-        ok &= (y == 0)
-
-        # --- 4. 触控板惯性尾巴（2 秒事件流）最多翻一页 ---
-        await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
-        await pg.wait_for_timeout(50)
-        await wheel(150, 20)  # 密集滚 2 秒：同一手势，惯性尾巴
-        r = await cur_page(pg)
-        print('惯性尾巴狂滚 2s →', r, '(期望只翻一页：pg-vol-fa)')
-        ok &= (r == 'pg-vol-fa')
-
-        # --- 5. 连续下滚走完全站 ---
-        for _ in range(200):
-            r = await cur_page(pg)
-            if r == 'pg-apx':
-                break
-            await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
-            await pg.wait_for_timeout(120)
-            await wheel(140, 2)
-            await pg.wait_for_timeout(700)   # 越过 600ms 冷却
-        r = await cur_page(pg)
-        print('连滚到底 →', r, '(期望 pg-apx)')
-        ok &= (r == 'pg-apx')
-
-        # --- 6. 页顶续滚 = 上一页，落点在上一页底部 ---
+        if r == 'pg-hero':
+            break
         await pg.evaluate("window.scrollTo(0, 0)")
         await pg.wait_for_timeout(700)
         await wheel(-140, 2)
-        await pg.wait_for_timeout(200)
-        r = await cur_page(pg)
-        y = await pg.evaluate("""() => {
-            const h = document.documentElement;
-            return Math.round(window.scrollY - (h.scrollHeight - h.clientHeight));
-        }""")
-        print('页顶续滚上翻 →', r, '(期望 pg-vol-shi)，距该页底', y, 'px (期望 ≈0)')
-        ok &= (r == 'pg-vol-shi' and abs(y) < 4)
-
-        # --- 6b. 已在第一页：页顶续上滚不翻页、不报错（y 保持 0 附近）---
-        for _ in range(20):
-            r = await cur_page(pg)
-            if r == 'pg-hero':
-                break
-            await pg.evaluate("window.scrollTo(0, 0)")
-            await pg.wait_for_timeout(700)
-            await wheel(-140, 2)
-            await pg.wait_for_timeout(700)
-        await pg.evaluate("window.scrollTo(0, 0)")
-        await pg.wait_for_timeout(800)
-        await wheel(-140, 4)
-        await pg.wait_for_timeout(200)
-        r = await cur_page(pg)
-        y = await pg.evaluate("window.scrollY")
-        print('第一页页顶续上滚 →', r, 'y =', y, '(期望 pg-hero、y=0：无处可翻)')
-        ok &= (r == 'pg-hero' and y == 0)
-
-        # --- 7. 搜索开启（连续视图）滚轮不翻页 ---
-        # 搜索词从产物现场取（卡片标题的连续中文片段），不写死——
-        # 写死的词会在改稿后测错东西却仍显示通过。
-        term = await pg.evaluate("""() => {
-            const el = document.querySelector('.card .tt h4');
-            if (!el) return '';
-            const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
-            let n;
-            while (n = w.nextNode()) {
-                const m = (n.textContent || '').match(/[一-鿿]{3,}/);
-                if (m) return m[0];
-            }
-            return '';
-        }""")
-        await pg.fill('#searchInput', term)
-        await pg.wait_for_timeout(500)
-        before = await cur_page(pg)
-        await wheel(300, 3)
-        r = await cur_page(pg)
-        body_paged = await pg.evaluate("document.body.classList.contains('paged')")
-        print('搜索中滚动 →', r, '(期望不变：', before, ')；paged =', body_paged)
-        ok &= (r == before and not body_paged)
-
-        # --- 8. 清搜索回到原页，滚轮恢复 ---
-        await pg.click('#sClear')
-        await pg.wait_for_timeout(300)
-        body_paged = await pg.evaluate("document.body.classList.contains('paged')")
-        r = await cur_page(pg)
-        print('清搜索后 →', r, 'paged =', body_paged, '(期望回到搜索前页', before, '、分页恢复)')
-        ok &= (body_paged and r == before)
-
-        # --- 9. 末页页底续下滚：无事发生 ---
-        await pg.evaluate("location.hash='#pg-apx'")
-        await pg.wait_for_timeout(400)
-        await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
-        await pg.wait_for_timeout(800)
-        await wheel(150, 4)
-        await pg.wait_for_timeout(200)
-        r = await cur_page(pg)
-        print('末页页底续下滚 →', r, '(期望 pg-apx：无处可翻)')
-        ok &= (r == 'pg-apx')
-
-        # --- 10. 反向滚动打断累计：下滚一格、上滚一格、再下滚一格——不翻 ---
-        await pg.evaluate("location.hash='#pg-vol-dao'")
-        await pg.wait_for_timeout(400)
-        await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
-        await pg.wait_for_timeout(2300)   # 让旧累计作废
-        await wheel(120, 1, 50)
-        await wheel(-120, 1, 50)
-        await wheel(120, 1, 50)
-        await pg.wait_for_timeout(200)
-        r = await cur_page(pg)
-        print('反向打断后单格 →', r, '(期望 pg-vol-dao：累计被反向清零)')
-        ok &= (r == 'pg-vol-dao')
-
-        # --- 11. 侧栏上滚不翻页：侧栏滚到头继续滚，主文档不动 ---
-        await pg.evaluate("document.querySelector('.sidebar').scrollTop = 1e9")
-        await pg.wait_for_timeout(100)
-        await pg.evaluate("window.scrollTo(0, 0)")
         await pg.wait_for_timeout(700)
-        before = await cur_page(pg)
-        # 把滚轮事件派发到侧栏元素上
-        await pg.evaluate("""() => {
-            const sb = document.querySelector('.sidebar');
-            for (let i = 0; i < 3; i++)
-                sb.dispatchEvent(new WheelEvent('wheel', {deltaY: 200, bubbles: true}));
-        }""")
-        await pg.wait_for_timeout(300)
-        r = await cur_page(pg)
-        print('侧栏滚到头续滚 →', r, '(期望不变：', before, ')')
-        ok &= (r == before)
+    await pg.evaluate("window.scrollTo(0, 0)")
+    await pg.wait_for_timeout(800)
+    await wheel(-140, 4)
+    await pg.wait_for_timeout(200)
+    r = await cur_page(pg)
+    y = await pg.evaluate("window.scrollY")
+    print('第一页页顶续上滚 →', r, 'y =', y, '(期望 pg-hero、y=0：无处可翻)')
+    ok &= (r == 'pg-hero' and y == 0)
 
-        ok &= await run_touch(b, base)
-        await b.close()
+    # --- 7. 搜索开启（连续视图）滚轮不翻页 ---
+    # 搜索词从产物现场取（卡片标题的连续中文片段），不写死——
+    # 写死的词会在改稿后测错东西却仍显示通过。
+    term = await pg.evaluate("""() => {
+        const el = document.querySelector('.card .tt h4');
+        if (!el) return '';
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        let n;
+        while (n = w.nextNode()) {
+            const m = (n.textContent || '').match(/[一-鿿]{3,}/);
+            if (m) return m[0];
+        }
+        return '';
+    }""")
+    await pg.fill('#searchInput', term)
+    await pg.wait_for_timeout(500)
+    before = await cur_page(pg)
+    await wheel(300, 3)
+    r = await cur_page(pg)
+    body_paged = await pg.evaluate("document.body.classList.contains('paged')")
+    print('搜索中滚动 →', r, '(期望不变：', before, ')；paged =', body_paged)
+    ok &= (r == before and not body_paged)
+
+    # --- 8. 清搜索回到原页，滚轮恢复 ---
+    await pg.click('#sClear')
+    await pg.wait_for_timeout(300)
+    body_paged = await pg.evaluate("document.body.classList.contains('paged')")
+    r = await cur_page(pg)
+    print('清搜索后 →', r, 'paged =', body_paged, '(期望回到搜索前页', before, '、分页恢复)')
+    ok &= (body_paged and r == before)
+
+    # --- 9. 末页页底续下滚：无事发生 ---
+    await pg.evaluate("location.hash='#pg-apx'")
+    await pg.wait_for_timeout(400)
+    await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    await pg.wait_for_timeout(800)
+    await wheel(150, 4)
+    await pg.wait_for_timeout(200)
+    r = await cur_page(pg)
+    print('末页页底续下滚 →', r, '(期望 pg-apx：无处可翻)')
+    ok &= (r == 'pg-apx')
+
+    # --- 10. 反向滚动打断累计：下滚一格、上滚一格、再下滚一格——不翻 ---
+    await pg.evaluate("location.hash='#pg-vol-dao'")
+    await pg.wait_for_timeout(400)
+    await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    await pg.wait_for_timeout(2300)   # 让旧累计作废
+    await wheel(120, 1, 50)
+    await wheel(-120, 1, 50)
+    await wheel(120, 1, 50)
+    await pg.wait_for_timeout(200)
+    r = await cur_page(pg)
+    print('反向打断后单格 →', r, '(期望 pg-vol-dao：累计被反向清零)')
+    ok &= (r == 'pg-vol-dao')
+
+    # --- 11. 侧栏上滚不翻页：侧栏滚到头继续滚，主文档不动 ---
+    await pg.evaluate("document.querySelector('.sidebar').scrollTop = 1e9")
+    await pg.wait_for_timeout(100)
+    await pg.evaluate("window.scrollTo(0, 0)")
+    await pg.wait_for_timeout(700)
+    before = await cur_page(pg)
+    # 把滚轮事件派发到侧栏元素上
+    await pg.evaluate("""() => {
+        const sb = document.querySelector('.sidebar');
+        for (let i = 0; i < 3; i++)
+            sb.dispatchEvent(new WheelEvent('wheel', {deltaY: 200, bubbles: true}));
+    }""")
+    await pg.wait_for_timeout(300)
+    r = await cur_page(pg)
+    print('侧栏滚到头续滚 →', r, '(期望不变：', before, ')')
+    ok &= (r == before)
+
+    ok &= await run_touch(b, base)
     print()
     print('边界翻页审计：' + ('全部通过 ✓' if ok else '有失败项 ✗'))
     return 0 if ok else 1
