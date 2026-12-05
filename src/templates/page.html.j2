@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ site.meta.lang }}">
+<html lang="{{ site.meta.lang }}"{% if L.bilingual %} class="bilingual"{% endif %}>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,7 +34,7 @@
   "description": {{ site.meta.description | tojson }},
   "author": { "@type": "Person", "name": {{ site.meta.author | tojson }}{% if site.meta.author_en %},
               "alternateName": {{ site.meta.author_en | tojson }}{% endif %} },
-  "inLanguage": {{ site.meta.lang | tojson }},
+  "inLanguage": {{ (site.meta.in_language or site.meta.lang) | tojson }},
   "about": {{ about | tojson }}{% if site.meta.og_url %},
   "url": {{ site.meta.og_url | tojson }},
   "mainEntityOfPage": {{ site.meta.og_url | tojson }},
@@ -71,7 +71,7 @@ window.UI={{ ui_json | safe }};
    [hidden] 一并覆盖（pager.css 的 .page[hidden] 特异性更高） */
 .searchbox{display:none!important}
 .page, .page[hidden]{display:block!important}
-.page-foot,.kbhint{display:none!important}
+.page-foot,.kbhint,.dock{display:none!important}
 /* 主题钮没有脚本就是死的，收掉。 */
 #themeBtn{display:none!important}
 @media (max-width:1020px){
@@ -110,15 +110,22 @@ window.UI={{ ui_json | safe }};
     </a>
   </div>
   <div class="actions">
-    <div class="searchbox">
-      <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="searchInput" placeholder="{{ ui.search_placeholder }}" autocomplete="off" aria-label="{{ ui.search_label }}" />
-      <kbd>/</kbd>
-      <button class="sclear" id="sClear" type="button" title="{{ ui.search_clear }}" aria-label="{{ ui.search_clear_label }}">✕</button>
-      <span class="sres" id="sRes" aria-live="polite"></span>
+    <div class="searchbox" id="searchBox">
+      <button class="icon-btn search-toggle" id="searchToggle" type="button" title="{{ ui.search_open }}" aria-label="{{ ui.search_open }}" aria-expanded="false" aria-controls="searchPanel">
+        <svg class="search-toggle-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <svg class="search-toggle-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="search-panel" id="searchPanel">
+        <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="searchInput" placeholder="{{ ui.search_placeholder }}" autocomplete="off" aria-label="{{ ui.search_label }}" />
+        <kbd>/</kbd>
+        <button class="sclear" id="sClear" type="button" title="{{ ui.search_clear }}" aria-label="{{ ui.search_clear_label }}">✕</button>
+        <span class="sres" id="sRes" aria-live="polite"></span>
+      </div>
     </div>
-    <!-- 语言切换：指向另一版页面；i18n.js 把当前锚点与 ?view=all 带到对面 -->
-    <a class="icon-btn lang-toggle" id="langToggle" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}" hreflang="{{ alt.lang }}" title="{{ ui.lang_switch_title }}" aria-label="{{ ui.lang_switch_label }}">{{ alt.label }}</a>
+    <!-- 语言切换：一个按钮循环切换（中文 → 中文/EN → EN → 中文），按钮上写的是
+         下一档；i18n.js 把当前锚点与 ?view=all 带到下一档 -->
+    <a class="icon-btn lang-toggle" id="langToggle" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}"{% if alt.hreflang %} hreflang="{{ alt.hreflang }}"{% endif %} title="{{ ui['lang_to_' ~ alt.key] }}" aria-label="{{ ui['lang_to_' ~ alt.key] }}">{{ alt.label }}</a>
     <button class="icon-btn" id="themeBtn" title="{{ ui.theme_title }}" aria-label="{{ ui.theme_label }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
     </button>
@@ -130,20 +137,20 @@ window.UI={{ ui_json | safe }};
 <!-- ============ 侧栏 ============ -->
 <nav class="sidebar" id="sidebar" aria-label="{{ ui.toc }}">
   <div class="nav-title" aria-hidden="true"><span>{{ ui.toc }}</span>{% if ui.toc_en %}<small>{{ ui.toc_en }}</small>{% endif %}</div>
-  <!-- 窄屏（≤360px）顶栏放不下语言钮：那一档由抽屉里的这一枚承担 -->
-  <a class="lang-drawer" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}" hreflang="{{ alt.lang }}">{{ ui.lang_switch_label }}</a>
+  <!-- 窄屏顶栏放不下语言钮：那一档由抽屉里的这一枚承担 -->
+  <a class="lang-drawer" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}"{% if alt.hreflang %} hreflang="{{ alt.hreflang }}"{% endif %}>{{ ui['lang_to_' ~ alt.key] }}</a>
   <div class="nav-group nav-intro">
-    <a class="nav-volhead" href="#hero" data-page="pg-hero" title="{{ ui.brand_home }}"><span class="chip" style="background:var(--seqbg)">{{ ui.intro_chip }}</span><span class="nv-title">{{ ui.intro_name }}</span><span class="vord">{{ total }}<small>{{ unit(total, 'unit_items') }}</small></span></a>
+    <a class="nav-volhead" href="#hero" data-page="pg-hero" title="{{ ui.brand_home }}"><span class="chip" style="background:var(--seqbg)">{{ ui.intro_chip }}</span><span class="nv-title">{{ bi_ui.intro_name }}</span><span class="vord">{{ total }}<small>{{ unit(total, 'unit_items') }}</small></span></a>
     <ul>
-      <li><a href="#hero" data-page="pg-hero"><span class="no">01</span><span class="nt">{{ ui.core_claim }}</span></a></li>
+      <li><a href="#hero" data-page="pg-hero"><span class="no">01</span><span class="nt">{{ bi_ui.core_claim }}</span></a></li>
       <li><a href="#volmap" data-page="pg-hero"><span class="no">02</span><span class="nt">{{ site.volmap.nav }}</span></a></li>
       <li><a href="#howto" data-page="pg-hero"><span class="no">03</span><span class="nt">{{ site.howto.nav }}</span></a></li>
-      <li><a href="#index" data-page="pg-hero"><span class="no">04</span><span class="nt">{{ ui.index_title }}</span><span class="nitem-count">{{ total }}</span></a></li>
+      <li><a href="#index" data-page="pg-hero"><span class="no">04</span><span class="nt">{{ bi_ui.index_title }}</span><span class="nitem-count">{{ total }}</span></a></li>
     </ul>
   </div>
 {% for g in site.sidebar if g.group %}
   <div class="nav-group" data-volgroup="{{ g.id }}">
-    <a class="nav-volhead" href="{{ g.head_href }}" data-page="{{ g.page }}" title="{{ ui.jump_to }} {{ g.title }}{% if g.q %}{{ ui.title_sep }}{{ g.q }}{% endif %}"><span class="chip" style="background:var(--volbg-{{ g.id }})">{{ g.glyph }}</span><span class="nv-title">{{ g.title }}</span><span class="vord">{{ g.count }}<small>{{ g.unit }}</small></span></a>
+    <a class="nav-volhead" href="{{ g.head_href }}" data-page="{{ g.page }}" title="{{ ui.jump_to }} {{ g.title | plain }}{% if g.q %}{{ ui.title_sep }}{{ g.q | plain }}{% endif %}"><span class="chip" style="background:var(--volbg-{{ g.id }})">{{ g.glyph }}</span><span class="nv-title">{{ g.title }}</span><span class="vord">{{ g.count }}<small>{{ g.unit }}</small></span></a>
     <ul>
 {% for it in g['items'] %}
       <li><a href="{{ it.href }}" data-page="{{ it.page or '' }}" style="--nc:var(--vol-{{ g.id }})"{% if it.desc %} title="{{ it.desc | plain }}"{% endif %}><span class="no">{{ it.no }}</span><span class="nt">{{ it.text }}</span><span class="nitem-count">{{ it.count }}</span></a></li>
@@ -172,10 +179,20 @@ window.UI={{ ui_json | safe }};
 </main>
 </div>
 
-<!-- 回到顶部：置于主栏之外，避免主栏的包含块上下文影响其固定定位 -->
-<button class="backtop" id="backTop" title="{{ ui.back_top }}" aria-label="{{ ui.back_top }}">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-</button>
+<!-- 右下角 Dock：上一页 / 回到顶部 / 下一页。置于主栏之外，避免主栏的包含块
+     上下文影响其固定定位。Dock 常驻屏幕，不随滚动显隐；翻页两格只在连续
+     视图（搜索 / ?view=all）下收起，目标页与首末页的禁用态由 pager.js 同步。 -->
+<div class="dock" id="dock" role="group" aria-label="{{ ui.dock_label }}">
+  <button class="dock-btn dock-pg" id="dockPrev" type="button" title="{{ ui.dock_prev }}" aria-label="{{ ui.dock_prev }}" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+  </button>
+  <button class="dock-btn" id="backTop" type="button" title="{{ ui.back_top }}" aria-label="{{ ui.back_top }}" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+  <button class="dock-btn dock-pg" id="dockNext" type="button" title="{{ ui.dock_next }}" aria-label="{{ ui.dock_next }}" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</div>
 
 <!-- 翻页提示（分页模式）：滚到页边界续滚 / 方向键都能翻页 -->
 <div class="kbhint" aria-hidden="true">{{ ui.kbhint }} · <kbd>←</kbd><kbd>→</kbd></div>

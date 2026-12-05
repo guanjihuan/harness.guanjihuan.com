@@ -30,6 +30,7 @@ from derive import EXPECTED_VOL_ORDER, hero_stats, write_atomic
 from render.blocks import md_inline, render_block
 from render.content import load_all_principles, load_yaml, read
 from render.refs import strip_refs
+from render import bilingual
 from render import refs
 from render import reflinks
 
@@ -55,6 +56,9 @@ HEAD_JS = ('i18n.js', 'theme.js')
 # 过去论证层默认 hidden、由折叠按钮展开（VISIBLE_BLOCKS 决定归属）；
 # 现在两层都渲染，归属只决定排版位置——细线之上是主张，之下是论证。
 VISIBLE_BLOCKS = {'core', 'spectrum', 'formula', 'ratio', 'steps', 'plan', 'map'}
+# 对照页里只取中文那份的键：计数单位（「8 条」）两版的数字一样，译出来
+# 只是多印一行。
+ZH_ONLY = {'unit', 'unit_one'}
 
 
 def _icon_uri():
@@ -98,8 +102,9 @@ def sync_dist(html, lang=i18n.DEFAULT_LANG):
     404，因此缺任一资产都应让构建失败，而不是生成不完整的发布目录。
 
     中文页是 dist/index.html，资产与它同级；英文页是 dist/en/index.html，
-    图标按 ../icon.jpg 引用根目录那一份，分享图用绝对地址，所以英文页
-    不复制资产——上传整个 dist/ 时两边都在。
+    对照页是 dist/zh-en/index.html。两页都在子目录里，图标按 ../icon.jpg
+    引用根目录那一份，分享图用绝对地址，所以它们不复制资产——上传整个
+    dist/ 时两边都在。
     """
     dist = os.path.join(ROOT, 'dist')
     assets = os.path.join(ROOT, 'src', 'assets')
@@ -112,15 +117,19 @@ def sync_dist(html, lang=i18n.DEFAULT_LANG):
     if lang == 'en' and not os.path.isfile(en_og):
         raise FileNotFoundError('英文发布缺少分享图：%s' % en_og)
     write_atomic(os.path.join(ROOT, i18n.config(lang)['out']), html)
-    # 图标由两版共用；只构建英文时也要补上根目录这一份，否则 ../icon.jpg 404。
+    # 图标由各版共用；只构建子目录里的页时也要补上根目录这一份，
+    # 否则 ../icon.jpg 404。
     for name in names:
         _copy_atomic(os.path.join(assets, name), os.path.join(dist, name))
     if lang == i18n.DEFAULT_LANG:
         print('dist/  发布目录已更新：index.html + icon.jpg + og.png')
-    else:
+    elif lang == 'en':
         # 英文页有自己的分享图；HTML 里用绝对地址 /en/og.png。
         _copy_atomic(en_og, os.path.join(dist, 'en', 'og.png'))
         print('dist/en/  发布目录已更新：index.html + og.png（根目录图标已同步）')
+    else:
+        # 对照页的分享图用中文那一张的绝对地址，不另出图。
+        print('dist/zh-en/  发布目录已更新：index.html（根目录图标已同步）')
 
 
 def content_revised(paths='content'):
@@ -182,11 +191,11 @@ def _similar(a, b):
     return lcs >= 0.8 * min(la, lb)
 
 
-def build(lang=i18n.DEFAULT_LANG):
-    """渲染一版页面：中文（缺省）→ dist/index.html，英文 → dist/en/index.html。
+def prepare(lang):
+    """派生一版页面的全部数据（渲染上下文），不写文件。
 
-    两版走同一条管线，内容目录与语言口径由 i18n 决定：中文 content/，
-    英文 content/en/；界面文案取自 content/ui.yaml。
+    中文读 content/，英文读 content/en/；界面文案取自 content/ui.yaml。
+    对照页由 build() 把中、英两份上下文配成一份（pair_contexts）。
     """
     cfg = i18n.config(lang)
     ui = i18n.ui_strings(lang)
@@ -331,7 +340,9 @@ def build(lang=i18n.DEFAULT_LANG):
                 item += ('<i class="hw" style="--hc:var(--vol-%s)">%s</i>'
                          % (vol_ids[wi], escape(word)))
                 spans.append('<span class="hitem">%s</span>' % item)
-            site['hero']['h1_spans'] = ''.join(spans)
+            # Markup：它是要原样进 HTML 的片段（模板里 {{ … | safe }}），
+            # 标成受控 HTML 之后，对照页的配对才不会把里面的标签转义掉。
+            site['hero']['h1_spans'] = Markup(''.join(spans))
 
     # ---- 五卷地图（vrows）：整张地图由 volumes.yaml 派生 ----
     # 每行 = 一卷：卷字 / 卷名 / 本卷的问题 / 一句提要 / 条数。
@@ -464,7 +475,8 @@ def build(lang=i18n.DEFAULT_LANG):
             for t in (r.get('tags') or [])
         ]
         if r.get('ru_html'):
-            r['ru_html'] = _bind_ru_sep(r['ru_html'])
+            # Markup：同 h1_spans，这段是手写 HTML，模板里按 safe 输出。
+            r['ru_html'] = Markup(_bind_ru_sep(r['ru_html']))
 
     # ---- 原则总表 ----
     # 总表卷标题分两段：卷名（醒目）与副标题「· 为什么」（弱化），
@@ -511,11 +523,15 @@ def build(lang=i18n.DEFAULT_LANG):
     ctx = {
         'revised': revised,
         'revised_iso': revised_iso,
+        'revised_date': today,
         'icon': _icon_uri(),
-        # 语言相关：界面文案、语言口径、另一版的入口与地址
+        # 语言相关：界面文案、语言口径、三档语言入口
         'ui': ui,
+        # 正文与目录里给人读的字：单语版就是 ui 本身，对照页换成中英
+        # 两行的那份（模板里写作 bi_ui）。
+        'bi_ui': ui,
         'L': cfg,
-        'alt': cfg['alt'],
+        'alt': i18n.lang_next(lang),
         'asset_base': cfg['asset_base'],
         'ui_json': Markup(i18n.ui_json(lang)),
         'about': ui['jsonld_about'].replace('{total}', str(total)),
@@ -532,8 +548,10 @@ def build(lang=i18n.DEFAULT_LANG):
         'total': total,
         'vol_count': vol_count,
         'group_count': group_count,
-        'md_inline': lambda s: Markup(md_inline(s)),
         'render_block': lambda b: Markup(render_block(b)),
+        'unit': unit_text,
+        # 转链表的快照：对照页渲染时要在中英两份之间来回切。
+        'ref_state': reflinks.snapshot(),
         'css': Markup('\n'.join(read('src/styles/' + f).rstrip('\n')
                                 for f in CSS_ORDER)),
         'js': Markup('\n'.join(read('src/scripts/' + f).rstrip('\n')
@@ -541,36 +559,154 @@ def build(lang=i18n.DEFAULT_LANG):
         'theme_js': Markup('\n'.join(read('src/scripts/' + f).rstrip('\n')
                                      for f in HEAD_JS)),
     }
+    return ctx
 
+
+def _render_block_pair(unit, langs):
+    """对照页的一个卡内块：中文一栏、英文一栏（见 render/bilingual.py）。"""
+    def column(blocks, lang):
+        if not blocks:
+            return ''
+        if isinstance(blocks, dict):
+            blocks = [blocks]
+        with langs.use(lang):
+            return ''.join(render_block(b) for b in blocks)
+
+    cols = []
+    for cls, lang, blocks in (('bi-zh', 'zh-CN', unit.zh), ('bi-en', 'en', unit.en)):
+        html = column(blocks, 'zh' if lang == 'zh-CN' else 'en')
+        if html:
+            cols.append('<div class="%s" lang="%s">%s</div>' % (cls, lang, html))
+    return Markup('<div class="bi bi-b">%s</div>' % ''.join(cols))
+
+
+def pair_contexts(zh, en):
+    """把中、英两份上下文合成对照页的一份。
+
+    模板、样式、脚本都只写一套：两版结构相同，逐层配对后同一位置的
+    文字变成一个 Bi（中英两行），模板照常 {{ x }}。界面文案分两份：
+    顶栏、按钮、属性与脚本提示用中文那份（ui），正文与目录里给人读的
+    字用中英两行的那份（bi_ui）。
+    """
+    langs = bilingual.Langs(zh['ref_state'], en['ref_state'])
+    ctx = dict(zh)
+    ctx['L'] = dict(zh['L'], bilingual=True)
+    # 对照页与英文页同在子目录，不能沿用中文上下文的空 asset_base；
+    # 否则 favicon 会指向 zh-en/icon.jpg。
+    ctx['asset_base'] = i18n.config('both')['asset_base']
+    ctx['bi_ui'] = bilingual.pair(zh['ui'], en['ui'])
+    ctx['alt'] = i18n.lang_next('both')
+    ctx['bi_langs'] = langs
+    ctx['render_block'] = lambda unit: _render_block_pair(unit, langs)
+
+    site = bilingual.pair(zh['site'], en['site'], zh_only=ZH_ONLY)
+    # 页头元信息用中文那份：对照页是中文为主、英文并列，描述与分享卡
+    # 只报中文；规范地址指向它自己，分享图沿用中文那一张。
+    meta = dict(zh['site']['meta'])
+    meta['og_url'] = i18n.SITE_URLS['both']
+    meta['og_image'] = i18n.SITE_URLS['zh'] + 'og.png'
+    # JSON-LD 的 inLanguage：这一页两种语言都有
+    meta['in_language'] = ['zh-CN', 'en']
+    site['meta'] = meta
+    ctx['site'] = site
+
+    volumes = bilingual.pair(zh['volumes'], en['volumes'])
+    ctx['volumes'] = volumes
+    ctx['vol_meta'] = {v['id']: v for v in volumes}
+    ctx['by_id'] = {pid: bilingual.pair_principle(p, en['by_id'].get(pid), VISIBLE_BLOCKS)
+                    for pid, p in zh['by_id'].items()}
+    ctx['appendix'] = bilingual.pair(zh['appendix'], en['appendix'])
+    ctx['idx_vols'] = bilingual.pair(zh['idx_vols'], en['idx_vols'])
+
+    # 「内容校订」取两版里较新的那个日期
+    today = max(zh['revised_date'], en['revised_date'])
+    ctx['revised_date'] = today
+    ctx['revised'] = zh['L']['revised'](today)
+    ctx['revised_iso'] = today.isoformat()
+    return ctx
+
+
+def render(ctx):
+    """把一份上下文渲染成整页 HTML。"""
     env = Environment(
         loader=FileSystemLoader(TPL_DIR),
         autoescape=select_autoescape(default=True),
         trim_blocks=True,
         lstrip_blocks=True,
     )
+
     # 自动转义：模板里的纯文本字段（标题、摘要、描述）一律转义，
     # 只有明确是 HTML 的地方（md 渲染、块渲染、附D 的手写 HTML）才标 safe。
-    env.filters['md'] = lambda s: Markup(md_inline(s))
+    def md(s):
+        return Markup(md_inline(s))
+
     # reflink 接收纯文本：先转义，再插入构建器生成的 <a>。
     # 附D 的 body_html 已是受控 HTML，走独立过滤器，避免把既有标签转义掉。
-    env.filters['reflink'] = lambda s: Markup(
-        reflinks.link_refs(str(escape(s or ''))))
-    env.filters['reflink_html'] = lambda s: Markup(reflinks.link_refs(s or ''))
-    # 放进 title 属性等纯文本位置的路标：去掉 [[ ]]，只留名称（中文的「」原样保留）
-    env.filters['plain'] = lambda s: re.sub(r'\[\[([^\[\]\n]{1,80})\]\]', r'\1', s or '')
-    env.globals['render_block'] = lambda b: Markup(render_block(b))
-    env.globals['unit'] = unit_text
+    def reflink(s):
+        return Markup(reflinks.link_refs(str(escape(s or ''))))
 
-    tpl = env.get_template('page.html.j2')
-    html = tpl.render(**ctx)
+    def reflink_html(s):
+        return Markup(reflinks.link_refs(s or ''))
+
+    # 放进 title 属性等纯文本位置的路标：去掉 [[ ]]，只留名称（中文的「」原样保留）
+    def plain(s):
+        return re.sub(r'\[\[([^\[\]\n]{1,80})\]\]', r'\1', s or '')
+
+    env.filters['md'] = md
+    env.filters['reflink'] = reflink
+    env.filters['reflink_html'] = reflink_html
+    env.filters['plain'] = plain
+    env.filters['cat'] = bilingual.cat
+    env.filters['pick'] = bilingual.pick
+    langs = ctx.get('bi_langs')
+    if langs:
+        # 对照页：两行各按本语言的转链表算；属性位置取「中文 / English」，
+        # 但 [[Name]] 这类路标语法仍要先去掉，不能把方括号带进 title。
+        env.filters['md'] = langs.each(md)
+        env.filters['reflink'] = langs.each(reflink)
+        env.filters['reflink_html'] = langs.each(reflink_html)
+
+        def plain_bi(s):
+            if isinstance(s, bilingual.Bi):
+                return ' / '.join(plain(p) for p in (s.zh, s.en) if p)
+            return plain(s)
+
+        env.filters['plain'] = plain_bi
+        env.filters['replace'] = bilingual.replace
+    env.globals['render_block'] = ctx['render_block']
+    env.globals['unit'] = ctx['unit']
+
+    return env.get_template('page.html.j2').render(**ctx)
+
+
+def build(lang=i18n.DEFAULT_LANG):
+    """渲染一版页面：中文（缺省）→ dist/index.html，英文 → dist/en/index.html，
+    中英对照 → dist/zh-en/index.html。
+
+    三版走同一条管线：单语版直接渲染 prepare() 的结果；对照页把中、英
+    两份配成一份（pair_contexts）再渲染。
+    """
+    if lang == 'both':
+        # 英文先派生、中文后派生：全局的转链表最后停在中文那份上，对照页
+        # 里两版相同的普通字符串（卷的英文标签等）按中文的形状转链。
+        en_ctx = prepare('en')
+        zh_ctx = prepare('zh')
+        ctx = pair_contexts(zh_ctx, en_ctx)
+    else:
+        ctx = prepare(lang)
+    html = render(ctx)
 
     # dist/ 是唯一产物目录：原子写 HTML，并复制 favicon 与分享图，
     # 避免只上传 HTML、漏传图片。
     sync_dist(html, lang)
 
     print('%s  %d 行  %d KB'
-          % (cfg['out'], html.count('\n') + 1, len(html.encode('utf-8')) // 1024))
+          % (i18n.config(lang)['out'], html.count('\n') + 1,
+             len(html.encode('utf-8')) // 1024))
 
 
 if __name__ == '__main__':
-    build('en' if '--en' in sys.argv else i18n.DEFAULT_LANG)
+    if '--both' in sys.argv:
+        build('both')
+    else:
+        build('en' if '--en' in sys.argv else i18n.DEFAULT_LANG)

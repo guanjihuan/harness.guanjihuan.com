@@ -1,6 +1,7 @@
 /* ============ 搜索 ============ */
 var searchInput=document.getElementById('searchInput');
-var searchBox=document.querySelector('.searchbox');
+var searchBox=document.getElementById('searchBox');
+var searchToggle=document.getElementById('searchToggle');
 var sClear=document.getElementById('sClear');
 var noHit=document.getElementById('noHit');
 var sRes=document.getElementById('sRes');
@@ -10,6 +11,57 @@ var searchTimer=null;
    当前停的那处（-1 = 还没跳过，pill 显示「匹配 N 项」）。 */
 var navList=[];
 var navCur=-1;
+
+/* ≤860px 时输入框收在图标按钮后面。面板是否打开由 is-open 控制，
+   不能再用 :focus-within：点击页面后输入框失焦，面板会突然收起，
+   清除按钮和命中计数也跟着消失。 */
+var searchNarrowMQ=window.matchMedia?window.matchMedia('(max-width: 860px)'):null;
+function isNarrowSearch(){
+  return searchNarrowMQ?searchNarrowMQ.matches:window.innerWidth<=860;
+}
+function setSearchOpen(open,opts){
+  if(!searchBox||!searchInput)return;
+  open=!!open;
+  var narrow=isNarrowSearch();
+  var expanded=narrow&&open;
+  searchBox.classList.toggle('is-open',expanded);
+  if(searchToggle){
+    searchToggle.setAttribute('aria-expanded',expanded?'true':'false');
+    var label=t(expanded?'search_close':'search_open');
+    searchToggle.setAttribute('aria-label',label);
+    searchToggle.title=label;
+  }
+  if(open){
+    if(narrow&&typeof sidebar!=='undefined'&&sidebar&&sidebar.classList.contains('open')
+       &&typeof setDrawer==='function'){
+      setDrawer(false,{keepFocus:true});
+    }
+    if(!(opts&&opts.keepFocus))searchInput.focus();
+  }else if(document.activeElement===searchInput){
+    searchInput.blur();
+    if(!(opts&&opts.keepFocus)&&searchToggle)searchToggle.focus();
+  }
+}
+function focusSearchInput(){
+  setSearchOpen(true);
+}
+if(searchToggle){
+  searchToggle.addEventListener('click',function(){
+    setSearchOpen(!searchBox.classList.contains('is-open'));
+  });
+}
+document.addEventListener('click',function(e){
+  if(!isNarrowSearch()||!searchBox.classList.contains('is-open'))return;
+  if(!searchBox.contains(e.target))setSearchOpen(false);
+});
+/* 跨过断点时收起浮层，并清掉按钮上残留的展开状态。 */
+function syncSearchMode(){
+  setSearchOpen(false,{keepFocus:true});
+}
+if(searchNarrowMQ){
+  if(searchNarrowMQ.addEventListener)searchNarrowMQ.addEventListener('change',syncSearchMode);
+  else if(searchNarrowMQ.addListener)searchNarrowMQ.addListener(syncSearchMode);
+}
 
 /* 窄屏放不下长占位文字，显示成半截；按视口宽度换成短的 */
 var PH_LONG=t('search_placeholder'), PH_SHORT=t('search_placeholder_short');
@@ -104,7 +156,8 @@ searchInput.addEventListener('keydown',function(e){
        否则 blur 之后焦点落在 body，键盘用户会失去位置。
        事件继续冒泡：nav.js 的 Esc 仍会执行（此时抽屉已关，成为空操作）。 */
     clearSearch();
-    searchInput.blur();
+    if(isNarrowSearch())setSearchOpen(false);
+    else searchInput.blur();
     if(typeof sidebar!=='undefined' && sidebar && sidebar.classList.contains('open')
        && typeof setDrawer==='function'){
       setDrawer(false);
@@ -123,7 +176,7 @@ searchInput.addEventListener('keydown',function(e){
   else if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();navStep(1)}
 });
 /* 搜索框里的 ✕ */
-if(sClear)sClear.addEventListener('click',function(){clearSearch();searchInput.focus()});
+if(sClear)sClear.addEventListener('click',function(){clearSearch();focusSearchInput()});
 /* 无结果面板里的「清除搜索」 */
 var noHitClear=document.getElementById('noHitClear');
 if(noHitClear)noHitClear.addEventListener('click',function(){clearSearch()});
@@ -142,7 +195,7 @@ document.addEventListener('keydown',function(e){
   if(e.isComposing||e.keyCode===229)return;
   /* 可编辑区域里不抢键：T 键是内容的一部分 */
   if(ae&&ae.isContentEditable)return;
-  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!inField){e.preventDefault();searchInput.focus()}
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!inField){e.preventDefault();focusSearchInput()}
   if((e.key==='t'||e.key==='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!inField){document.getElementById('themeBtn').click()}
 });
 
@@ -157,7 +210,7 @@ function clearSearch(opts){
   /* doSearch('') 在恢复全部内容之后自行退出连续视图并回到原页页首；
      这里不要再提前退一次（那时版面还是过滤后的）。 */
   doSearch('');
-  if(!(opts&&opts.keepFocus))searchInput.focus();
+  if(!(opts&&opts.keepFocus))focusSearchInput();
 }
 /* 供 pager.js 在跨页锚点跳转前判断 / 清除搜索。
    isActive 看输入框而不是某个内部标志：防抖还没触发时也算搜索中，
@@ -208,7 +261,7 @@ if(sRes){
     if(!b)return;
     if(b.classList.contains('sp'))navStep(-1);
     else if(b.classList.contains('sn'))navStep(1);
-    searchInput.focus();
+    focusSearchInput();
   });
 }
 

@@ -47,7 +47,7 @@ volumes:
     title: Trends — Where the wave is, and where to invest
     en: TRENDS · WHERE THE WAVE GOES
     tag: Where to
-    q: Where the wave takes us, and where should individuals and organizations invest?
+    q: Where will the wave take us, and where should individuals and organizations invest?
   apx:
     prefix: Appendix
     short: Appendix
@@ -83,7 +83,7 @@ principles:
   d01: {title: An agent is a tool and also an employee, short: An agent is a tool and also an employee}
   d02: {title: 'The human core: goals, judgment, responsibility', short: 'Goals, judgment, responsibility'}
   d03: {title: Set the direction before dividing the work, short: Set the direction before dividing the work}
-  d04: {title: Execution gets cheaper; judgment gets scarcer, short: Execution gets cheaper; judgment gets scarcer}
+  d04: {title: 'Execution barriers fall; judgment gets scarcer', short: 'Execution barriers fall; judgment gets scarcer'}
   d05: {title: The hard part is defining the problem, short: The hard part is defining the problem}
   d06: {title: 'Role change: from doer to delegator', short: From doer to delegator}
   d07: {title: Ambition sets the ceiling, short: Ambition sets the ceiling}
@@ -97,7 +97,7 @@ principles:
   f07: {title: Generated ≠ true, short: Generated ≠ true}
   f08: {title: Keep the reviewer separate from the producer, short: Separate reviewer from producer}
   f09: {title: Sycophancy is not judgment, short: Sycophancy is not judgment}
-  q01: {title: 'Agent harness: modular and pluggable', short: 'Agent harness: modular and pluggable'}
+  q01: {title: 'Agent Harness: modular and pluggable', short: 'Agent Harness: modular and pluggable'}
   q02: {title: Top-down and bottom-up, short: Top-down and bottom-up}
   q03: {title: Git and backups, short: Git and backups}
   q04: {title: A path for choosing tools, short: A path for choosing tools}
@@ -116,7 +116,7 @@ principles:
   s04: {title: Token allocation, short: Token allocation}
   s05: {title: Resources follow direction, short: Resources follow direction}
   s06: {title: Six steps for a project, short: Six steps for a project}
-  s07: {title: 'Verify first, then expand', short: 'Verify first, then expand'}
+  s07: {title: 'Acceptance first, then expand', short: 'Acceptance first, then expand'}
   s08: {title: Trust and attention, short: Trust and attention}
   s09: {title: Write corrections down as rules, short: Write corrections down as rules}
   s10: {title: 'Altitude: ask for the final result directly', short: 'Altitude: ask for the final result directly'}
@@ -147,7 +147,7 @@ terms:
   term-holdout: Holdout tasks
   term-ambition: Four dimensions of ambition
   term-persistent: Persistent workflow
-  term-harness: Agent harness
+  term-harness: Agent Harness
   term-ctx: Context engineering
   term-untrusted: Untrusted input
   term-structure: Top-down / Bottom-up

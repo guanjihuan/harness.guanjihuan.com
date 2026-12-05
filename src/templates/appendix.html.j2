@@ -1,4 +1,7 @@
 {% set apx_v = volumes | selectattr('id', 'equalto', 'apx') | first %}
+{# 金句出处行：出处 · 见 编号…。一句里拼了好几处文字，逐处配对会把
+   「·」「见」各拆成一行；对照页里整句按语言各印一行（| pick 取那一版）。 #}
+{% macro qsrc(q, lang) %}{{ q.label | pick(lang) }} · {{ bi_ui.see | pick(lang) }} {% for r in q.ref_links %}{% if r.href %}<a href="{{ r.href }}">{{ r.no | pick(lang) }}</a>{% else %}{{ r.no | pick(lang) }}{% endif %}{% if not loop.last %}{{ ui.list_sep | pick(lang) }}{% endif %}{% endfor %}{% endmacro %}
 <!-- ==================== 附录（一页四节） ==================== -->
 <section class="page" id="pg-apx" data-page="pg-apx" data-page-title="{{ ui.apx_page_title }}" style="--vc:var(--vol-apx);--vcb:var(--volbg-apx)">
   <div class="volume" id="vol-apx">
@@ -25,7 +28,7 @@
 {% set qn.prev = q.vol %}
     <div class="grp-h" style="--gc:var(--vol-{{ q.vol }})">{{ vol_meta[q.vol].chain_name }}</div>
 {% endif %}
-    <div class="qcard" style="--qc:var(--vol-{{ q.vol }})"><div class="qmark" aria-hidden="true">“</div><div class="qt">{{ q.text }}</div><div class="qs"><span class="qdot"></span><span class="qsrc">{{ q.label }} · {{ ui.see }} {% for r in q.ref_links %}{% if r.href %}<a href="{{ r.href }}">{{ r.no }}</a>{% else %}{{ r.no }}{% endif %}{% if not loop.last %}{{ ui.list_sep }}{% endif %}{% endfor %}</span><button class="act" type="button" title="{{ ui.copy_quote }}" aria-label="{{ ui.copy_quote }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-{{ q.vol }})"><div class="qmark" aria-hidden="true">“</div><div class="qt">{{ q.text }}</div><div class="qs"><span class="qdot"></span><span class="qsrc">{% if L.bilingual %}<span class="bi"><span class="bi-zh" lang="zh-CN">{{ qsrc(q, 'zh') }}</span><span class="bi-en" lang="en">{{ qsrc(q, 'en') }}</span></span>{% else %}{{ qsrc(q, L.lang) }}{% endif %}</span><button class="act" type="button" title="{{ ui.copy_quote }}" aria-label="{{ ui.copy_quote }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
 {% endfor %}
   </div>
 {% endif %}
@@ -40,7 +43,7 @@
 {% set tn.prev = t.vol %}
 {# 卷名与卷色由 volumes.yaml 派生；misc 不是卷（案例背景），走中性色。 #}
 {% set tv = vol_meta.get(t.vol) %}
-    <div class="grp-h" style="--gc:{{ ('var(--vol-' ~ t.vol ~ ')') if tv else 'var(--ink-3)' }}">{{ tv.chain_name if tv else ui.case_bg }}</div>
+    <div class="grp-h" style="--gc:{{ ('var(--vol-' ~ t.vol ~ ')') if tv else 'var(--ink-3)' }}">{{ tv.chain_name if tv else bi_ui.case_bg }}</div>
 {% endif %}
     <div class="term" id="{{ t.id }}"><div class="th"><b>{{ t.name }}</b>{% if t.refs %}<span class="tref">{% for r in t.refs %}<span class="tref-item"><a class="ref" href="{{ r.href }}">{{ r.no }} ↗</a>{% if not loop.last %}<span class="tref-sep">·</span>{% endif %}</span>{% endfor %}</span>{% endif %}</div><div class="td">{{ t.desc | reflink }}</div></div>
 {% endfor %}
@@ -77,7 +80,7 @@
 {% if r.tag_links %}<span class="tag">{% for t in r.tag_links %}{% if t.href %}<a href="{{ t.href }}" title="{{ ui.back_to_card }}">{{ t.no }}</a>{% else %}{{ t.no }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
       </div>
       <div class="rb">{{ r.body_html | reflink_html }}</div>
-{% if r.as_of %}<div class="as-of">{{ ui.as_of }} {{ r.as_of }}</div>{% endif %}
+{% if r.as_of %}<div class="as-of">{{ bi_ui.as_of }} {{ r.as_of }}</div>{% endif %}
       <div class="ru">{{ r.ru_html | safe }}</div>
     </div>
 {% endfor %}
@@ -107,15 +110,17 @@
         {{ ui.foot_ambition_1 }}<a href="https://www.jedixai.com/pages/more-ambitious-with-models-zh" target="_blank" rel="noopener" style="color:var(--ink-3);font-weight:600">{{ ui.foot_ambition_link }}</a>{{ ui.foot_ambition_2 }}<b>{{ ui.foot_sources }}</b>{{ ui.foot_2 }}{{ revised }}{{ ui.foot_end }}
       </span>
     </div>
+    {# 页脚是页面外壳，不做中英两行：卷名等正文里的字用 | plain 收成
+       「中文 / English」一行。 #}
     <nav class="foot-nav" aria-label="{{ ui.foot_nav_label }}">
       <a href="#hero">{{ ui.core_claim }}</a><span class="fn-sep">·</span>
-      <a href="#volmap">{{ site.volmap.nav }}</a><span class="fn-sep">·</span>
-      <a href="#howto">{{ site.howto.nav }}</a><span class="fn-sep">·</span>
+      <a href="#volmap">{{ site.volmap.nav | plain }}</a><span class="fn-sep">·</span>
+      <a href="#howto">{{ site.howto.nav | plain }}</a><span class="fn-sep">·</span>
       <a href="#index">{{ ui.index_title }}</a><span class="fn-sep">·</span>
 {% for v in volumes if v.id != 'apx' %}
-      <a href="#vol-{{ v.id }}">{{ v.short }}</a><span class="fn-sep">·</span>
+      <a href="#vol-{{ v.id }}">{{ v.short | plain }}</a><span class="fn-sep">·</span>
 {% endfor %}
-      <a href="#vol-apx">{{ vol_meta['apx'].short }}</a>
+      <a href="#vol-apx">{{ vol_meta['apx'].short | plain }}</a>
     </nav>
   </footer>
   <div class="page-foot" data-pf="pg-apx"></div>

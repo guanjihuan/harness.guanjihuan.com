@@ -287,6 +287,27 @@ def init_refs(no2id, name2id=None, lang='zh'):
     _linker = make_linker(_no2id, _name2id, PATTERNS.get(lang, ZH_PAT))
 
 
+def snapshot():
+    """当前的编号表、名称表与链接器。
+
+    对照页在同一次渲染里要按中文、英文各转一遍链：两版的编号与名称
+    各登记各的，链接器又按语言取形状（Patterns）。调用方各存一份快照，
+    渲染哪一行就 restore 哪一份（见 render/bilingual.py）。
+    """
+    return dict(_no2id), dict(_name2id), _linker
+
+
+def restore(state):
+    """装回 snapshot() 存下的状态。"""
+    no2id, name2id, linker = state
+    _no2id.clear()
+    _no2id.update(no2id)
+    _name2id.clear()
+    _name2id.update(name2id)
+    global _linker
+    _linker = linker
+
+
 def link_refs(html):
     """编号与完整名称 → 站内链接。
 

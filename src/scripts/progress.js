@@ -51,17 +51,14 @@
         pct = (h.scrollTop / docHeight) * 100;
       }
       if (progressBar) progressBar.style.width = pct + '%';
-      /* 回顶按钮的出现阈值：分页模式下短页可能够不着 600px
-         ——按当前页的高度取，两者取小的那个 */
-      var threshold = 600;
-      if (page) {
-        threshold = Math.min(600, Math.max(80, page.el.offsetHeight - h.clientHeight + 80));
-      }
-      if (backTop) backTop.classList.toggle('show', h.scrollTop > threshold);
+      /* 已在页顶时没有「回顶」可做：禁用这一格，滚动后恢复。
+         分页模式的页顶就是文档 scrollY=0（其余页此刻隐藏）；连续视图
+         则是整份文档的顶部。2px 容差接住触控回弹与小数滚动位置。 */
+      if (backTop) backTop.disabled = h.scrollTop <= 2;
       /* 翻页提示条在页底让位：距页底 <120px（≈一格滚轮）时，
-         「滚到页底续滚翻页」这句话已经过时，且页脚「下一页 →」
-         与回顶按钮都在右下角，三个浮动件叠在一起——淡出，把角落
-         还给页脚导航。连续视图没有页边界，提示条本来就不显示。 */
+         「滚到页底续滚翻页」这句话已经过时，且页脚「上一页 / 下一页」
+         卡就在眼前——淡出，把角落还给页脚导航。连续视图没有页边界，
+         提示条本来就不显示。Dock 常驻，不参与这里的显隐。 */
       if (kbhint) {
         var remain = docHeight - h.scrollTop;
         kbhint.classList.toggle('near-end', remain < 120);

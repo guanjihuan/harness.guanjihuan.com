@@ -103,6 +103,16 @@ async def _wait_scroll_settled(page, timeout_ms=8000):
         waited += step
 
 
+# Dock 常驻：真的可见、真的占位、真的能点。三个条件都查——只看 display 的话，
+# opacity:0 或 visibility:hidden 的「看不见」状态会漏过去。
+_DOCK_VISIBLE = """(() => {
+  const d = document.getElementById('dock');
+  const cs = getComputedStyle(d);
+  return cs.visibility === 'visible' && cs.opacity === '1'
+         && cs.pointerEvents !== 'none' && d.getBoundingClientRect().height > 0;
+})()"""
+
+
 async def probe(page, url):
     out = {}
 
@@ -557,15 +567,17 @@ async def probe(page, url):
         y2 = await page.evaluate('() => window.scrollY')
         if y1 == y2 and y1 < 50:
             break
-    out['backtop_hidden_at_top'] = await page.evaluate(
-        "() => !document.getElementById('backTop').classList.contains('show')")
+    out['dock_visible_at_top'] = await page.evaluate(_DOCK_VISIBLE)
+    out['backtop_disabled_at_top'] = await page.evaluate(
+        "() => document.getElementById('backTop').disabled")
     await page.evaluate(
         "() => window.scrollTo(0, document.documentElement.scrollHeight * 0.5)")
     await page.wait_for_timeout(400)
     out['progress_width_after_scroll'] = await page.evaluate(
         "() => parseFloat(document.getElementById('progressBar').style.width) || 0")
-    out['backtop_shown_after_scroll'] = await page.evaluate(
-        "() => document.getElementById('backTop').classList.contains('show')")
+    out['dock_visible_after_scroll'] = await page.evaluate(_DOCK_VISIBLE)
+    out['backtop_enabled_after_scroll'] = await page.evaluate(
+        "() => !document.getElementById('backTop').disabled")
     # 回到顶部按钮点下去真的回顶。平滑滚动从页面中段滚回 0 要 1.5–2 秒
     # （页面 3 万像素高），等短了会误报——轮询直到 scrollY 稳定。
     # 分页模式下「回顶」是回到**当前页**的顶部（文档顶部属于别的页）。
@@ -586,9 +598,53 @@ async def probe(page, url):
         " const topbar = document.querySelector('.topbar');"
         " const expectTop = topbar ? topbar.offsetHeight : 0;"
         " return Math.abs(sec.getBoundingClientRect().top - expectTop) < 12; }")
+    out['backtop_disabled_after_click'] = await page.evaluate(
+        "() => document.getElementById('backTop').disabled")
     # 侧栏高亮与进度条用的各自独立的滚动状态：滚回顶部后侧栏仍应有且只有一条高亮
     out['sidebar_on_after_cycle'] = await page.evaluate(
         "() => document.querySelectorAll('.nav-group li a.on').length")
+
+    # 7b-2. 右下角 Dock 的翻页两格。Dock 常驻：页顶、页中段、页底都三格齐全；
+    #       首页「上一页」置灰；点「下一页」切页、回页顶、焦点交给新页标题；
+    #       再点「上一页」回来。连续视图（搜索）下两格收起，只剩回顶。
+    _DOCK_STATE = """() => ({
+      hash: location.hash,
+      page: (document.querySelector('.page[data-page]:not([hidden])') || {}).id || null,
+      y: Math.round(window.scrollY),
+      focused: !!document.activeElement &&
+               !!document.activeElement.closest('.page:not([hidden]) .vol-head h2, .page:not([hidden]) .hero h1')
+    })"""
+    out['dock_first_page'] = await page.evaluate("""() => ({
+      visible: %s,
+      prevDisabled: document.getElementById('dockPrev').disabled,
+      nextDisabled: document.getElementById('dockNext').disabled
+    })""" % _DOCK_VISIBLE)
+    await page.click('#dockNext')
+    await page.wait_for_timeout(300)
+    out['dock_next_click'] = await page.evaluate(_DOCK_STATE)
+    await page.click('#dockPrev')
+    await page.wait_for_timeout(300)
+    out['dock_prev_click'] = await page.evaluate(_DOCK_STATE)
+    await page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+    await page.wait_for_timeout(400)
+    out['dock_near_end'] = await page.evaluate("""() => ({
+      prev: getComputedStyle(document.getElementById('dockPrev')).display,
+      next: getComputedStyle(document.getElementById('dockNext')).display,
+      top: getComputedStyle(document.getElementById('backTop')).display
+    })""")
+    await page.evaluate(
+        "() => window.scrollTo(0, document.documentElement.scrollHeight * 0.5)")
+    await page.wait_for_timeout(300)
+    await page.fill('#searchInput', '目标')
+    await page.wait_for_timeout(400)
+    out['dock_continuous'] = await page.evaluate("""() => ({
+      paged: document.body.classList.contains('paged'),
+      next: getComputedStyle(document.getElementById('dockNext')).display
+    })""")
+    await page.fill('#searchInput', '')
+    await page.wait_for_timeout(400)
+    await page.evaluate("() => window.scrollTo({top: 0, behavior: 'instant'})")
+    await page.wait_for_timeout(300)
 
     # 7c. 附D（原全站唯一默认收起的组）现在常显：搜索后只剩命中的条目可见。
     # 原先只问「有没有任意一条可见」——附D 常显，这个问法几乎恒真：过滤
@@ -881,17 +937,19 @@ async def probe(page, url):
     if bad_pager:
         out['BAD_pager'] = bad_pager
 
-    # 8b. 站名常驻：任何视口宽度下，左上角的站名都要完整可见。
+    # 8b. 站名常驻：任何视口宽度下，左上角的站名与英文副名都要完整可见。
     #     这是一条硬约定——早前 ≤640px 直接把整块 .brand-text 藏掉，
-    #     顶栏只剩一个西瓜图标，「这是哪个站」的信息全没了。
-    #     逐档量：站名要么 display:none（没显示），要么被截断
-    #     （scrollWidth > clientWidth，文字没排完），都不算数。
+    #     顶栏只剩一个西瓜图标，「这是哪个站」的信息全没了；后来又一度把
+    #     英文副名 Agent Harness 在窄屏藏掉。逐档量：主名要么 display:none、
+    #     要么被截断（scrollWidth > clientWidth，文字没排完），副名没显示或
+    #     文本不对，都不算数。
     brand_states = []
     for w in [320, 360, 390, 480, 560, 600, 768, 1024, 1440, 1920]:
         await page.set_viewport_size({'width': w, 'height': 844})
         await page.wait_for_timeout(60)
         brand_states.append(await page.evaluate("""() => {
           const t = document.querySelector('.topbar .t1');
+          const sub = document.querySelector('.topbar .t2');
           if (!t) return {w: innerWidth, ok: false, why: 'no .t1'};
           const cs = getComputedStyle(t);
           const r = t.getBoundingClientRect();
@@ -901,25 +959,43 @@ async def probe(page, url):
             return {w: innerWidth, ok: false, why: 'truncated'};
           if (r.left < 0 || r.right > innerWidth)
             return {w: innerWidth, ok: false, why: 'out of viewport'};
+          if (!sub || getComputedStyle(sub).display === 'none')
+            return {w: innerWidth, ok: false, why: 'sub hidden'};
+          if ((sub.textContent || '').trim() !== 'Agent Harness')
+            return {w: innerWidth, ok: false, why: 'sub text wrong'};
           return {w: innerWidth, ok: true, why: ''};
         }"""))
     out['brand_visible_all_widths'] = all(s['ok'] for s in brand_states)
     out['brand_bad_widths'] = [s for s in brand_states if not s['ok']]
 
-    # 320px 下搜索框平时只有 44px；聚焦后必须展开到顶栏下方，否则输入的
-    # 文字看不见，放大镜和清除钮也会挤在一起。站名仍留在顶栏，不被遮挡。
+    # 320px 下顶栏只显示搜索图标；点击后输入框在顶栏下方整行展开。
+    # 站名仍留在顶栏，不被输入框遮挡。
     await page.set_viewport_size({'width': 320, 'height': 740})
-    await page.focus('#searchInput')
+    await page.wait_for_timeout(80)
+    out['mobile_search_button'] = await page.evaluate("""() => {
+      const button = document.getElementById('searchToggle');
+      const panel = document.getElementById('searchPanel');
+      const r = button.getBoundingClientRect();
+      return getComputedStyle(button).display !== 'none'
+        && r.width <= 44
+        && button.getAttribute('aria-expanded') === 'false'
+        && getComputedStyle(panel).display === 'none';
+    }""")
+    await page.click('#searchToggle')
     await page.wait_for_timeout(80)
     out['mobile_search_expands'] = await page.evaluate("""() => {
       const input = document.getElementById('searchInput');
-      const box = input.closest('.searchbox').getBoundingClientRect();
+      const panel = document.getElementById('searchPanel').getBoundingClientRect();
       const topbar = document.querySelector('.topbar').getBoundingClientRect();
       return document.activeElement === input
-        && box.width >= topbar.width - 25
-        && box.top >= topbar.bottom - 1;
+        && document.getElementById('searchToggle').getAttribute('aria-expanded') === 'true'
+        && panel.width >= topbar.width - 25
+        && panel.top >= topbar.bottom - 1;
     }""")
-    await page.evaluate("document.getElementById('searchInput').blur()")
+    await page.click('#searchToggle')
+    out['mobile_search_closes'] = await page.evaluate(
+        "() => getComputedStyle(document.getElementById('searchPanel')).display === 'none'"
+        " && document.getElementById('searchToggle').getAttribute('aria-expanded') === 'false'")
     await page.set_viewport_size({'width': 1440, 'height': 900})
 
     # 8c. 首屏统计行：1280 视口下六项必须同一排。
@@ -1110,7 +1186,9 @@ EXPECT = {
     'hidden_focusable': False,
     'brand_visible_all_widths': True,
     'brand_bad_widths': [],
+    'mobile_search_button': True,
     'mobile_search_expands': True,
+    'mobile_search_closes': True,
     'hero_stats_single_row': True,
     'mobile_drawer_open': {'open': True, 'locked': True, 'scrim': True},
     'mobile_drawer_nav': {'closed': True, 'unlocked': True,
@@ -1126,9 +1204,19 @@ EXPECT = {
     'voltext_hit': True,
     'no_orphan_sections': [],
     'hero_searchable': True,
-    'backtop_hidden_at_top': True,
-    'backtop_shown_after_scroll': True,
+    'dock_visible_at_top': True,
+    'dock_visible_after_scroll': True,
+    'backtop_disabled_at_top': True,
+    'backtop_enabled_after_scroll': True,
     'backtop_click_returns': True,
+    'backtop_disabled_after_click': True,
+    'dock_first_page': {'visible': True, 'prevDisabled': True, 'nextDisabled': False},
+    'dock_next_click': {'hash': '#pg-vol-dao', 'page': 'pg-vol-dao', 'y': 0,
+                        'focused': True},
+    'dock_prev_click': {'hash': '#pg-hero', 'page': 'pg-hero', 'y': 0,
+                        'focused': True},
+    'dock_near_end': {'prev': 'grid', 'next': 'grid', 'top': 'grid'},
+    'dock_continuous': {'paged': False, 'next': 'none'},
     'sidebar_on_after_cycle': 1,
     'orphan_subheads': [],
     'hits_without_mark': [],

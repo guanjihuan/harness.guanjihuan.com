@@ -26,7 +26,7 @@
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   /* .no-hit 是「没有匹配的内容」面板：search.js 在 beforeprint 里会清掉
      搜索，这里再兜一层——事件没触发时（个别内核）它不该印到纸上。 */
-  .topbar,.sidebar,.drawer-scrim,.searchbox,.icon-btn,.menu-toggle,.progress,.backtop,.toast,.skip,.kbhint,.page-foot,.no-hit{display:none!important}
+  .topbar,.sidebar,.drawer-scrim,.searchbox,.icon-btn,.menu-toggle,.progress,.dock,.toast,.skip,.kbhint,.page-foot,.no-hit{display:none!important}
   /* 快捷键说明是屏幕上的东西——纸面上没有键盘可按。
      与 .kbhint 一并撤掉（原来漏了，纸面页脚里印着「←/→ 翻页」）。 */
   .kbd-line{display:none!important}

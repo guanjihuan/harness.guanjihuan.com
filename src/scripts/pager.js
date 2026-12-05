@@ -40,6 +40,7 @@
     /* 切页时先点亮当前页的第一条；随后 sidebar.js 按页内滚动位置
        更新到具体小节，连续视图也走同一套滚动判定。 */
     syncSidebar();
+    syncDock();
     /* 切页后进度条要立刻跟上（切页本身不产生 scroll 事件） */
     window.dispatchEvent(new Event('scroll'));
   }
@@ -193,6 +194,25 @@
       if (hon) heads[j].setAttribute('aria-current', 'page');
       else heads[j].removeAttribute('aria-current');
     }
+  }
+
+  /* ---- 右下角 Dock 的翻页两格：目标页与首末页的禁用态 ----
+     两格是 <button>，没有 href；目标页写在 data-goto-page 上，与页脚卡走
+     同一个点击委托。首页没有上一页、末页没有下一页时置灰（disabled）——
+     格子留着，位置不跳。连续视图与页底处两格由 pager.css 收起。 */
+  var dockPrev = document.getElementById('dockPrev');
+  var dockNext = document.getElementById('dockNext');
+
+  function syncDock() {
+    if (!dockPrev || !dockNext) return;
+    var prev = cur > 0 ? pages[cur - 1] : null;
+    var next = cur + 1 < pages.length ? pages[cur + 1] : null;
+    dockPrev.disabled = !prev;
+    dockNext.disabled = !next;
+    if (prev) dockPrev.setAttribute('data-goto-page', prev.getAttribute('data-page'));
+    else dockPrev.removeAttribute('data-goto-page');
+    if (next) dockNext.setAttribute('data-goto-page', next.getAttribute('data-page'));
+    else dockNext.removeAttribute('data-goto-page');
   }
 
   /* ---- 事件 ---- */
@@ -650,14 +670,15 @@
     var q = sec.querySelector('.vol-q');
     if (t) {
       /* 卷名与副题分在两个元素里（.tmain / .tsub），取 .tmain 作页名；
-         没有分拆时退回按「—」切。 */
+         没有分拆时退回按「—」切。zhText：对照页里这两处印着中英两行，
+         页脚只取中文那一行。 */
       var tm = sec.querySelector('.vol-head h2 .tmain');
-      var name = tm ? tm.textContent.trim() : t.textContent.trim();
+      var name = zhText(tm || t);
       var em = name.indexOf('—');
       if (em > 0) name = name.slice(0, em).trim();
       return {
         name: name,
-        sub: q ? q.textContent.trim() : ''
+        sub: zhText(q)
       };
     }
     /* 没有 data-page-title 的页兜底到第一个 .gl-txt。 */
@@ -681,16 +702,19 @@
     html += '</nav>';
     foot.innerHTML = html;
   });
-  /* 页脚导航的点击：滚回页首并切页（href 只是无 JS 兜底） */
+  /* 页脚导航与 Dock 翻页格的点击：滚回页首并切页（页脚卡的 href 只是无 JS 兜底） */
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('[data-goto-page]') : null;
-    if (!a) return;
-    var i = pageIdxById(a.getAttribute('data-goto-page'));
+    if (!a || a.disabled) return;
+    var id = a.getAttribute('data-goto-page');
+    var i = pageIdxById(id);
     if (i < 0) return;
     e.preventDefault();
     /* 与侧栏和正文锚点一样新增一条历史记录。replaceState 会让浏览器
-       后退无法回到上一页；pushState 不触发 hashchange，仍需手动 show。 */
-    history.pushState(null, '', '#' + a.getAttribute('href').slice(1));
+       后退无法回到上一页；pushState 不触发 hashchange，仍需手动 show。
+       锚点取 data-goto-page：页脚卡是 <a>，href 与它同值；Dock 的两格是
+       <button>，没有 href。 */
+    history.pushState(null, '', '#' + id);
     show(i);
     /* 用键盘（Tab 到页脚链接按回车）翻页时焦点不能掉回 body：
        与 ←/→ 翻页（flip）同一处置，把焦点交给新页的标题。 */

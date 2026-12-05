@@ -29,8 +29,8 @@ function copyCard(btn){
   /* 原则卡标题是 h4（h3 是卷内分组标题），别再向上越级找 */
   var title=card.querySelector('.top h4');
   /* 徽章可能带 ★ 装饰（边界01 ★），复制用编号本身 */
-  var noText=no?no.textContent.replace(/★/g,'').trim():'';
-  var titleText=title?title.textContent.trim():'';
+  var noText=zhText(no).replace(/★/g,'');
+  var titleText=zhText(title);
   var link=location.href.split('#')[0]+'#'+id;
   var text=t('copy_card_fmt',{no:noText,title:titleText,link:link});
   /* 先toast成功再等复制完成是不诚实的：真失败了用户手里什么都没有。
@@ -53,11 +53,11 @@ document.querySelectorAll('.pl-item').forEach(function(item){
   var act=function(){
     var lines=[];
     item.querySelectorAll('.pr').forEach(function(r){
-      var k=r.querySelector('.pk').textContent.trim();
-      var v=r.querySelector('.pv').textContent.trim();
+      var k=zhText(r.querySelector('.pk'));
+      var v=zhText(r.querySelector('.pv'));
       if(k&&v)lines.push(k+t('prompt_kv_sep')+v);
     });
-    var scene=item.querySelector('.sc').textContent.trim();
+    var scene=zhText(item.querySelector('.sc'));
     writeClip(scene+'\n'+lines.join('\n')).then(function(ok){
       toast(ok===false?t('copy_failed'):t('copy_prompt_ok',{scene:scene}));
       if(ok!==false)flashCopied(item.querySelector('.pl-act'));
@@ -75,7 +75,7 @@ document.querySelectorAll('.pl-item').forEach(function(item){
 /* 金句复制 */
 document.querySelectorAll('.qcard').forEach(function(card){
   var act=function(){
-    var text=card.querySelector('.qt').textContent.trim();
+    var text=zhText(card.querySelector('.qt'));
     writeClip(text).then(function(ok){
       toast(ok===false?t('copy_failed'):t('copy_quote_ok'));
       if(ok!==false)flashCopied(card.querySelector('.act'));

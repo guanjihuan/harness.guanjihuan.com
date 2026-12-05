@@ -4,7 +4,7 @@
 
 五卷原则：目标 · 边界 · 方法 · 兜底 · 趋势。全站 7 页，支持分页、连续阅读、打印和锚点深链。
 
-中文版是默认版本；右上角 `EN` 进入英文版，英文页右上角 `中文` 切回。切换时保留当前锚点与 `?view=all`，两版的原则 id、分组 id 和附录锚点相同。
+中文版是默认版本。右上角的语言钮点击循环切换：**中文 → 中文/EN（中英对照）→ EN → 中文**；窄屏收进目录抽屉。切换时保留当前锚点与 `?view=all`，三版的原则 id、分组 id 和附录锚点相同。对照页沿用单语版的版式，中文之后紧跟同一段英文，不另分双栏。
 
 ## 快速开始
 
@@ -16,9 +16,9 @@ python -m playwright install chromium  # 全量浏览器验证需要
 python build.py
 ```
 
-`dist/index.html` 是中文页，`dist/en/index.html` 是英文页；两页的 CSS/JS 全部内联。`dist/` 包含两版共用的 `icon.jpg`、中文分享图 `og.png`，`dist/en/og.png` 是英文分享图。本地预览、验证和发布都以它为站点根，**发布时上传整个 `dist/`**，只传 HTML 会缺图标、分享图和英文页。
+`dist/index.html` 是中文页，`dist/en/index.html` 是英文页，`dist/zh-en/index.html` 是中英对照页；三页的 CSS/JS 全部内联。`dist/` 包含各版共用的 `icon.jpg`、中文分享图 `og.png`，`dist/en/og.png` 是英文分享图。本地预览、验证和发布都以它为站点根，**发布时上传整个 `dist/`**，只传 HTML 会缺图标、分享图和另外两版。
 
-`python build.py` 默认校验并构建两版；只建一版用 `python build.py --lang zh` 或 `--lang en`。英文内容校验不过时，中文页仍会更新，英文页保留上一份产物，构建最后返回非零退出码。原则与附录条数、页序和统计由内容派生，不要手写。设计演进大事记与跨轮教训见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
+`python build.py` 默认校验并构建三版；只建一版用 `python build.py --lang zh`、`--lang en` 或 `--lang both`。对照页由中英两份渲染上下文按结构配对生成，不另存一份内容；只建 `both` 时两边的内容都会校验。英文内容校验不过时，中文页仍会更新，英文页与对照页保留上一份产物，构建最后返回非零退出码。原则与附录条数、页序和统计由内容派生，不要手写。设计演进大事记与跨轮教训见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
 
 ## 目录
 
@@ -45,23 +45,24 @@ shots/            截图和审计输出；排版基线 JSON 入库
 ## 验证
 
 ```bash
-python verify.py               # 构建并依次跑完八道闸，任一失败即停
-python verify.py --quick       # 中英内容、两版 HTML/锚点、两版名称路标
+python verify.py               # 构建并依次跑完九道闸，任一失败即停
+python verify.py --quick       # 中英内容、三版 HTML/锚点、各版名称路标
 python verify.py --no-build    # 产物已是最新时跳过构建
 ```
 
-八道闸也可单独运行：
+九道闸也可单独运行：
 
 | # | 命令 | 检查内容 |
 |---|---|---|
-| ① | `python build.py` | 中英两版内容校验与构建；只校验中文跑 `python src/check.py`，只校验英文跑 `python src/check_en.py` |
-| ② | `python tools/check_validity.py dist/index.html dist/en/index.html` | 两版 HTML 闭合、重复 id 与失效页内锚点 |
-| ③ | `python tools/audit_reflinks.py` | 两版已登记名称不得残留为不可点文本；英文产物不得出现 `[[ ]]` |
+| ① | `python build.py` | 中英内容校验与三版构建；只校验中文跑 `python src/check.py`，只校验英文跑 `python src/check_en.py` |
+| ② | `python tools/check_validity.py dist/index.html dist/en/index.html dist/zh-en/index.html` | 三版 HTML 闭合、重复 id、失效页内锚点与缺失的本地资源 |
+| ③ | `python tools/audit_reflinks.py` | 各版已登记名称不得残留为不可点文本；英文产物不得出现 `[[ ]]`；对照页中英各查一遍 |
 | ④ | `python tools/smoke_test.py` | 中文搜索、复制、主题、锚点、分页等行为 |
 | ⑤ | `python tools/smoke_en.py` | 英文搜索、翻页、语言切换、锚点延续与窄屏入口 |
-| ⑥ | `python tools/audit_search.py` | 搜索过滤与页面结构 |
-| ⑦ | `python tools/audit_layout.py --compare` | 排版审计，对照基线且不刷新 |
-| ⑧ | `python tools/audit_wheel.py` | 滚轮和触屏的页边界翻页 |
+| ⑥ | `python tools/smoke_both.py` | 对照页中英两行、顺序排版、循环切换、双语搜索与锚点延续 |
+| ⑦ | `python tools/audit_search.py` | 搜索过滤与页面结构 |
+| ⑧ | `python tools/audit_layout.py --compare` | 排版审计，对照基线且不刷新 |
+| ⑨ | `python tools/audit_wheel.py` | 滚轮和触屏的页边界翻页 |
 
 走查探针、`check.py` 的完整职责和排版基线说明见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 

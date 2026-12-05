@@ -6,3 +6,6 @@ __pycache__/
 # 过程产物只留磁盘：截图（shots_new.py 的输出）与调研草稿
 shots/current/
 tools/research/
+
+# MCP 浏览器插件的临时快照，不入库
+.playwright-mcp/

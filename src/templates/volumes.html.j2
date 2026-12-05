@@ -13,13 +13,13 @@
 {% endif %}
         </div>
       </div>
-      <div class="vol-q">{{ ui.question | replace('{cn}', v.cn) }} · {{ v.q }}</div>
+      <div class="vol-q">{{ bi_ui.question | replace('{cn}', v.cn) | cat(' · ', v.q) }}</div>
     </div>
 {% if v.desc %}
     <p class="vol-desc">{{ v.desc | md }}</p>
 {% endif %}
 {% if v.logic_md %}
-    <div class="vol-logic"><span class="vl-tag">{{ ui.vol_logic }}</span><div class="vl-text">{{ v.logic_md | md }}</div></div>
+    <div class="vol-logic"><span class="vl-tag">{{ bi_ui.vol_logic }}</span><div class="vl-text">{{ v.logic_md | md }}</div></div>
 {% endif %}
     </div>
 {% for g in v.groups %}

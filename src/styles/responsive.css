@@ -84,78 +84,67 @@
   .footer{flex-direction:column;gap:14px}
 }
 @media (max-width: 860px){
+  /* 顶栏只留搜索图标。输入框放在顶栏下方的整行浮层里，点击图标后出现，
+     避免完整站名、语言钮和主题钮与一整根输入框互相挤压。 */
+  .searchbox{
+    position:static;flex:0 0 34px;width:34px;min-width:34px;max-width:34px;
+  }
+  .search-toggle{display:grid}
   .searchbox kbd{display:none}
-}
-/* 顶栏退让次序：英文副名 → 搜索框，中文站名永远留着。
-   原来 ≤640px 是把整块 brand-text 藏掉——顶栏只剩一个西瓜图标，
-   「我在哪 / 这是什么站」的信息全没了。改成按重要性退让：
-   英文副名先走（它是补充信息），搜索框再缩，中文站名一步不退。
-   断点定在 560px：再窄下去搜索框会被压到只剩一个放大镜，
-   那时副名就该让位给搜索框本身。 */
-@media (max-width: 560px){
-  .topbar .t2{display:none}
-  /* 窄屏顶栏没有足够空间同时保留完整站名和输入文字：搜索框平时仍是
-     一枚图标，聚焦或已有查询时展开为顶栏下方的整行浮层。不能直接在
-     顶栏里加宽并盖住品牌——站名完整显示是硬约定。 */
-  .searchbox:focus-within,.searchbox.has-q{
-    position:absolute;top:calc(100% + var(--sp-1));
-    left:var(--sp-2);right:var(--sp-2);
-    width:auto;min-width:0;max-width:none;flex:none;z-index:110;
+  /* 这一档搜索是定宽图标、语言钮和主题钮都 flex-shrink:0，操作区没有
+     可压缩项了；但基础规则给了它 min-width:0、可收缩。长英文站名把品牌区
+     撑满时，操作区会被压到内容宽度以下，两个按钮互相挤出去。这里定成
+     内容宽度、不可缩，把空间全留给品牌区的标题去换行。 */
+  .topbar .actions{flex:0 0 auto}
+  .search-panel{
+    display:none;position:absolute;z-index:110;
+    top:calc(var(--topbar-h) + var(--sp-1));left:20px;right:20px;
   }
-  .searchbox:focus-within input,.searchbox.has-q input{
+  .searchbox.is-open .search-panel{display:block}
+  .searchbox.is-open .search-panel input{
     height:40px;padding:0 40px 0 38px;
+    box-shadow:var(--shadow-s);
   }
-  .searchbox:focus-within .si,.searchbox.has-q .si{left:14px}
-  .searchbox:focus-within .sclear,.searchbox.has-q .sclear{
+  .searchbox.is-open .search-panel .si{left:14px}
+  .searchbox.is-open .search-panel .sclear{
     right:9px;width:28px;height:28px;
   }
-  .searchbox:focus-within .sres,.searchbox.has-q .sres{top:calc(100% + 8px)}
+  .searchbox.is-open .search-panel .sres{top:calc(100% + 8px)}
+}
+/* 窄屏把站名与英文副名上下叠放：主名在上、Agent Harness 在下，两个都完整显示。
+   740px 是英文主名 + 副名并排能放下的下限（--fs-brand 宽端上调后实测约 720px），
+   中文十个字并排其实到 500px 左右还放得下，这里取同一断点，换行/叠放行为
+   两种语言一致，改动和回读都只记一处。 */
+@media (max-width: 740px){
+  .topbar .brand-text{flex-direction:column;align-items:flex-start;gap:2px}
+  /* 叠放后两行文字各自收紧行高，副名不再按正文的 1.85 行高撑出一大块
+     上下空白；主名折行（英文）也按同一档。 */
+  .topbar .t1{line-height:1.25}
+  .topbar .t2{line-height:1.3}
 }
 @media (max-width:640px){
-  /* 顶栏留白压紧：横向的每一像素都让给站名与搜索 */
+  /* 顶栏与展开的搜索面板使用同一侧留白 */
   .topbar{padding:0 12px}
+  .search-panel{left:12px;right:12px}
   .topbar .brand,.brand-link{gap:8px}
   .logo-mark{width:28px;height:28px;border-radius:7px}
-  /* 搜索框平时可收到图标宽：极端挤压下剩 44px 仍放得下放大镜；
-     侧空收到 28px，挤出来的宽度全给输入文本。≤560px 的聚焦 / 有词
-     展开规则在上方单独处理；561–640px 则由 flex-basis 300px +
-     flex-shrink 按空间自然收缩，44px 是下限不是常态。 */
-  .searchbox input{padding:0 28px}
-  .searchbox .si{left:9px}
-  .searchbox .sclear{right:5px}
   .card{padding:14px 0 16px}
   /* 附A–D 单列后窄屏无需再退列（原 quotes/terms 1fr 与
      prompts/refs columns:auto 两条已随单列化删除） */
 }
 /* 320px 档：中文站名增至十字后，品牌区 + 搜索图标 + 主题钮
    刚好挤掉右侧内边距。只在这一档收紧顶栏 gap 与左右 padding，
-   不缩站名、不藏图标，也不继续压搜索框的 44px 下限。
-   input 的侧 padding 也要收：640 档的 0 28px 是给「放大镜 9px +
-   文本留白」定的，但 padding 是 input 自己的盒子——44px 外盒装下
-   28+28px 的 padding 后只剩负数，Chrome 按 searchfield 的最小内容
-   盒把它顶到 58px，右缘盖住主题按钮（320 实测）。340 以下收到
-   0 16px：左侧仍容得下 9px 处的 15px 放大镜，右侧留给 ✕ 清除钮
-   （它只在有查询词时出现；≤560px 有查询词时搜索框已展开为整行浮层）。 */
+   不缩站名、不藏搜索图标；同时让出品牌图标——英文主名少这 36px
+   才能在 320px 也保持两行，而不是挤成三行把顶栏撑高。 */
 @media (max-width:340px){
   .topbar{padding:0 10px;gap:6px}
-  .searchbox input{padding:0 16px}
-}
-/* 300px 等更窄窗口：中文站名和两个操作钮都不能再压缩，让出品牌图标
-   （28px + 8px 间距）才能消除主题钮越界；搜索框也能多得一点宽度。 */
-@media (max-width:310px){
-  .topbar{padding:0 8px}
+  .search-panel{left:10px;right:10px}
   .logo-mark{display:none}
 }
-/* ≤360px 的未聚焦空框只有几十像素，左侧 padding 容不下图标与占位文字。
-   这个状态只保留居中的放大镜；一旦聚焦或输入，上方浮层规则会把输入框
-   展开，并把图标恢复到左侧。 */
-@media (max-width:360px){
-  .searchbox:not(:focus-within):not(.has-q) input::placeholder{color:transparent}
-  .searchbox:not(:focus-within):not(.has-q) .si{
-    left:50%;transform:translate(-50%,-50%);
-  }
+/* 300px 等更窄窗口：中文站名和两个操作钮都不能再压缩，只再收紧一点内边距。 */
+@media (max-width:310px){
+  .topbar{padding:0 8px}
 }
-
 /* ============ 宽屏增强 ============ */
 @media (min-width:1800px){
   /* 2K 及以上：字号微调。
@@ -172,12 +161,16 @@
      上限也各 +1——宽屏的「微调增量」是同一设计意图的延续，
      原先 +0.5/+1 的增量保持不变。
      第八十六轮字号再 +1：同法重接（起点 = 新阶梯桌面渲染值
-     16.5/18/19/21，上限再 +1）；volt/hero 是显示层大字，不跟。 */
+     16.5/18/19/21，上限再 +1）；volt/hero 是显示层大字，不跟。
+     2026-12-06：--fs-brand 一并接入——桌面宽端从 14.5px 提到 18px 后，
+     若宽屏不再跟涨，2K 屏上它又会被正文（19.5px）反超；起点接 18px、
+     与 --fs-read 同斜率同步涨到 19.5px，保持「站名 = 正文」的档位。 */
   :root{
     --fs-body:clamp(16.5px, calc(12px + 0.25vw), 18px);
     --fs-read:clamp(18px, calc(13.5px + 0.25vw), 19.5px);
     --fs-lead:clamp(19px, calc(14.5px + 0.25vw), 20.5px);
     --fs-title:clamp(21px, calc(16.5px + 0.25vw), 22px);
+    --fs-brand:clamp(18px, calc(13.5px + 0.25vw), 19.5px);
     --fs-volt:clamp(32px, calc(20px + 0.667vw), 36px);
     --fs-hero:clamp(52px, calc(34px + 1vw), 58px);
   }

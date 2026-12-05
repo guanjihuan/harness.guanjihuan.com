@@ -1,10 +1,11 @@
-"""检查 HTML 闭合、重复 id 与失效的页内锚点。
+"""检查 HTML 闭合、重复 id、失效的页内锚点与本地资源引用。
 
 默认检查 dist/index.html。
 """
 import os
 import re
 import sys
+from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
@@ -66,6 +67,31 @@ def check_nav_anchors(html):
     return problems
 
 
+def check_local_refs(html, path):
+    """相对路径指向的页面、图标和图片必须存在。
+
+    子目录版本最容易漏算前缀：中英对照页的 favicon 若写成 icon.jpg，
+    HTML 结构和页内锚点都仍然合法，只有浏览器会收到 404。
+    """
+    problems = []
+    tag_re = re.compile(r'<(?:a|link|img|script)\b[^>]*>', re.I)
+    attr_re = re.compile(r'(?<![\w-])(?:href|src)="([^"]*)"', re.I)
+    base = os.path.dirname(os.path.abspath(path))
+    for tag in tag_re.finditer(html):
+        for attr in attr_re.finditer(tag.group(0)):
+            value = attr.group(1)
+            parsed = urlsplit(value)
+            if (not value or parsed.scheme or parsed.netloc
+                    or not parsed.path or parsed.path.startswith('/')):
+                continue
+            target = os.path.normpath(os.path.join(base, unquote(parsed.path)))
+            if not os.path.isfile(target):
+                line = html[:tag.start()].count('\n') + 1
+                problems.append('第 %d 行：本地资源 %s 不存在（%s）'
+                                % (line, value, os.path.relpath(target, base)))
+    return problems
+
+
 def check(path):
     html = open(path, encoding='utf-8').read()
     # 去掉注释、script、style 内容（留等量换行，行号与原文对齐）
@@ -106,6 +132,7 @@ def check(path):
         problems.append('第 %d 行的 <%s> 始终未闭合' % (ln, n))
     problems += check_ids(html)
     problems += check_nav_anchors(html)
+    problems += check_local_refs(html, path)
     return problems
 
 

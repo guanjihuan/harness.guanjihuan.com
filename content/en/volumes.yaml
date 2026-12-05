@@ -130,7 +130,7 @@
     banner_md: ''
   - id: g-shu-5
     name: Raising ambition
-    desc: 'Altitude · Depth · Range (the last three of the [[Four dimensions of ambition]])'
+    desc: 'Altitude · depth · range (the last three of the [[Four dimensions of ambition]])'
     container: cards
     cards:
     - s10
@@ -147,7 +147,7 @@
   tag: How to catch it
   chain_name: Harness
   chain_desc: Engineering that catches random output and constrains permissions and external input.
-  desc: 'This set of engineering measures is called an **agent harness**: a workbench, tools and rules built for this AI employee. It turns three premises into mechanisms: [[Delegate only what can be verified]]; authorship and final sign-off stay with the person; and the process must be traceable. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.'
+  desc: 'This set of engineering measures is called **Agent Harness**: a workbench, tools and rules built for this AI employee. It turns three premises into mechanisms: [[Delegate only what can be verified]]; authorship and final sign-off stay with the person; and the process must be traceable. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.'
   logic_md: '**System design** → **process management** → **codify and share** → **trust boundaries** → **the harness itself**. The mechanisms set up in the first four steps can fail too, so the last step checks whether the harness itself can be trusted.'
   handoff_md: '**What carries over to Trends**: a workbench that constrains output and permissions, and assets you can take with you and a team can pick up. With these safeguards in place, you can judge whether it is worth starting now.'
   groups:
@@ -200,7 +200,7 @@
   short: Trends
   en: TRENDS · WHERE THE WAVE GOES
   ord: 5
-  q: Where the wave takes us, and where should individuals and organizations invest?
+  q: Where will the wave take us, and where should individuals and organizations invest?
   tag: Where to
   chain_name: Trends
   chain_desc: Why it is worth doing now, and where individuals and organizations should invest their capabilities and resources.

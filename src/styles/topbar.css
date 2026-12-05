@@ -6,15 +6,14 @@
   -webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;
-  /* 站名与右侧操作区之间留一道呼吸：窄屏下搜索框会缩到很窄，
-     没有 gap 时它会直接贴上站名（「智能体管理原则与实践|搜索」），
-     读起来像连成一句。space-between 在宽屏下本来就分开，
-     gap 只在窄屏（挤到一起时）起作用。 */
+  /* 站名与右侧操作区之间留一道呼吸，避免窄屏挤到一起时
+     站名与搜索按钮连成一句。space-between 在宽屏下本来就分开，
+     gap 只在窄屏起作用。 */
   gap:var(--sp-2);
   padding:0 20px;z-index:100;
 }
 /* 站名是顶栏的固定项：任何宽度下都必须看得见。
-   窄屏时让搜索框先退让（见 responsive.css），而不是抹掉站名——
+   窄屏时搜索收成图标按钮（见 responsive.css），而不是抹掉站名——
    站名是「我在哪」的标识，图标只是它的图形替身。 */
 .topbar .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:0 0 auto}
 /* 图标 + 标题是一个链接，点回序页（核心主张） */
@@ -39,15 +38,19 @@
    窄屏时英文副名先退场（responsive.css），中文主名保留到最后一档。
    中文主名不截断（没有 ellipsis）：站名被截成「智能体的管理…」比不显示
    更糟——读者会以为站名就叫这个。宁可让搜索框让位（它是可压缩项），
-   也要把「智能体管理原则与实践」十个字完整显示出来。 */
-.topbar .brand-text{min-width:0;display:flex;align-items:baseline;gap:8px}
+   也要把「智能体管理原则与实践」十个字完整显示出来。
+   副名永远比主名小一档：字号用 em 挂在主名上（.85em），不各自取一条
+   字号令牌——主名令牌从 13px 起、副名令牌（--fs-meta）16px 起，两条
+   在窄端交叉，会让「Agent Harness」反超主名。em 挂在同一根上，
+   任何视口恒有主名 ≥ 副名。 */
+.topbar .brand-text{min-width:0;display:flex;align-items:baseline;gap:8px;font-size:var(--fs-brand)}
 .topbar .t1{
-  font-size:var(--fs-brand);font-weight:800;color:var(--primary);letter-spacing:.02em;
+  font-size:1em;font-weight:800;color:var(--primary);letter-spacing:.02em;
   white-space:nowrap;
   flex:0 0 auto;
 }
 .topbar .t2{
-  font-size:var(--fs-meta);color:var(--ink-3);letter-spacing:.04em;white-space:nowrap;
+  font-size:.85em;color:var(--ink-3);letter-spacing:.04em;white-space:nowrap;
   flex:0 0 auto;
 }
 /* 右侧操作区：搜索框是唯一可压缩项，主题钮固定不缩 */
@@ -60,18 +63,25 @@
 .icon-btn:hover{background:var(--bg-soft);color:var(--ink)}
 .icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .icon-btn svg{width:18px;height:18px;display:block}
-/* 语言切换：与主题钮同高的小字钮。中文页显示 EN，英文页显示「中文」——
-   用对方的语言写，读者一眼知道点下去是哪个版本。带一道细边：文字钮没有
-   图标那种一眼可辨的形状，边框告诉读者它是一个可点的控件。 */
+/* 语言切换：与主题钮同高的小字钮，点一下循环到下一档
+   （中文 → 中文/EN → EN → 中文）。按钮上写的是下一档的名字，用那一版
+   的语言写，读者一眼知道点下去是什么。带一道细边：文字钮没有图标那种
+   一眼可辨的形状，边框告诉读者它是一个可点的控件。 */
 .icon-btn.lang-toggle{
   width:auto;min-width:34px;padding:0 9px;
   border:1px solid var(--line);
   font-size:var(--fs-meta);font-weight:700;letter-spacing:.02em;
   text-decoration:none;white-space:nowrap;
 }
-/* 搜索框：宽屏是固定宽度的一栏（不跟着顶栏拉长），窄屏按比例缩，
-   最小 44px——刚好放得下放大镜图标，展开后仍可输入。 */
+/* 搜索框：宽屏是固定宽度的一栏（不跟着顶栏拉长），空间不足时先收缩。
+   窄屏由 responsive.css 收成一枚图标按钮。 */
 .searchbox{position:relative;flex:0 1 300px;width:300px;min-width:44px;max-width:300px}
+.search-panel{position:relative;min-width:0}
+.search-toggle{display:none;position:relative}
+.search-toggle .search-toggle-x{display:none}
+.searchbox.is-open .search-toggle-i{display:none}
+.searchbox.is-open .search-toggle-x{display:block}
+.searchbox.is-open .search-toggle{background:var(--bg-soft);color:var(--ink)}
 @media (min-width:1600px){
   .searchbox{flex-basis:360px;width:360px;max-width:360px}
   .topbar{padding:0 32px}

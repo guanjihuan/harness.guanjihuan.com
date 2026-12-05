@@ -21,7 +21,8 @@ body.paged{overscroll-behavior-y:none}
    「垫」起来，与回顶按钮同一套材料。
    回顶按钮在分页模式下上移到 76px（blocks.css），两者不打架。 */
 .kbhint{
-  position:fixed;right:26px;bottom:26px;z-index:89;
+  /* 与 Dock 同一条右边线（距屏幕右边 4px），两个浮动件右对齐 */
+  position:fixed;right:4px;bottom:26px;z-index:89;
   display:flex;align-items:center;gap:8px;
   padding:7px 14px;border-radius:99px;
   background:var(--card);border:1px solid var(--line);
@@ -31,9 +32,9 @@ body.paged{overscroll-behavior-y:none}
 }
 /* 提示条不透明：半透明会让底下穿过的正文透出来，两边都读不成。
    接近页底时淡出（.near-end 由 progress.js 挂）：页底处它说的是
-   「滚到页底续滚翻页」——人已经在页底，页脚的「下一页 →」与回顶
-   按钮也在同一角，三个浮动件叠在一起，胶囊成了纯遮挡；让位后
-   页脚导航才是页底的正确出口。 */
+   「滚到页底续滚翻页」——人已经在页底，页脚的「上一页 / 下一页」
+   卡就在眼前，胶囊成了纯遮挡；让位后页脚导航才是页底的正确出口。
+   Dock 不跟着让位：它是常驻的翻页入口，页底处也照常三格。 */
 body.paged .kbhint{opacity:1}
 body.paged .kbhint.near-end{opacity:0}
 .kbhint kbd{
@@ -42,6 +43,11 @@ body.paged .kbhint.near-end{opacity:0}
   padding:1px 7px;background:var(--card);
 }
 @media (max-width:1020px){.kbhint{display:none}}
+
+/* Dock 的翻页两格只在连续视图（搜索 / ?view=all）收起：那里没有「页」
+   可翻，只剩回顶一格。收起用 display:none 而不是透明度：格子留着会
+   占着位置，只剩回顶一格时 Dock 应该回到单枚按钮的尺寸。 */
+body:not(.paged) .dock-pg{display:none}
 
 /* 每页页脚：下一站导航（卷色大字 + 一句提要），给「读完这卷去哪」一个明确落点 */
 .page-foot{margin-top:72px}

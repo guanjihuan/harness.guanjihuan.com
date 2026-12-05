@@ -13,13 +13,24 @@ html[lang="en"] body{
 html[lang="en"] .hero-stats .stat .sv small,
 html[lang="en"] .nav-volhead .vord small{margin-left:.32em}
 
-/* 英文站名四十多个字母，窄屏放不下：换成短名 Agent Harness，按主名的
-   字号显示。中文站名十个字，窄屏照旧完整显示。 */
-@media (max-width:700px){
-  html[lang="en"] .topbar .t1{display:none}
-  html[lang="en"] .topbar .t2{
-    display:block;
-    font-size:var(--fs-brand);font-weight:800;color:var(--primary);letter-spacing:.02em;
+/* 英文站名四十多个字母，窄屏一行放不下：完整标题折行，副名 Agent Harness
+   叠在主名下方（叠放规则见 responsive.css），两个都完整显示，不换短名。
+   中文站名十个字，窄屏照旧一行完整显示。
+   折行需要把 brand / brand-link 从「按内容定宽、不可缩」改成可收缩，
+   标题才有可用的宽度去换行——否则整根一行宽度的英文标题会把操作区顶出屏幕。
+   断点 740px：--fs-brand 宽端上调后，主名 + 副名并排需约 720px 才放得下。 */
+@media (max-width:740px){
+  /* 主名 + 副名叠放后最高是两行主名 + 一行副名，56px 顶栏装不下
+     （会顶穿上下边），这里加高到 68px；中文主名只有一行，不需要加高。 */
+  html[lang="en"]{--topbar-h:68px}
+  html[lang="en"] .topbar .brand{flex:1 1 auto}
+  html[lang="en"] .topbar .brand-link{flex:1 1 auto;min-width:0}
+  html[lang="en"] .topbar .brand-text{min-width:0}
+  html[lang="en"] .topbar .t1{
+    flex:0 1 auto;
+    min-width:0;
+    white-space:normal;
+    line-height:1.25;
   }
 }
 
@@ -39,13 +50,16 @@ html[lang="en"] .nav-volhead .vord small{margin-left:.32em}
 
 /* 中文组说明较短，桌面端保持 flex-shrink:0；英文长句不肯缩会把计数和
    分隔线一起顶出版心（边界卷在 1440 视口实测溢出 44px）。英文版允许
-   说明在标题行内收缩换行；窄屏仍由 responsive.css 让它独占一整行。 */
-html[lang="en"] .group-label .gl-desc{
+   说明在标题行内收缩换行；窄屏仍由 responsive.css 让它独占一整行。
+   对照页同理：组说明是中英两行，整段同样不肯缩（1024 实测溢出 370px）。 */
+html[lang="en"] .group-label .gl-desc,
+.bilingual .group-label .gl-desc{
   flex-shrink:1;min-width:0;overflow-wrap:anywhere;
 }
 
-/* 顶栏在 380px 以下放不下第三个操作钮（见 responsive.css 的顶栏预算）：
-   语言切换改放进目录抽屉，顶栏那一枚藏起来。380px 以上只显示顶栏那枚。 */
+/* 顶栏在 440px 以下放不下语言钮（「中文/EN」比原先的 EN 宽约 30px，
+   390 实测会把主题钮挤出屏幕）：语言切换改放进目录抽屉，顶栏那一枚
+   藏起来。440px 以上只显示顶栏那枚。 */
 .lang-drawer{
   display:none;align-items:center;
   margin-top:var(--sp-2);padding:9px 12px;
@@ -54,7 +68,39 @@ html[lang="en"] .group-label .gl-desc{
 }
 .lang-drawer:hover{background:var(--bg-soft);color:var(--ink)}
 .lang-drawer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-width:380px){
+@media (max-width:440px){
   .topbar .lang-toggle{display:none}
   .sidebar .lang-drawer{display:flex}
 }
+
+/* ============ 中英对照页 ============ */
+/* 版式与两个单语版相同，不另设双栏：一处文字中文一行、英文紧随下一行
+   （.bi 由构建期生成，见 render/bilingual.py）。英文行用拉丁字体栈——
+   中文栈里的「微软雅黑」在 Windows 上把 “ ” ‘ ’ 排成全角（见本文件开头）。
+   字号、字重、颜色一律继承所在位置，不另缩一档。 */
+.bi{display:block}
+.bi-zh,.bi-en{display:block;min-width:0}
+.bi-en{
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+/* 卡内块也是上下接续：中文块之后紧跟同一个块的英文版。 */
+.bi-b{display:block}
+.bi-b > .bi-en{margin-top:calc(var(--sp-1) * -1)}
+/* 论证层里块的自带外边距在单语版由 .card .detail > *（cards.css）归零，
+   块间交给 .detail 的 flex gap。对照页里块外面多包了一层 .bi-b，那些
+   选择器不再命中：第一条块会多出 12px 上边距、段末多出 12px 下边距，
+   段距被撑大。这里补上同口径的归零。 */
+.bilingual .card .detail .bi-b > .bi-zh > *,
+.bilingual .card .detail .bi-b > .bi-en > *{margin-top:0;margin-bottom:0}
+.bilingual .card .detail .bi-b > .bi-en{margin-top:var(--sp-1)}
+/* 中间宽度（主栏 480–720px）中文的五词大标题排成 3+2（hero.css）。对照页
+   里 h1 的直接子元素是包着两行的 .bi，按三列 max-content 排会把整行英文
+   当成一格的最小尺寸撑出版心（560 实测溢出 30px）——这一段仍走 flex。 */
+@container main (min-width:480px) and (max-width:720px){
+  .bilingual .hero h1{display:flex}
+}
+/* 卷名行：主名两行，英文标签与中文主名同基线并排（不另起一行） */
+.vol-head h2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--sp-3)}
+.vol-head h2 .en{margin-left:0}
+/* 「—— 」前缀与两行文字同行：.vol-q 里是块级的 .bi，不改排法前缀会独占一行 */
+.bilingual .vol-q{display:flex}

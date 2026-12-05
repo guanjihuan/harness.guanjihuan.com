@@ -1,7 +1,8 @@
 """中英两版的语言配置：构建（sitebuild）、校验（check_en）与翻译辅助共用。
 
-中文内容在 content/，英文内容在 content/en/，两版各出一页：
-dist/index.html（中文，默认）与 dist/en/index.html（英文）。
+中文内容在 content/，英文内容在 content/en/，各出一个单语页：
+dist/index.html（中文，默认）与 dist/en/index.html（英文）；另有
+dist/zh-en/index.html 对照页，由 sitebuild 把两份上下文按结构配对。
 界面文案（顶栏、按钮、页脚等不出现在内容层里的字）放在 content/ui.yaml。
 
 英文版的固定译名（卷名、组名、原则名、术语名、标签词、槽位、出处类型）
@@ -14,10 +15,14 @@ from render.content import ROOT, load_yaml
 
 LANGS = ('zh', 'en')
 DEFAULT_LANG = 'zh'
+# 构建目标：两个单语版之外，还有中英对照页（两版各派生一份再配对，
+# 见 render/bilingual.py）。
+TARGETS = LANGS + ('both',)
 # 规范地址不依赖译名表：中文构建生成 hreflang 时也要能在英文内容未建全时运行。
 SITE_URLS = {
     'zh': 'https://harness.guanjihuan.com/',
     'en': 'https://harness.guanjihuan.com/en/',
+    'both': 'https://harness.guanjihuan.com/zh-en/',
 }
 
 # 中文卷前缀：编号「目标01」的前两字
@@ -57,8 +62,8 @@ def config(lang):
             'apx_glyph': '附',
             # 本版与另一版的规范地址（hreflang 用）
             'url': SITE_URLS['zh'],
-            # 语言切换按钮：指向另一版
-            'alt': {'lang': 'en', 'label': 'EN', 'href': 'en/index.html'},
+            # 对照页才有的标记：模板据此决定要不要印两行
+            'bilingual': False,
             'ordinals': {1: '一', 2: '二', 3: '三', 4: '四', 5: '五'},
             'group_ordinals': {1: '一', 2: '二', 3: '三', 4: '四', 5: '五',
                                6: '六', 7: '七'},
@@ -69,6 +74,16 @@ def config(lang):
                       '官方政策', '厂商公告', '媒体报道', '公开演讲与访谈',
                       '轶事与史料', '实务教程', '通俗读物'),
             'as_of': r'^\d{4} 年 \d{1,2} 月$',
+        }
+    if lang == 'both':
+        # 对照页没有自己的内容目录：两份上下文由 sitebuild 分别派生后配对。
+        return {
+            'lang': 'both',
+            'out': 'dist/zh-en/index.html',
+            'html_lang': 'zh-CN',
+            'asset_base': '../',
+            'url': SITE_URLS['both'],
+            'bilingual': True,
         }
     if lang != 'en':
         raise SystemExit('未知语言：%s' % lang)
@@ -82,7 +97,7 @@ def config(lang):
         'asset_base': '../',
         'apx_glyph': 'A',
         'url': SITE_URLS['en'],
-        'alt': {'lang': 'zh-CN', 'label': '中文', 'href': '../index.html'},
+        'bilingual': False,
         'ordinals': {1: '1', 2: '2', 3: '3', 4: '4', 5: '5'},
         'group_ordinals': {i: str(i) for i in range(1, 8)},
         'revised': lambda d: d.strftime('%B %Y'),
@@ -94,6 +109,30 @@ def config(lang):
 
 
 _UI = None
+
+
+# 三档的循环顺序：中文 → 中英对照 → 英文 → 中文
+CYCLE = ('zh', 'both', 'en')
+
+
+def lang_next(current):
+    """语言切换钮指向的下一档。
+
+    切换只有一个按钮，点一下到下一档；按钮上写的是「点下去是哪一版」，
+    用对方的语言写（中文 / 中文/EN / EN）。地址按当前页所在目录算：中文
+    页在根目录，另两版各在子目录里。
+    """
+    pages = {
+        # 标签, 相对地址, 标签的语言, 目标页的语言（对照页两种都有，不写）
+        'zh': ('中文', 'index.html', 'zh-CN', 'zh-CN'),
+        'both': ('中文/EN', 'zh-en/index.html', 'zh-CN', ''),
+        'en': ('EN', 'en/index.html', 'en', 'en'),
+    }
+    key = CYCLE[(CYCLE.index(current) + 1) % len(CYCLE)]
+    label, href, lang, hreflang = pages[key]
+    base = '' if current == 'zh' else '../'
+    return {'key': key, 'label': label, 'href': base + href, 'lang': lang,
+            'hreflang': hreflang}
 
 
 def ui_strings(lang):
@@ -131,5 +170,5 @@ def principles_dir(lang):
     return os.path.join(ROOT, config(lang)['content'], 'principles')
 
 
-__all__ = ['LANGS', 'DEFAULT_LANG', 'SITE_URLS', 'ZH_VOL_PREFIX', 'glossary', 'en_no',
-           'config', 'ui_strings', 'ui_json', 'principles_dir']
+__all__ = ['LANGS', 'TARGETS', 'DEFAULT_LANG', 'SITE_URLS', 'ZH_VOL_PREFIX', 'glossary',
+           'en_no', 'config', 'lang_next', 'ui_strings', 'ui_json', 'principles_dir']

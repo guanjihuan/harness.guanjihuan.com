@@ -9,7 +9,7 @@ var menuBtn=document.getElementById('menuBtn');
    （/ 快捷键仍能聚焦搜索框）。菜单按钮同样留在 Tab 序里，用来关抽屉。
    inert 自 Chrome 102 / Safari 15.5 / Firefox 112 起支持；老浏览器上
    属性被忽略，退化为现状，不影响功能。 */
-var DRAWER_INERT=['.main','.skip','#backTop','.kbhint'];
+var DRAWER_INERT=['.main','.skip','#dock','.kbhint'];
 function setDrawerInert(open){
   DRAWER_INERT.forEach(function(sel){
     var el=document.querySelector(sel);

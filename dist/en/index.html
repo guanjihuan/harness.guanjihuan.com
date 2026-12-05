@@ -213,7 +213,14 @@
      保住与正文 1px 的差距。≥1800 的宽屏覆盖值同步重接（responsive.css）。
 
      第九十六轮（2026-12-04）：字号阶梯与行高、间距一样是两主题共用的
-     排版令牌，回位 :root；本块只覆写颜色。 */
+     排版令牌，回位 :root；本块只覆写颜色。
+
+     2026-12-06：--fs-brand 单独上调——宽端 14.5px 比旁边的搜索框文字
+     （17–18px）还小，主名甚至小于英文副名（15–16px），层级倒挂。窄端
+     13px 保留：320px 下中文站名的宽度预算是硬约束（smoke 的
+     brand_visible_all_widths 逐档量过），窄端一涨就会越界。只抬高宽端
+     到 18px、加大斜率，与搜索框文字同档；英文站名 ≤700px 折行
+     （i18n.css），涨字号只影响高度，不受宽度约束。 */
 :root{
   --fs-micro:clamp(13.5px, calc(14.27px - 0.07vw), 14px);    /* 角标 */
   --fs-tag:clamp(14px, calc(14.77px - 0.07vw), 14.5px);      /* 小标签 */
@@ -229,7 +236,7 @@
   --fs-groupt:clamp(21px, calc(19.35px + 0.42vw), 24px);     /* 组标题 */
   --fs-volt:clamp(24px, calc(19.6px + 1.13vw), 32px);        /* 卷标题（显示层大字不跟涨） */
   --fs-root:clamp(18px, calc(19.55px - 0.14vw), 19px);       /* 页面基准字号 */
-  --fs-brand:clamp(13px, calc(12.18px + 0.21vw), 14.5px);    /* 顶栏站名（不跟，见上） */
+  --fs-brand:clamp(13px, calc(11.5px + 0.5vw), 18px);        /* 顶栏站名（窄端保留 13px，见下） */
   /* 首屏与图表用的几处大字：原来写死在各自文件里（52px / 22px / 24px），
      窄屏只能另写一份覆盖值去追——改令牌后两处一起自适应。
      显示层大字两轮字号上调都不动（见上：层级靠与正文的差距）。
@@ -368,15 +375,14 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   -webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;
-  /* 站名与右侧操作区之间留一道呼吸：窄屏下搜索框会缩到很窄，
-     没有 gap 时它会直接贴上站名（「智能体管理原则与实践|搜索」），
-     读起来像连成一句。space-between 在宽屏下本来就分开，
-     gap 只在窄屏（挤到一起时）起作用。 */
+  /* 站名与右侧操作区之间留一道呼吸，避免窄屏挤到一起时
+     站名与搜索按钮连成一句。space-between 在宽屏下本来就分开，
+     gap 只在窄屏起作用。 */
   gap:var(--sp-2);
   padding:0 20px;z-index:100;
 }
 /* 站名是顶栏的固定项：任何宽度下都必须看得见。
-   窄屏时让搜索框先退让（见 responsive.css），而不是抹掉站名——
+   窄屏时搜索收成图标按钮（见 responsive.css），而不是抹掉站名——
    站名是「我在哪」的标识，图标只是它的图形替身。 */
 .topbar .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:0 0 auto}
 /* 图标 + 标题是一个链接，点回序页（核心主张） */
@@ -401,15 +407,19 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
    窄屏时英文副名先退场（responsive.css），中文主名保留到最后一档。
    中文主名不截断（没有 ellipsis）：站名被截成「智能体的管理…」比不显示
    更糟——读者会以为站名就叫这个。宁可让搜索框让位（它是可压缩项），
-   也要把「智能体管理原则与实践」十个字完整显示出来。 */
-.topbar .brand-text{min-width:0;display:flex;align-items:baseline;gap:8px}
+   也要把「智能体管理原则与实践」十个字完整显示出来。
+   副名永远比主名小一档：字号用 em 挂在主名上（.85em），不各自取一条
+   字号令牌——主名令牌从 13px 起、副名令牌（--fs-meta）16px 起，两条
+   在窄端交叉，会让「Agent Harness」反超主名。em 挂在同一根上，
+   任何视口恒有主名 ≥ 副名。 */
+.topbar .brand-text{min-width:0;display:flex;align-items:baseline;gap:8px;font-size:var(--fs-brand)}
 .topbar .t1{
-  font-size:var(--fs-brand);font-weight:800;color:var(--primary);letter-spacing:.02em;
+  font-size:1em;font-weight:800;color:var(--primary);letter-spacing:.02em;
   white-space:nowrap;
   flex:0 0 auto;
 }
 .topbar .t2{
-  font-size:var(--fs-meta);color:var(--ink-3);letter-spacing:.04em;white-space:nowrap;
+  font-size:.85em;color:var(--ink-3);letter-spacing:.04em;white-space:nowrap;
   flex:0 0 auto;
 }
 /* 右侧操作区：搜索框是唯一可压缩项，主题钮固定不缩 */
@@ -422,18 +432,25 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .icon-btn:hover{background:var(--bg-soft);color:var(--ink)}
 .icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .icon-btn svg{width:18px;height:18px;display:block}
-/* 语言切换：与主题钮同高的小字钮。中文页显示 EN，英文页显示「中文」——
-   用对方的语言写，读者一眼知道点下去是哪个版本。带一道细边：文字钮没有
-   图标那种一眼可辨的形状，边框告诉读者它是一个可点的控件。 */
+/* 语言切换：与主题钮同高的小字钮，点一下循环到下一档
+   （中文 → 中文/EN → EN → 中文）。按钮上写的是下一档的名字，用那一版
+   的语言写，读者一眼知道点下去是什么。带一道细边：文字钮没有图标那种
+   一眼可辨的形状，边框告诉读者它是一个可点的控件。 */
 .icon-btn.lang-toggle{
   width:auto;min-width:34px;padding:0 9px;
   border:1px solid var(--line);
   font-size:var(--fs-meta);font-weight:700;letter-spacing:.02em;
   text-decoration:none;white-space:nowrap;
 }
-/* 搜索框：宽屏是固定宽度的一栏（不跟着顶栏拉长），窄屏按比例缩，
-   最小 44px——刚好放得下放大镜图标，展开后仍可输入。 */
+/* 搜索框：宽屏是固定宽度的一栏（不跟着顶栏拉长），空间不足时先收缩。
+   窄屏由 responsive.css 收成一枚图标按钮。 */
 .searchbox{position:relative;flex:0 1 300px;width:300px;min-width:44px;max-width:300px}
+.search-panel{position:relative;min-width:0}
+.search-toggle{display:none;position:relative}
+.search-toggle .search-toggle-x{display:none}
+.searchbox.is-open .search-toggle-i{display:none}
+.searchbox.is-open .search-toggle-x{display:block}
+.searchbox.is-open .search-toggle{background:var(--bg-soft);color:var(--ink)}
 @media (min-width:1600px){
   .searchbox{flex-basis:360px;width:360px;max-width:360px}
   .topbar{padding:0 32px}
@@ -1266,12 +1283,16 @@ a.vrow:hover{background:var(--card)}
    会空出两格，看起来像渲染坏了。窄屏退 3 列 / 2 列折行。 */
 .spectrum{margin-top:var(--sp-2)}
 .sp-cap{display:flex;justify-content:space-between;font-size:var(--fs-meta);font-weight:700;color:var(--ink-3);margin-bottom:8px;letter-spacing:.05em}
-.sp-track{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+/* 列宽写 minmax(0,1fr) 而不是 1fr：1fr 的下限是内容的最小宽度，英文格
+   （「Choosing a topic…」最小宽约 100px）六格加上格缝超过版心时，整条
+   光谱被撑出去、末格压到屏幕外（英文页与对照页在 640–700 视口实测溢出
+   30px）。下限收到 0 之后格子按版心均分，文字在格内折行。 */
+.sp-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .sp-cell{color:#fff;border-radius:9px;padding:11px 5px;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.22)}
 .sp-cell .a{font-size:var(--fs-lead);font-weight:800;line-height:1.3}
 .sp-cell .b{font-size:var(--fs-sub);opacity:.92;margin-top:3px;line-height:1.35}
 @container card (min-width:600px){
-  .sp-track{grid-template-columns:repeat(var(--spn,6),1fr)}
+  .sp-track{grid-template-columns:repeat(var(--spn,6),minmax(0,1fr))}
 }
 @container main (min-width:1150px){
   .sp-cell .a{font-size:var(--fs-lead2,21px)}
@@ -1281,7 +1302,7 @@ a.vrow:hover{background:var(--card)}
 /* 极窄卡（390 手机减去内衬）：六格折成两行三列，仍是同一把尺子的
    连续刻度（顺序不变），不算「两段量表」 */
 @container card (max-width:340px){
-  .sp-track{grid-template-columns:repeat(2,1fr)}
+  .sp-track{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* 公式块 */
@@ -1409,26 +1430,43 @@ a.vrow:hover{background:var(--card)}
 }
 .chain-note b{color:var(--ink-2)}
 
-/* ============ 回到顶部 ============ */
-.backtop{
+/* ============ 右下角 Dock：上一页 / 回到顶部 / 下一页 ============ */
+/* 三格竖排成一个 40px 宽的控件，常驻屏幕：翻页两格只在分页模式出现，
+   连续视图（搜索 / ?view=all）下只剩回顶一格。上下箭头与滚动方向一致——
+   页底续滚往下是下一页，往上是上一页。 */
+.dock{
   /* 88：压在遮罩（90）与翻页提示（89）之下。同为 90 时按文档顺序取后者，
      抽屉打开时这个按钮会画在遮罩上面——读者点的是「关抽屉」，结果页面
      还被滚回了顶部。 */
-  position:fixed;right:26px;bottom:26px;z-index:88;
-  width:40px;height:40px;border-radius:12px;
-  background:var(--card);border:1px solid var(--line);color:var(--ink-2);
-  display:grid;place-items:center;cursor:pointer;
+  position:fixed;right:4px;bottom:26px;z-index:88;
+  display:flex;flex-direction:column;
+  border-radius:12px;
+  background:var(--card);border:1px solid var(--line);
   box-shadow:var(--shadow-s);
-  opacity:0;pointer-events:none;transform:translateY(8px);
-  transition:opacity .2s,transform .2s,background .15s;
 }
-.backtop.show{opacity:1;pointer-events:auto;transform:none}
-.backtop:hover{background:var(--bg-soft);color:var(--accent)}
-.backtop svg{width:17px;height:17px}
-/* 分页模式：右下角常驻「←/→ 翻页」键提示（bottom:26px），
-   回顶按钮上移让位——页码栏删掉时这条规则被误删，按钮落回 26px
-   正好压在键提示上（截图实测）。两个都挂在 26px 线上，谁先出现谁被盖。 */
-body.paged .backtop{bottom:76px}
+.dock-btn{
+  width:38px;height:38px;padding:0;
+  display:grid;place-items:center;cursor:pointer;
+  background:none;border:0;color:var(--ink-2);
+  transition:background .15s,color .15s;
+}
+.dock-btn + .dock-btn{border-top:1px solid var(--line)}
+.dock-btn:hover{background:var(--bg-soft);color:var(--accent)}
+.dock-btn svg{width:17px;height:17px}
+/* 不可用的格子置灰：首页的上一页、末页的下一页，以及已经在页顶时的
+   回顶。位置不跳；disabled 的按钮不进 Tab 序，键盘用户不会停在一个
+   点不动的格子上。 */
+.dock-btn:disabled{cursor:default;color:var(--ink-3);opacity:.4}
+.dock-btn:disabled:hover{background:none;color:var(--ink-3)}
+/* 常驻的 Dock 不能压正文：桌面主栏右侧有 48px 内边距（≥2400 是 72px），
+   40px 宽的 Dock 贴到距屏幕右边 4px 就整个落在这条留白里——原先回顶按钮
+   距边 26px，横向要压进正文 18px，页底处正好盖住页脚右卡的卷名末字。
+   窄屏主栏内边距只有 20px，留白放不下 40px 的触控目标，Dock 仍会盖住
+   行尾一两个字（right:4px 比 26px 少遮一半）。
+   分页模式：桌面右下角常驻「←/→ 翻页」键提示（bottom:26px，与 Dock 同一
+   条右边线），Dock 上移让位。窄屏没有这条提示（pager.css 在 ≤1020px 隐藏），
+   Dock 留在 26px。 */
+@media (min-width:1021px){body.paged .dock{bottom:76px}}
 
 /* ============ 搜索无结果面板 ============ */
 .no-hit{
@@ -1841,7 +1879,8 @@ body.paged{overscroll-behavior-y:none}
    「垫」起来，与回顶按钮同一套材料。
    回顶按钮在分页模式下上移到 76px（blocks.css），两者不打架。 */
 .kbhint{
-  position:fixed;right:26px;bottom:26px;z-index:89;
+  /* 与 Dock 同一条右边线（距屏幕右边 4px），两个浮动件右对齐 */
+  position:fixed;right:4px;bottom:26px;z-index:89;
   display:flex;align-items:center;gap:8px;
   padding:7px 14px;border-radius:99px;
   background:var(--card);border:1px solid var(--line);
@@ -1851,9 +1890,9 @@ body.paged{overscroll-behavior-y:none}
 }
 /* 提示条不透明：半透明会让底下穿过的正文透出来，两边都读不成。
    接近页底时淡出（.near-end 由 progress.js 挂）：页底处它说的是
-   「滚到页底续滚翻页」——人已经在页底，页脚的「下一页 →」与回顶
-   按钮也在同一角，三个浮动件叠在一起，胶囊成了纯遮挡；让位后
-   页脚导航才是页底的正确出口。 */
+   「滚到页底续滚翻页」——人已经在页底，页脚的「上一页 / 下一页」
+   卡就在眼前，胶囊成了纯遮挡；让位后页脚导航才是页底的正确出口。
+   Dock 不跟着让位：它是常驻的翻页入口，页底处也照常三格。 */
 body.paged .kbhint{opacity:1}
 body.paged .kbhint.near-end{opacity:0}
 .kbhint kbd{
@@ -1862,6 +1901,11 @@ body.paged .kbhint.near-end{opacity:0}
   padding:1px 7px;background:var(--card);
 }
 @media (max-width:1020px){.kbhint{display:none}}
+
+/* Dock 的翻页两格只在连续视图（搜索 / ?view=all）收起：那里没有「页」
+   可翻，只剩回顶一格。收起用 display:none 而不是透明度：格子留着会
+   占着位置，只剩回顶一格时 Dock 应该回到单枚按钮的尺寸。 */
+body:not(.paged) .dock-pg{display:none}
 
 /* 每页页脚：下一站导航（卷色大字 + 一句提要），给「读完这卷去哪」一个明确落点 */
 .page-foot{margin-top:72px}
@@ -1998,78 +2042,67 @@ body.paged .page.entering{animation:page-in .22s ease-out}
   .footer{flex-direction:column;gap:14px}
 }
 @media (max-width: 860px){
+  /* 顶栏只留搜索图标。输入框放在顶栏下方的整行浮层里，点击图标后出现，
+     避免完整站名、语言钮和主题钮与一整根输入框互相挤压。 */
+  .searchbox{
+    position:static;flex:0 0 34px;width:34px;min-width:34px;max-width:34px;
+  }
+  .search-toggle{display:grid}
   .searchbox kbd{display:none}
-}
-/* 顶栏退让次序：英文副名 → 搜索框，中文站名永远留着。
-   原来 ≤640px 是把整块 brand-text 藏掉——顶栏只剩一个西瓜图标，
-   「我在哪 / 这是什么站」的信息全没了。改成按重要性退让：
-   英文副名先走（它是补充信息），搜索框再缩，中文站名一步不退。
-   断点定在 560px：再窄下去搜索框会被压到只剩一个放大镜，
-   那时副名就该让位给搜索框本身。 */
-@media (max-width: 560px){
-  .topbar .t2{display:none}
-  /* 窄屏顶栏没有足够空间同时保留完整站名和输入文字：搜索框平时仍是
-     一枚图标，聚焦或已有查询时展开为顶栏下方的整行浮层。不能直接在
-     顶栏里加宽并盖住品牌——站名完整显示是硬约定。 */
-  .searchbox:focus-within,.searchbox.has-q{
-    position:absolute;top:calc(100% + var(--sp-1));
-    left:var(--sp-2);right:var(--sp-2);
-    width:auto;min-width:0;max-width:none;flex:none;z-index:110;
+  /* 这一档搜索是定宽图标、语言钮和主题钮都 flex-shrink:0，操作区没有
+     可压缩项了；但基础规则给了它 min-width:0、可收缩。长英文站名把品牌区
+     撑满时，操作区会被压到内容宽度以下，两个按钮互相挤出去。这里定成
+     内容宽度、不可缩，把空间全留给品牌区的标题去换行。 */
+  .topbar .actions{flex:0 0 auto}
+  .search-panel{
+    display:none;position:absolute;z-index:110;
+    top:calc(var(--topbar-h) + var(--sp-1));left:20px;right:20px;
   }
-  .searchbox:focus-within input,.searchbox.has-q input{
+  .searchbox.is-open .search-panel{display:block}
+  .searchbox.is-open .search-panel input{
     height:40px;padding:0 40px 0 38px;
+    box-shadow:var(--shadow-s);
   }
-  .searchbox:focus-within .si,.searchbox.has-q .si{left:14px}
-  .searchbox:focus-within .sclear,.searchbox.has-q .sclear{
+  .searchbox.is-open .search-panel .si{left:14px}
+  .searchbox.is-open .search-panel .sclear{
     right:9px;width:28px;height:28px;
   }
-  .searchbox:focus-within .sres,.searchbox.has-q .sres{top:calc(100% + 8px)}
+  .searchbox.is-open .search-panel .sres{top:calc(100% + 8px)}
+}
+/* 窄屏把站名与英文副名上下叠放：主名在上、Agent Harness 在下，两个都完整显示。
+   740px 是英文主名 + 副名并排能放下的下限（--fs-brand 宽端上调后实测约 720px），
+   中文十个字并排其实到 500px 左右还放得下，这里取同一断点，换行/叠放行为
+   两种语言一致，改动和回读都只记一处。 */
+@media (max-width: 740px){
+  .topbar .brand-text{flex-direction:column;align-items:flex-start;gap:2px}
+  /* 叠放后两行文字各自收紧行高，副名不再按正文的 1.85 行高撑出一大块
+     上下空白；主名折行（英文）也按同一档。 */
+  .topbar .t1{line-height:1.25}
+  .topbar .t2{line-height:1.3}
 }
 @media (max-width:640px){
-  /* 顶栏留白压紧：横向的每一像素都让给站名与搜索 */
+  /* 顶栏与展开的搜索面板使用同一侧留白 */
   .topbar{padding:0 12px}
+  .search-panel{left:12px;right:12px}
   .topbar .brand,.brand-link{gap:8px}
   .logo-mark{width:28px;height:28px;border-radius:7px}
-  /* 搜索框平时可收到图标宽：极端挤压下剩 44px 仍放得下放大镜；
-     侧空收到 28px，挤出来的宽度全给输入文本。≤560px 的聚焦 / 有词
-     展开规则在上方单独处理；561–640px 则由 flex-basis 300px +
-     flex-shrink 按空间自然收缩，44px 是下限不是常态。 */
-  .searchbox input{padding:0 28px}
-  .searchbox .si{left:9px}
-  .searchbox .sclear{right:5px}
   .card{padding:14px 0 16px}
   /* 附A–D 单列后窄屏无需再退列（原 quotes/terms 1fr 与
      prompts/refs columns:auto 两条已随单列化删除） */
 }
 /* 320px 档：中文站名增至十字后，品牌区 + 搜索图标 + 主题钮
    刚好挤掉右侧内边距。只在这一档收紧顶栏 gap 与左右 padding，
-   不缩站名、不藏图标，也不继续压搜索框的 44px 下限。
-   input 的侧 padding 也要收：640 档的 0 28px 是给「放大镜 9px +
-   文本留白」定的，但 padding 是 input 自己的盒子——44px 外盒装下
-   28+28px 的 padding 后只剩负数，Chrome 按 searchfield 的最小内容
-   盒把它顶到 58px，右缘盖住主题按钮（320 实测）。340 以下收到
-   0 16px：左侧仍容得下 9px 处的 15px 放大镜，右侧留给 ✕ 清除钮
-   （它只在有查询词时出现；≤560px 有查询词时搜索框已展开为整行浮层）。 */
+   不缩站名、不藏搜索图标；同时让出品牌图标——英文主名少这 36px
+   才能在 320px 也保持两行，而不是挤成三行把顶栏撑高。 */
 @media (max-width:340px){
   .topbar{padding:0 10px;gap:6px}
-  .searchbox input{padding:0 16px}
-}
-/* 300px 等更窄窗口：中文站名和两个操作钮都不能再压缩，让出品牌图标
-   （28px + 8px 间距）才能消除主题钮越界；搜索框也能多得一点宽度。 */
-@media (max-width:310px){
-  .topbar{padding:0 8px}
+  .search-panel{left:10px;right:10px}
   .logo-mark{display:none}
 }
-/* ≤360px 的未聚焦空框只有几十像素，左侧 padding 容不下图标与占位文字。
-   这个状态只保留居中的放大镜；一旦聚焦或输入，上方浮层规则会把输入框
-   展开，并把图标恢复到左侧。 */
-@media (max-width:360px){
-  .searchbox:not(:focus-within):not(.has-q) input::placeholder{color:transparent}
-  .searchbox:not(:focus-within):not(.has-q) .si{
-    left:50%;transform:translate(-50%,-50%);
-  }
+/* 300px 等更窄窗口：中文站名和两个操作钮都不能再压缩，只再收紧一点内边距。 */
+@media (max-width:310px){
+  .topbar{padding:0 8px}
 }
-
 /* ============ 宽屏增强 ============ */
 @media (min-width:1800px){
   /* 2K 及以上：字号微调。
@@ -2086,12 +2119,16 @@ body.paged .page.entering{animation:page-in .22s ease-out}
      上限也各 +1——宽屏的「微调增量」是同一设计意图的延续，
      原先 +0.5/+1 的增量保持不变。
      第八十六轮字号再 +1：同法重接（起点 = 新阶梯桌面渲染值
-     16.5/18/19/21，上限再 +1）；volt/hero 是显示层大字，不跟。 */
+     16.5/18/19/21，上限再 +1）；volt/hero 是显示层大字，不跟。
+     2026-12-06：--fs-brand 一并接入——桌面宽端从 14.5px 提到 18px 后，
+     若宽屏不再跟涨，2K 屏上它又会被正文（19.5px）反超；起点接 18px、
+     与 --fs-read 同斜率同步涨到 19.5px，保持「站名 = 正文」的档位。 */
   :root{
     --fs-body:clamp(16.5px, calc(12px + 0.25vw), 18px);
     --fs-read:clamp(18px, calc(13.5px + 0.25vw), 19.5px);
     --fs-lead:clamp(19px, calc(14.5px + 0.25vw), 20.5px);
     --fs-title:clamp(21px, calc(16.5px + 0.25vw), 22px);
+    --fs-brand:clamp(18px, calc(13.5px + 0.25vw), 19.5px);
     --fs-volt:clamp(32px, calc(20px + 0.667vw), 36px);
     --fs-hero:clamp(52px, calc(34px + 1vw), 58px);
   }
@@ -2113,13 +2150,24 @@ html[lang="en"] body{
 html[lang="en"] .hero-stats .stat .sv small,
 html[lang="en"] .nav-volhead .vord small{margin-left:.32em}
 
-/* 英文站名四十多个字母，窄屏放不下：换成短名 Agent Harness，按主名的
-   字号显示。中文站名十个字，窄屏照旧完整显示。 */
-@media (max-width:700px){
-  html[lang="en"] .topbar .t1{display:none}
-  html[lang="en"] .topbar .t2{
-    display:block;
-    font-size:var(--fs-brand);font-weight:800;color:var(--primary);letter-spacing:.02em;
+/* 英文站名四十多个字母，窄屏一行放不下：完整标题折行，副名 Agent Harness
+   叠在主名下方（叠放规则见 responsive.css），两个都完整显示，不换短名。
+   中文站名十个字，窄屏照旧一行完整显示。
+   折行需要把 brand / brand-link 从「按内容定宽、不可缩」改成可收缩，
+   标题才有可用的宽度去换行——否则整根一行宽度的英文标题会把操作区顶出屏幕。
+   断点 740px：--fs-brand 宽端上调后，主名 + 副名并排需约 720px 才放得下。 */
+@media (max-width:740px){
+  /* 主名 + 副名叠放后最高是两行主名 + 一行副名，56px 顶栏装不下
+     （会顶穿上下边），这里加高到 68px；中文主名只有一行，不需要加高。 */
+  html[lang="en"]{--topbar-h:68px}
+  html[lang="en"] .topbar .brand{flex:1 1 auto}
+  html[lang="en"] .topbar .brand-link{flex:1 1 auto;min-width:0}
+  html[lang="en"] .topbar .brand-text{min-width:0}
+  html[lang="en"] .topbar .t1{
+    flex:0 1 auto;
+    min-width:0;
+    white-space:normal;
+    line-height:1.25;
   }
 }
 
@@ -2139,13 +2187,16 @@ html[lang="en"] .nav-volhead .vord small{margin-left:.32em}
 
 /* 中文组说明较短，桌面端保持 flex-shrink:0；英文长句不肯缩会把计数和
    分隔线一起顶出版心（边界卷在 1440 视口实测溢出 44px）。英文版允许
-   说明在标题行内收缩换行；窄屏仍由 responsive.css 让它独占一整行。 */
-html[lang="en"] .group-label .gl-desc{
+   说明在标题行内收缩换行；窄屏仍由 responsive.css 让它独占一整行。
+   对照页同理：组说明是中英两行，整段同样不肯缩（1024 实测溢出 370px）。 */
+html[lang="en"] .group-label .gl-desc,
+.bilingual .group-label .gl-desc{
   flex-shrink:1;min-width:0;overflow-wrap:anywhere;
 }
 
-/* 顶栏在 380px 以下放不下第三个操作钮（见 responsive.css 的顶栏预算）：
-   语言切换改放进目录抽屉，顶栏那一枚藏起来。380px 以上只显示顶栏那枚。 */
+/* 顶栏在 440px 以下放不下语言钮（「中文/EN」比原先的 EN 宽约 30px，
+   390 实测会把主题钮挤出屏幕）：语言切换改放进目录抽屉，顶栏那一枚
+   藏起来。440px 以上只显示顶栏那枚。 */
 .lang-drawer{
   display:none;align-items:center;
   margin-top:var(--sp-2);padding:9px 12px;
@@ -2154,10 +2205,42 @@ html[lang="en"] .group-label .gl-desc{
 }
 .lang-drawer:hover{background:var(--bg-soft);color:var(--ink)}
 .lang-drawer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-width:380px){
+@media (max-width:440px){
   .topbar .lang-toggle{display:none}
   .sidebar .lang-drawer{display:flex}
 }
+
+/* ============ 中英对照页 ============ */
+/* 版式与两个单语版相同，不另设双栏：一处文字中文一行、英文紧随下一行
+   （.bi 由构建期生成，见 render/bilingual.py）。英文行用拉丁字体栈——
+   中文栈里的「微软雅黑」在 Windows 上把 “ ” ‘ ’ 排成全角（见本文件开头）。
+   字号、字重、颜色一律继承所在位置，不另缩一档。 */
+.bi{display:block}
+.bi-zh,.bi-en{display:block;min-width:0}
+.bi-en{
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+/* 卡内块也是上下接续：中文块之后紧跟同一个块的英文版。 */
+.bi-b{display:block}
+.bi-b > .bi-en{margin-top:calc(var(--sp-1) * -1)}
+/* 论证层里块的自带外边距在单语版由 .card .detail > *（cards.css）归零，
+   块间交给 .detail 的 flex gap。对照页里块外面多包了一层 .bi-b，那些
+   选择器不再命中：第一条块会多出 12px 上边距、段末多出 12px 下边距，
+   段距被撑大。这里补上同口径的归零。 */
+.bilingual .card .detail .bi-b > .bi-zh > *,
+.bilingual .card .detail .bi-b > .bi-en > *{margin-top:0;margin-bottom:0}
+.bilingual .card .detail .bi-b > .bi-en{margin-top:var(--sp-1)}
+/* 中间宽度（主栏 480–720px）中文的五词大标题排成 3+2（hero.css）。对照页
+   里 h1 的直接子元素是包着两行的 .bi，按三列 max-content 排会把整行英文
+   当成一格的最小尺寸撑出版心（560 实测溢出 30px）——这一段仍走 flex。 */
+@container main (min-width:480px) and (max-width:720px){
+  .bilingual .hero h1{display:flex}
+}
+/* 卷名行：主名两行，英文标签与中文主名同基线并排（不另起一行） */
+.vol-head h2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--sp-3)}
+.vol-head h2 .en{margin-left:0}
+/* 「—— 」前缀与两行文字同行：.vol-q 里是块级的 .bi，不改排法前缀会独占一行 */
+.bilingual .vol-q{display:flex}
 /* ============ 打印 ============ */
 @media print{
   :root{--topbar-h:0px}
@@ -2186,7 +2269,7 @@ html[lang="en"] .group-label .gl-desc{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   /* .no-hit 是「没有匹配的内容」面板：search.js 在 beforeprint 里会清掉
      搜索，这里再兜一层——事件没触发时（个别内核）它不该印到纸上。 */
-  .topbar,.sidebar,.drawer-scrim,.searchbox,.icon-btn,.menu-toggle,.progress,.backtop,.toast,.skip,.kbhint,.page-foot,.no-hit{display:none!important}
+  .topbar,.sidebar,.drawer-scrim,.searchbox,.icon-btn,.menu-toggle,.progress,.dock,.toast,.skip,.kbhint,.page-foot,.no-hit{display:none!important}
   /* 快捷键说明是屏幕上的东西——纸面上没有键盘可按。
      与 .kbhint 一并撤掉（原来漏了，纸面页脚里印着「←/→ 翻页」）。 */
   .kbd-line{display:none!important}
@@ -2295,7 +2378,7 @@ html[lang="en"] .group-label .gl-desc{
 <!-- 界面文案（content/ui.yaml 的对应语言）：脚本里的提示语都从这里取。
      排在主题脚本之前，theme.js 绑定按钮时就能读到。 -->
 <script>
-window.UI={"site_title": "Principles and Practice of Agent Management", "site_name_en": "Agent Harness", "jsonld_about": "Agent Harness — a set of principles for managing agents as AI employees ({total} principles in five volumes)", "skip": "Skip to content", "menu_title": "Contents", "menu_open": "Open table of contents", "menu_close": "Close table of contents", "brand_home": "Back to the preface · Core claim", "search_placeholder": "Search principles, terms, quotes…", "search_placeholder_short": "Search…", "search_label": "Search this site", "search_clear": "Clear search (Esc)", "search_clear_label": "Clear search", "theme_title": "Switch theme (T)", "theme_label": "Switch between dark and light", "theme_to_light": "Switch to the light theme", "theme_to_dark": "Switch to the dark theme", "toc": "Contents", "toc_en": "", "intro_chip": "P", "intro_name": "Start here", "core_claim": "Core claim", "index_title": "Index of principles", "unit_items": "items", "unit_items_one": "item", "unit_cards": "cards", "unit_cards_one": "card", "unit_groups": "groups", "unit_groups_one": "group", "jump_to": "Go to", "title_sep": " · ", "no_hit_title": "No matches", "no_hit_sub": "Try another keyword, or start from one of these: ", "no_hit_clear": "Clear search", "back_top": "Back to top", "kbhint": "Keep scrolling at the bottom of the page to go to the next page", "hero_page_title": "Preface · Core claim", "cta_start": "Start with Goals", "cta_index": "See the index first", "question": "Question {cn}", "stat_aria": "{num} {unit} {label}, go to that section", "vol_logic": "The logic of this volume", "copy_link": "Copy the link to this principle", "copy_link_aria": "Copy the link to “{no} {title}”", "star": "The core boundary of the whole site", "apx_page_title": "Appendix · Quick reference", "apx_name": "Appendix", "apx_title": "Quick reference", "apx_q": "Quotes, terms, prompts and sources", "see": "see", "list_sep": ", ", "case_bg": "Case background", "copy_prompt": "Copy this prompt", "copy_prompt_aria": "Copy the prompt for “{scene}”", "copy_quote": "Copy the quote", "back_to_card": "Back to the principle this source supports", "as_of": "Status as of", "foot_keys": "Shortcuts: <b>←</b>/<b>→</b> turn pages · <b>Home</b>/<b>End</b> first and last page · <b>/</b> search · <b>T</b> switch theme · <b>Esc</b> clear search", "foot_line": "Goals · Boundaries · Methods · Harness · Trends — management principles for working with agents", "foot_ambition_1": "The four dimensions of ambition are based on Felix Rieseberg (Anthropic), “How to be more ambitious” (", "foot_ambition_link": "Chinese translation", "foot_ambition_2": "), with copyright held by the original author. Every externally verifiable factual claim on this site is listed with its source in ", "foot_sources": "Appendix D — Sources and references", "foot_2": "; copyright in academic literature belongs to its authors. Content revised: ", "foot_end": ".", "foot_nav_label": "Footer navigation", "lang_switch_title": "Switch to the Chinese version", "lang_switch_label": "Switch to the Chinese version", "copy_failed": "Copy failed, please copy it manually", "copy_card_fmt": "[{no}] {title} · {link}", "copy_link_ok": "Link copied · {no}", "copy_prompt_ok": "Prompt copied · {scene}", "copy_quote_ok": "Quote copied", "copied": "Copied ✓", "prompt_kv_sep": ": ", "hits": "{n} hits", "hits_one": "{n} hit", "hit_prev": "Previous (Shift+Enter or ↑)", "hit_prev_label": "Previous match", "hit_next": "Next (Enter or ↓)", "hit_next_label": "Next match", "page_fallback": "Page {n}", "pf_nav_label": "Page navigation", "pf_prev": "← Previous", "pf_next": "Next →"};
+window.UI={"site_title": "Principles and Practice of Agent Management", "site_name_en": "Agent Harness", "jsonld_about": "Agent Harness — a set of principles for managing agents as AI employees ({total} principles in five volumes)", "skip": "Skip to content", "menu_title": "Contents", "menu_open": "Open table of contents", "menu_close": "Close table of contents", "brand_home": "Back to the preface · Core claim", "search_placeholder": "Search principles, terms, quotes…", "search_placeholder_short": "Search…", "search_label": "Search this site", "search_open": "Open search", "search_close": "Close search", "search_clear": "Clear search (Esc)", "search_clear_label": "Clear search", "theme_title": "Switch theme (T)", "theme_label": "Switch between dark and light", "theme_to_light": "Switch to the light theme", "theme_to_dark": "Switch to the dark theme", "toc": "Contents", "toc_en": "", "intro_chip": "P", "intro_name": "Start here", "core_claim": "Core claim", "index_title": "Index of principles", "unit_items": "items", "unit_items_one": "item", "unit_cards": "cards", "unit_cards_one": "card", "unit_groups": "groups", "unit_groups_one": "group", "jump_to": "Go to", "title_sep": " · ", "no_hit_title": "No matches", "no_hit_sub": "Try another keyword, or start from one of these: ", "no_hit_clear": "Clear search", "back_top": "Back to top", "dock_label": "Page navigation", "dock_prev": "Previous page", "dock_next": "Next page", "kbhint": "Keep scrolling at the bottom of the page to go to the next page", "hero_page_title": "Preface · Core claim", "cta_start": "Start with Goals", "cta_index": "See the index first", "question": "Question {cn}", "stat_aria": "{num} {unit} {label}, go to that section", "vol_logic": "The logic of this volume", "copy_link": "Copy the link to this principle", "copy_link_aria": "Copy the link to “{no} {title}”", "star": "The core boundary of the whole site", "apx_page_title": "Appendix · Quick reference", "apx_name": "Appendix", "apx_title": "Quick reference", "apx_q": "Quotes, terms, prompts and sources", "see": "see", "list_sep": ", ", "case_bg": "Case background", "copy_prompt": "Copy this prompt", "copy_prompt_aria": "Copy the prompt for “{scene}”", "copy_quote": "Copy the quote", "back_to_card": "Back to the principle this source supports", "as_of": "Status as of", "foot_keys": "Shortcuts: <b>←</b>/<b>→</b> turn pages · <b>Home</b>/<b>End</b> first and last page · <b>/</b> search · <b>T</b> switch theme · <b>Esc</b> clear search", "foot_line": "Goals · Boundaries · Methods · Harness · Trends — management principles for working with agents", "foot_ambition_1": "The four dimensions of ambition are based on Felix Rieseberg (Anthropic), “How to be more ambitious” (", "foot_ambition_link": "Chinese translation", "foot_ambition_2": "), with copyright held by the original author. Every externally verifiable factual claim on this site is listed with its source in ", "foot_sources": "Appendix D — Sources and references", "foot_2": "; copyright in academic literature belongs to its authors. Content revised: ", "foot_end": ".", "foot_nav_label": "Footer navigation", "lang_to_zh": "Switch to the Chinese version", "lang_to_both": "Switch to the Chinese–English bilingual version", "lang_to_en": "Switch to the English version", "copy_failed": "Copy failed, please copy it manually", "copy_card_fmt": "[{no}] {title} · {link}", "copy_link_ok": "Link copied · {no}", "copy_prompt_ok": "Prompt copied · {scene}", "copy_quote_ok": "Quote copied", "copied": "Copied ✓", "prompt_kv_sep": ": ", "hits": "{n} hits", "hits_one": "{n} hit", "hit_prev": "Previous (Shift+Enter or ↑)", "hit_prev_label": "Previous match", "hit_next": "Next (Enter or ↓)", "hit_next_label": "Next match", "page_fallback": "Page {n}", "pf_nav_label": "Page navigation", "pf_prev": "← Previous", "pf_next": "Next →"};
 </script>
 <!-- 主题脚本排在 <style> 之后：applyTheme 要现读 --bg 的计算值改写
      theme-color meta，样式表未解析时取不到值，改写会静默跳过。
@@ -2311,11 +2394,18 @@ function t(k, vars){
   if(vars){for(var v in vars){s=s.split('{'+v+'}').join(vars[v])}}
   return s;
 }
-/* 语言切换：另一版的入口带上当前的查询串与锚点，读者落在同一条原则上。
-   两版的锚点同名（#d03、#vol-fa、#apx-src……），hash 原样带过去即可。
+/* 对照页里一个字段印着中英两行（.bi）：取中文那一行。
+   复制、页脚页名这类「拿文字去用」的地方走它，免得把两行黏成一句。 */
+function zhText(el){
+  if(!el)return '';
+  var z=el.querySelector('.bi-zh');
+  return (z||el).textContent.trim();
+}
+/* 语言切换：下一档的入口带上当前的查询串与锚点，读者落在同一条原则上。
+   三版的锚点同名（#d03、#vol-fa、#apx-src……），hash 原样带过去即可。
    不用改写 history：点下去就是一次普通跳转。 */
 function bindLangToggle(){
-  /* 两处入口：顶栏的语言钮与窄屏抽屉里的那枚（[data-lang-link]） */
+  /* 两处入口：顶栏的三档与窄屏抽屉里的那一组（[data-lang-link]） */
   var links=document.querySelectorAll('[data-lang-link]');
   if(!links.length)return;
   function sync(){
@@ -2406,7 +2496,7 @@ if(document.readyState==='loading'){
    [hidden] 一并覆盖（pager.css 的 .page[hidden] 特异性更高） */
 .searchbox{display:none!important}
 .page, .page[hidden]{display:block!important}
-.page-foot,.kbhint{display:none!important}
+.page-foot,.kbhint,.dock{display:none!important}
 /* 主题钮没有脚本就是死的，收掉。 */
 #themeBtn{display:none!important}
 @media (max-width:1020px){
@@ -2445,14 +2535,21 @@ if(document.readyState==='loading'){
     </a>
   </div>
   <div class="actions">
-    <div class="searchbox">
-      <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="searchInput" placeholder="Search principles, terms, quotes…" autocomplete="off" aria-label="Search this site" />
-      <kbd>/</kbd>
-      <button class="sclear" id="sClear" type="button" title="Clear search (Esc)" aria-label="Clear search">✕</button>
-      <span class="sres" id="sRes" aria-live="polite"></span>
+    <div class="searchbox" id="searchBox">
+      <button class="icon-btn search-toggle" id="searchToggle" type="button" title="Open search" aria-label="Open search" aria-expanded="false" aria-controls="searchPanel">
+        <svg class="search-toggle-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <svg class="search-toggle-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="search-panel" id="searchPanel">
+        <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="searchInput" placeholder="Search principles, terms, quotes…" autocomplete="off" aria-label="Search this site" />
+        <kbd>/</kbd>
+        <button class="sclear" id="sClear" type="button" title="Clear search (Esc)" aria-label="Clear search">✕</button>
+        <span class="sres" id="sRes" aria-live="polite"></span>
+      </div>
     </div>
-    <!-- 语言切换：指向另一版页面；i18n.js 把当前锚点与 ?view=all 带到对面 -->
+    <!-- 语言切换：一个按钮循环切换（中文 → 中文/EN → EN → 中文），按钮上写的是
+         下一档；i18n.js 把当前锚点与 ?view=all 带到下一档 -->
     <a class="icon-btn lang-toggle" id="langToggle" href="../index.html" data-base="../index.html" data-lang-link lang="zh-CN" hreflang="zh-CN" title="Switch to the Chinese version" aria-label="Switch to the Chinese version">中文</a>
     <button class="icon-btn" id="themeBtn" title="Switch theme (T)" aria-label="Switch between dark and light">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
@@ -2465,7 +2562,7 @@ if(document.readyState==='loading'){
 <!-- ============ 侧栏 ============ -->
 <nav class="sidebar" id="sidebar" aria-label="Contents">
   <div class="nav-title" aria-hidden="true"><span>Contents</span></div>
-  <!-- 窄屏（≤360px）顶栏放不下语言钮：那一档由抽屉里的这一枚承担 -->
+  <!-- 窄屏顶栏放不下语言钮：那一档由抽屉里的这一枚承担 -->
   <a class="lang-drawer" href="../index.html" data-base="../index.html" data-lang-link lang="zh-CN" hreflang="zh-CN">Switch to the Chinese version</a>
   <div class="nav-group nav-intro">
     <a class="nav-volhead" href="#hero" data-page="pg-hero" title="Back to the preface · Core claim"><span class="chip" style="background:var(--seqbg)">P</span><span class="nv-title">Start here</span><span class="vord">51<small>items</small></span></a>
@@ -2499,7 +2596,7 @@ if(document.readyState==='loading'){
       <li><a href="#g-shu-2" data-page="pg-vol-shu" style="--nc:var(--vol-shu)" title="How tokens and other inputs are allocated"><span class="no">2</span><span class="nt">Allocating resources</span><span class="nitem-count">2</span></a></li>
       <li><a href="#g-shu-3" data-page="pg-vol-shu" style="--nc:var(--vol-shu)" title="Order and discipline"><span class="no">3</span><span class="nt">Running the project</span><span class="nitem-count">2</span></a></li>
       <li><a href="#g-shu-4" data-page="pg-vol-shu" style="--nc:var(--vol-shu)" title="How to grant trust, how to reserve your attention for key judgments, and how to turn corrections into rules"><span class="no">4</span><span class="nt">Managing the relationship</span><span class="nitem-count">2</span></a></li>
-      <li><a href="#g-shu-5" data-page="pg-vol-shu" style="--nc:var(--vol-shu)" title="Altitude · Depth · Range (the last three of the Four dimensions of ambition)"><span class="no">5</span><span class="nt">Raising ambition</span><span class="nitem-count">3</span></a></li>
+      <li><a href="#g-shu-5" data-page="pg-vol-shu" style="--nc:var(--vol-shu)" title="Altitude · depth · range (the last three of the Four dimensions of ambition)"><span class="no">5</span><span class="nt">Raising ambition</span><span class="nitem-count">3</span></a></li>
     </ul>
   </div>
   <div class="nav-group" data-volgroup="qi">
@@ -2513,7 +2610,7 @@ if(document.readyState==='loading'){
     </ul>
   </div>
   <div class="nav-group" data-volgroup="shi">
-    <a class="nav-volhead" href="#vol-shi" data-page="pg-vol-shi" title="Go to Trends · Where the wave takes us, and where should individuals and organizations invest?"><span class="chip" style="background:var(--volbg-shi)">5</span><span class="nv-title">Trends</span><span class="vord">9<small>items</small></span></a>
+    <a class="nav-volhead" href="#vol-shi" data-page="pg-vol-shi" title="Go to Trends · Where will the wave take us, and where should individuals and organizations invest?"><span class="chip" style="background:var(--volbg-shi)">5</span><span class="nv-title">Trends</span><span class="vord">9<small>items</small></span></a>
     <ul>
       <li><a href="#g-shi-1" data-page="pg-vol-shi" style="--nc:var(--vol-shi)" title="Why now; where first-mover advantage accumulates"><span class="no">1</span><span class="nt">Timing</span><span class="nitem-count">2</span></a></li>
       <li><a href="#g-shi-2" data-page="pg-vol-shi" style="--nc:var(--vol-shi)" title="Cost calculations, and the shape of organizations and of work"><span class="no">2</span><span class="nt">Costs and forms</span><span class="nitem-count">3</span></a></li>
@@ -2596,7 +2693,7 @@ if(document.readyState==='loading'){
       <a class="vrow" href="#vol-shi" aria-label="Go to Trends" style="--vc:var(--vol-shi);--vcb:var(--volbg-shi)">
         <span class="vg">5</span>
         <span class="vt">Trends</span>
-        <span class="vmain"><span class="vq">Question 5 · Where the wave takes us, and where should individuals and organizations invest?</span><span class="vd">Why it is worth doing now, and where individuals and organizations should invest their capabilities and resources.</span></span>
+        <span class="vmain"><span class="vq">Question 5 · Where will the wave take us, and where should individuals and organizations invest?</span><span class="vd">Why it is worth doing now, and where individuals and organizations should invest their capabilities and resources.</span></span>
         <span class="vcnt">9 items</span>
       </a>
     </div>
@@ -2647,7 +2744,7 @@ if(document.readyState==='loading'){
         <a class="idx-row" href="#d02"><span class="idx-no">02</span><span class="idx-main"><span class="idx-t">Goals, judgment, responsibility</span><span class="idx-s">An agent can offer suggestions and carry out the work; what goals, judgment and responsibility each mean, and what goes wrong when one of them is missing.</span></span></a>
         <a class="idx-row" href="#d03"><span class="idx-no">03</span><span class="idx-main"><span class="idx-t">Set the direction before dividing the work</span><span class="idx-s">Define the problem and the goal clearly first, then ask whether the criteria are ready-made, whether the consequences can be undone, who bears the responsibility, and whether handing the work over pays off. “Wanting to do the right thing” is scarcer than “being able to do it”.</span></span></a>
         <div class="idx-ghead">Change</div>
-        <a class="idx-row" href="#d04"><span class="idx-no">04</span><span class="idx-main"><span class="idx-t">Execution gets cheaper; judgment gets scarcer</span><span class="idx-s">The execution barrier keeps falling for work a model can replicate; proprietary data, licenses, reputation and distribution channels do not disappear as models get stronger. Defining the problem, judging quality and bearing responsibility stay relatively stable.</span></span></a>
+        <a class="idx-row" href="#d04"><span class="idx-no">04</span><span class="idx-main"><span class="idx-t">Execution barriers fall; judgment gets scarcer</span><span class="idx-s">The execution barrier keeps falling for work a model can replicate; proprietary data, licenses, reputation and distribution channels do not disappear as models get stronger. Defining the problem, judging quality and bearing responsibility stay relatively stable.</span></span></a>
         <a class="idx-row" href="#d05"><span class="idx-no">05</span><span class="idx-main"><span class="idx-t">The hard part is defining the problem</span><span class="idx-s">The verifiable part of the implementation can be handed over, while what problem is actually being solved is still defined by the person: translating a vague dissatisfaction into a clear goal, boundaries and acceptance criteria. The cheaper execution gets, the more this step matters.</span></span></a>
         <a class="idx-row" href="#d06"><span class="idx-no">06</span><span class="idx-main"><span class="idx-t">From doer to delegator</span><span class="idx-s">A person&#39;s time moves from doing the work by hand to delegating it and accepting what comes back; how many agents can be kept under control at once is decided by two budgets, trust and attention.</span></span></a>
         <div class="idx-ghead">Ceiling</div>
@@ -2676,11 +2773,11 @@ if(document.readyState==='loading'){
         <a class="idx-row" href="#s02"><span class="idx-no">02</span><span class="idx-main"><span class="idx-t">The four elements of a prompt</span><span class="idx-s">The general pattern for assigning a task: goal, boundaries, delivery format, acceptance criteria. Leave one out, and the agent will mostly supply a default of its own; if the default is wrong, the cost is rework at best and an off-topic result at worst.</span></span></a>
         <a class="idx-row" href="#s03"><span class="idx-no">03</span><span class="idx-main"><span class="idx-t">Outline first, narrow each round</span><span class="idx-s">Set up the skeleton first, then fill in the content: a local deviation can be corrected in the next round against the boundaries; if the skeleton itself is wrong, go back to the outline and start over.</span></span></a>
         <div class="idx-ghead">Allocating resources</div>
-        <a class="idx-row" href="#s04"><span class="idx-no">04</span><span class="idx-main"><span class="idx-t">Token allocation</span><span class="idx-s">When you are polishing in earnest, the first pass takes only a small share of the Token budget, and the bulk goes to checking, optimizing, testing and tidying; in exploration the opposite can hold, with generation taking the bulk, and the budget is set separately.</span></span></a>
+        <a class="idx-row" href="#s04"><span class="idx-no">04</span><span class="idx-main"><span class="idx-t">Token allocation</span><span class="idx-s">When you are polishing in earnest, the first pass takes only a small share of the token budget, and the bulk goes to checking, optimizing, testing and tidying; in exploration the opposite can hold, with generation taking the bulk, and the budget is set separately.</span></span></a>
         <a class="idx-row" href="#s05"><span class="idx-no">05</span><span class="idx-main"><span class="idx-t">Resources follow direction</span><span class="idx-s">Investment is allocated in tiers by how settled the direction is: when the direction is not settled, trade small experiments for information first; when it is settled and worth doing, allocate resources in full by milestone. The budget can be given in batches, with the stop conditions set beforehand.</span></span></a>
         <div class="idx-ghead">Running the project</div>
         <a class="idx-row" href="#s06"><span class="idx-no">06</span><span class="idx-main"><span class="idx-t">Six steps for a project</span><span class="idx-s">Set up the repository and backups, start a prototype, settle the plan document, settle the minimum usable version, start with one narrow area, prune regularly. The six steps run in order: whichever step you skip, you pay for it at that step.</span></span></a>
-        <a class="idx-row" href="#s07"><span class="idx-no">07</span><span class="idx-main"><span class="idx-t">Verify first, then expand</span><span class="idx-s">Keep only one or two projects in delivery at the same time, and confirm that the first two have been accepted before opening a third. In exploration you can open several branches, and pick one when wrapping up.</span></span></a>
+        <a class="idx-row" href="#s07"><span class="idx-no">07</span><span class="idx-main"><span class="idx-t">Acceptance first, then expand</span><span class="idx-s">Keep only one or two projects in delivery at the same time, and confirm that the first two have been accepted before opening a third. In exploration you can open several branches, and pick one when wrapping up.</span></span></a>
         <div class="idx-ghead">Managing the relationship</div>
         <a class="idx-row" href="#s08"><span class="idx-no">08</span><span class="idx-main"><span class="idx-t">Trust and attention</span><span class="idx-s">Trust in an agent is given in tiers according to the ability it has proved, and your own attention is kept for the key judgments. These two budgets together decide how many agents and how many projects you can keep under control at once.</span></span></a>
         <a class="idx-row" href="#s09"><span class="idx-no">09</span><span class="idx-main"><span class="idx-t">Write corrections down as rules</span><span class="idx-s">After rework, separate the causes first: is there a gap in the briefing, in the criteria or in the rules, or is it a lack of ability, a change of tools or random fluctuation? Only when the cause can be located and the same class of task will come up again does it get written into the template, the criteria or the instructions.</span></span></a>
@@ -2692,7 +2789,7 @@ if(document.readyState==='loading'){
       <div class="idx-vol" style="--ic:var(--vol-qi);--icb:var(--volbg-qi)">
         <div class="idx-h"><span class="idx-chip">4</span>Harness<span class="idx-tag">· How to catch it</span><span class="idx-n">13 items</span></div>
         <div class="idx-ghead">System design</div>
-        <a class="idx-row" href="#q01"><span class="idx-no">01</span><span class="idx-main"><span class="idx-t">Agent harness: modular and pluggable</span><span class="idx-s">The workbench and rules built for an AI employee: process and permissions constrain how the work gets done, instead of a prompt asking the agent to behave itself.</span></span></a>
+        <a class="idx-row" href="#q01"><span class="idx-no">01</span><span class="idx-main"><span class="idx-t">Agent Harness: modular and pluggable</span><span class="idx-s">The workbench and rules built for an AI employee: process and permissions constrain how the work gets done, instead of a prompt asking the agent to behave itself.</span></span></a>
         <a class="idx-row" href="#q02"><span class="idx-no">02</span><span class="idx-main"><span class="idx-t">Top-down and bottom-up</span><span class="idx-s">Where structure grows from: first check whether the direction is settled, then how strict the requirement for correctness is; the two approaches can be mixed, and modules become replaceable only once the interfaces are fixed.</span></span></a>
         <div class="idx-ghead">Process management</div>
         <a class="idx-row" href="#q03"><span class="idx-no">03</span><span class="idx-main"><span class="idx-t">Git and backups</span><span class="idx-s">Prompts, rules, context and outputs go into Git; raw sessions and sensitive data are filtered first, and keys, personal information and the like stay out of the repository. Tags mark milestones, diffs show changes, and acceptance still checks the criteria and the result.</span></span></a>
@@ -2716,7 +2813,7 @@ if(document.readyState==='loading'){
         <a class="idx-row" href="#t01"><span class="idx-no">01</span><span class="idx-main"><span class="idx-t">Why now</span><span class="idx-s">How to judge whether now is the time to start: all three kinds of conditions have passed the starting line. The starting line has no universal number, so you have to try it once in your own scenario to decide. Start the pilot with steps that are verifiable and can be rolled back.</span></span></a>
         <a class="idx-row" href="#t02"><span class="idx-no">02</span><span class="idx-main"><span class="idx-t">Accumulate structure, not tricks</span><span class="idx-s">Prompts and workflow templates may lose value as models upgrade, and a trust record cannot be carried over to another environment; what accumulates is verified criteria and structure that does not depend on a particular model.</span></span></a>
         <div class="idx-ghead">Costs and forms</div>
-        <a class="idx-row" href="#t03"><span class="idx-no">03</span><span class="idx-main"><span class="idx-t">Token economics</span><span class="idx-s">The unit price of inference is falling, but the total bill does not necessarily fall. Try a few more versions and look at the marginal return; on long projects set a Token trigger threshold.</span></span></a>
+        <a class="idx-row" href="#t03"><span class="idx-no">03</span><span class="idx-main"><span class="idx-t">Token economics</span><span class="idx-s">The unit price of inference is falling, but the total bill does not necessarily fall. Try a few more versions and look at the marginal return; on long projects set a token trigger threshold.</span></span></a>
         <a class="idx-row" href="#t04"><span class="idx-no">04</span><span class="idx-main"><span class="idx-t">The one-person company</span><span class="idx-s">One person can lead a team of agents and save the cost of communication and coordination, but judgment and accountability cannot be dispensed with; as of December 2026 no publicly verifiable case of a one-person company worth a billion dollars has been documented.</span></span></a>
         <a class="idx-row" href="#t05"><span class="idx-no">05</span><span class="idx-main"><span class="idx-t">Vibe coding, vibe research</span><span class="idx-s">Vibe coding originally meant not reading the code closely and following the generated result; AI-assisted development and AI-assisted research that keep the acceptance step require reading the code item by item and doing the acceptance. So far the transfer into research amounts to only scattered cases, and whether it saves time has to be measured.</span></span></a>
         <div class="idx-ghead">Capabilities and investment directions</div>
@@ -2815,7 +2912,7 @@ if(document.readyState==='loading'){
 <div class="exp"><p>Direction is the core idea and the core goal: why the work is done, and where it is headed. Execution keeps getting easier, so the scarce ability shifts from “being able to do it” to “judging what should be done”. “Doing the work well” is still hard, and the hard part is judging which version counts as good. That judgment rests on taste built up through experience.</p>
 <p>This layer sets the problem and the goal; the plan can be left for later. Small-step exploration can still be handed over: limit the scope first, then write out the exploration and stop conditions, that is, up to which round to keep trying, what evidence counts as falsification, and which signals are worth changing direction for.</p>
 <p>Only once the direction is clear does handing over a whole stretch of work come up. Four questions have to be answered before delegating: are the criteria ready-made (that is, is there a basis for judging whether a result is right or wrong), can the consequences be undone, who bears the responsibility, and is handing it over worth it? If they cannot be answered, this stretch of work is not yet ready to be handed over as a whole.</p></div>
-<div class="evi"><span class="lbl">Practice</span>Most of the time goes into choosing the direction and making judgments, and most of the Token budget goes into refinement and acceptance; for the split, see <a class="ref-link" href="#s04">Token allocation</a>.</div>
+<div class="evi"><span class="lbl">Practice</span>Most of the time goes into choosing the direction and making judgments, and most of the token budget goes into refinement and acceptance; for the split, see <a class="ref-link" href="#s04">Token allocation</a>.</div>
           </div>
         </div>
       </div>
@@ -2826,10 +2923,10 @@ if(document.readyState==='loading'){
         <div class="top">
           <span class="no">Goals 04</span>
           <div class="tt">
-            <h4>Execution gets cheaper; judgment gets scarcer</h4>
+            <h4>Execution barriers fall; judgment gets scarcer</h4>
             <div class="role">Value moves from execution to judgment and responsibility.</div>
           </div>
-          <button class="copy" title="Copy the link to this principle" aria-label="Copy the link to “Goals 04 Execution gets cheaper; judgment gets scarcer”" data-copy="d04"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          <button class="copy" title="Copy the link to this principle" aria-label="Copy the link to “Goals 04 Execution barriers fall; judgment gets scarcer”" data-copy="d04"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         </div>
         <div class="parts">
 <div class="core">As the model gets stronger, the execution barrier falls for work it can replicate. What stays relatively stable is defining the problem, judging what is good, and bearing responsibility.</div>
@@ -3101,7 +3198,7 @@ The work involves defining the problem and the boundaries, setting acceptance cr
         <div class="parts">
 <div class="core">Verifiability only shows that the work can be handed over; only when, after counting the cost of briefing, review, rework and backstopping, it still beats doing the work yourself, is it <em>worth delegating</em>.</div>
           <div class="detail">
-<div class="exp"><p>Delegation costs several things: writing the goal and the criteria, preparing the context, reviewing item by item, communicating about rework, and recovering after a mistake. The time the model spends generating is only one of them, and however cheap Token is, it does not offset the others. Most of these fall on a person, and the time a person spends on acceptance checks is usually the most expensive, because a check means reading the product closely enough to understand it and then judging whether it is right.</p>
+<div class="exp"><p>Delegation costs several things: writing the goal and the criteria, preparing the context, reviewing item by item, communicating about rework, and recovering after a mistake. The time the model spends generating is only one of them, and however cheap tokens are, it does not offset the others. Most of these fall on a person, and the time a person spends on acceptance checks is usually the most expensive, because a check means reading the product closely enough to understand it and then judging whether it is right.</p>
 <p>In METR's randomized controlled experiment, 16 experienced developers modified real repositories, and the same people did tasks under conditions where AI was allowed and where it was forbidden. With AI allowed, they were measured to be about 19% slower than without AI, while they felt about 20% faster (sources in <a class="ref-link" href="#apx-src">Appendix D</a>). A feeling and a measurement can be opposites, so for work that recurs, record the actual time spent and then decide whether to delegate the next kind of task.</p>
 <p>The alternative is not only “doing it yourself”. Freezing the work into a script, narrowing the scope of the delivery, or not doing it for now can all be cheaper. A feature with no acceptance criteria and no clear beneficiary should be cut first. A recurring task spreads the cost of the template, the criteria and the regression set over later uses, so a higher cost the first time can still be worth it; a report that has to come out every week needs its template and its criteria written only once. A one-off task cannot spread the cost, and the bill for review and cleaning up is heavier.</p>
 <p>There is also a bill that comes later. If you stop executing by hand for a long time, the feel for spotting anomalies and questioning criteria may go dull. Existing research measures the relation between self-reported effort in critical thinking and confidence in AI's ability to do the task; there is as yet no direct evidence on whether long-term delegation dulls that feel (sources in <a class="ref-link" href="#apx-src">Appendix D</a>). If a piece of work serves as practice for spotting anomalies and taking over the system later, keep a representative part of it for yourself even when delegating is cheaper.</p></div>
@@ -3240,7 +3337,7 @@ Once the goal, the boundaries and the acceptance criteria are written clearly, t
 </div>
 <div class="d twin">
 <b class="t">Loosen: leave room for the implementation path</b>
-When the Token budget is ample, the implementation path can be left blank, with no steps written down. Instructions written in too much detail box the agent into the few routes you thought of yourself, and it gets no chance to try a better approach.
+When the token budget is ample, the implementation path can be left blank, with no steps written down. Instructions written in too much detail box the agent into the few routes you thought of yourself, and it gets no chance to try a better approach.
 </div>
 </div>
 <div class="exp"><p>Loosen first, tighten later describes the two phases of a single round of work. Before work starts, the person writes the goal, the boundaries and the acceptance criteria, loosens only the implementation path, and lets the agent explore and try in batches; once the output arrives, the person checks it against the criteria and tidies it up, and tightens one boundary if that turns out to be needed.</p>
@@ -3353,7 +3450,7 @@ acceptance = <span class="st">“what counts as passing”</span>  <span class="
           <div class="detail">
 <div class="exp"><p>This ratio applies only to serious polishing: tasks where the direction is settled and the output is to be delivered formally. Exploration with the direction unsettled can be the other way round: probing itself has to generate a large number of options, checking has nothing to work from yet, and generation takes the bulk. The budget for exploration is set separately, and given in tiers as <a class="ref-link" href="#s05">Resources follow direction</a> describes.</p>
 <p>The 5% and the 95% are about how tokens are spent, not about time: reading code, waiting for a person to reply and running long tests do not follow this ratio. What you can take from it is the emphasis: put your attention on judgment and acceptance. The exact ratio does not have to line up every time.</p>
-<p>When you are polishing seriously, a workflow plugin can lock the steps into a fixed sequence, for example superpowers on Claude Code. It was open-sourced by obra and has entered Anthropic's official plugin marketplace (sources in <a class="ref-link" href="#apx-src">Appendix D</a>). The plugin locks “brainstorm → write the plan → write the failing test first, then implement → review” into one workflow. It may reduce the number of missed items, and it also adds workflow steps and Token cost. It suits formal delivery that needs a complete workflow; a one-off small script does not need it. Whether it fits is something you only find out by trying it on your own project.</p></div>
+<p>When you are polishing seriously, a workflow plugin can lock the steps into a fixed sequence, for example superpowers on Claude Code. It was open-sourced by obra and has entered Anthropic's official plugin marketplace (sources in <a class="ref-link" href="#apx-src">Appendix D</a>). The plugin locks “brainstorm → write the plan → write the failing test first, then implement → review” into one workflow. It may reduce the number of missed items, and it also adds workflow steps and token cost. It suits formal delivery that needs a complete workflow; a one-off small script does not need it. Whether it fits is something you only find out by trying it on your own project.</p></div>
 <div class="evi"><span class="lbl">Practice</span>The 5% and the 95% come from my own hands-on research practice, and have not been verified by a controlled experiment.</div>
           </div>
         </div>
@@ -3377,10 +3474,10 @@ Build a low-cost prototype, or run a demo; the goal is to get information. The o
 </div>
 <div class="d twin">
 <b class="t">Direction settled and worth doing → invest by stage</b>
-Give the current stage the full set of Token, time and attention it needs. The budget can be given in batches; after each batch, decide by the acceptance result whether to add more.
+Give the current stage all the tokens, time and attention it needs. The budget can be given in batches; after each batch, decide by the acceptance result whether to add more.
 </div>
 </div>
-<div class="exp"><p>The unit price of Token is falling, but the total for a single task still needs a budget: <a class="ref-link" href="#t03">Token economics</a> is about unit cost. Whether the direction is settled also decides how the structure grows. When the direction is settled, derive the design from the whole and fix the interfaces first. When it is not, grow upward from the smallest verifiable core. For the two approaches, see <a class="ref-link" href="#q02">Top-down and bottom-up</a>.</p>
+<div class="exp"><p>The unit price of tokens is falling, but the total for a single task still needs a budget: <a class="ref-link" href="#t03">Token economics</a> is about unit cost. Whether the direction is settled also decides how the structure grows. When the direction is settled, derive the design from the whole and fix the interfaces first. When it is not, grow upward from the smallest verifiable core. For the two approaches, see <a class="ref-link" href="#q02">Top-down and bottom-up</a>.</p>
 <p>When the direction lies between unsettled and settled, invest in tiers by milestone. After each tier, evaluate the results against the criteria written beforehand, then decide whether to keep investing or change course.</p>
 <p>A long project needs trigger thresholds. Repeated edits in the same place, results that deviate from expectations systematically, or continued investment with no new information: if any one of these shows up, stop and check the direction, the criteria and the context. Only when the check confirms that the only problem is a shortage of resources should you invest more. The overall budget needs a stated total; whether to add a hard cap that cannot be exceeded depends on whether the consequences of an error can be undone.</p>
 <p>For exploration with the direction unsettled, write the exploration and stop conditions beforehand: which round to try up to, what evidence would count as falsifying the idea, and which signals warrant a change of direction. Stop as soon as a condition is met, save the failure record and the open questions, then decide whether to scale down, change course or drop the work. Small-step trial and error buys information, and the loss is limited. Continuing to invest with no new information is the real waste.</p></div>
@@ -3453,16 +3550,16 @@ Delete the complexity that has been added, at regular intervals; the criterion i
         <div class="top">
           <span class="no">Methods 07</span>
           <div class="tt">
-            <h4>Verify first, then expand</h4>
+            <h4>Acceptance first, then expand</h4>
             <div class="role">Acceptance in series, exploration in parallel.</div>
           </div>
-          <button class="copy" title="Copy the link to this principle" aria-label="Copy the link to “Methods 07 Verify first, then expand”" data-copy="s07"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          <button class="copy" title="Copy the link to this principle" aria-label="Copy the link to “Methods 07 Acceptance first, then expand”" data-copy="s07"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         </div>
         <div class="parts">
 <div class="core">Exploration can open more than a hundred windows in parallel; <em>in the delivery stage, keep only one or two projects at a time</em>.</div>
           <div class="detail">
 <div class="exp"><p>Keep only one or two projects in delivery at the same time. Each extra project spreads the investment thinner, and every project moves more slowly. Before opening a third project, confirm that the first two have passed acceptance. How many projects to run at once in the end depends on the attention budget.</p>
-<p>Set measurable acceptance criteria for every milestone. When a milestone falls short, find out the cause first, then decide between rework and adjusting the boundaries; do not add features on the spot. Running several projects in parallel crowds out attention first, and Token use rises at the same time; a single task still needs a budget for its total, see <a class="ref-link" href="#s05">Resources follow direction</a>.</p></div>
+<p>Set measurable acceptance criteria for every milestone. When a milestone falls short, find out the cause first, then decide between rework and adjusting the boundaries; do not add features on the spot. Running several projects in parallel crowds out attention first, and token use rises at the same time; a single task still needs a budget for its total, see <a class="ref-link" href="#s05">Resources follow direction</a>.</p></div>
 <div class="evi"><span class="lbl">Limits</span>In exploration you can open several branches at once. Each branch gets its own exploration and stop conditions: up to which round it runs before stopping, what evidence would falsify the original idea, and which signals mean it is time to change course.</div>
 <div class="evi"><span class="lbl">Practice</span>Several exploration branches can be put through the sieve at the same time. When wrapping up, pick one by value to enter delivery, and take that one all the way through. The branch started first does not necessarily finish first; the others keep their records or are closed.</div>
           </div>
@@ -3490,7 +3587,7 @@ Start with low-risk tasks, and widen the authorization step by step once they pa
 </div>
 <div class="d twin">
 <b class="t">Toward yourself: spend attention on judgment</b>
-Put attention on the key judgments and on acceptance, instead of having a person stand watch over the process. Attention is worth saving more than Token, because a person's judgment is the most expensive link in the whole workflow.
+Put attention on the key judgments and on acceptance, instead of having a person stand watch over the process. Attention is worth saving more than tokens, because a person's judgment is the most expensive link in the whole workflow.
 </div>
 </div>
 <div class="exp" style="margin-top:12px"><p>The two budgets together decide the “span of management”: how many agents and projects one person can keep under control at once.</p>
@@ -3531,7 +3628,7 @@ Ask one more question, “why did I have to say this”, and write the answer in
         </div>
       </div>
     </div>
-    <div class="group-label" id="g-shu-5"><h3 class="gl-txt">Raising ambition</h3><span class="gl-desc">Altitude · Depth · Range (the last three of the <a class="ref-link" href="#term-ambition">Four dimensions of ambition</a>)</span><span class="gl-n">3 items</span><span class="gl-line"></span></div>
+    <div class="group-label" id="g-shu-5"><h3 class="gl-txt">Raising ambition</h3><span class="gl-desc">Altitude · depth · range (the last three of the <a class="ref-link" href="#term-ambition">Four dimensions of ambition</a>)</span><span class="gl-n">3 items</span><span class="gl-line"></span></div>
     <div class="banner">Ambition has four dimensions: <b>speed</b>, <b>altitude</b>, <b>depth</b> and <b>range</b>. This group covers the last three. Raising speed alone is not enough; altitude, depth and range change the result just as much. For the cost of speed, see <a class="ref-link" href="#t03">Token economics</a>.</div>
     <div class="cards">
       <div class="card" id="s10" style="--vc:var(--vol-shu);--vcb:var(--volbg-shu)">
@@ -3662,7 +3759,7 @@ Take the quarterly review again. To make it stand up to questioning, borrow the 
       </div>
       <div class="vol-q">Question 4 · What catches the uncertainty?</div>
     </div>
-    <p class="vol-desc">This set of engineering measures is called an <b>agent harness</b>: a workbench, tools and rules built for this AI employee. It turns three premises into mechanisms: <a class="ref-link" href="#f01">Delegate only what can be verified</a>; authorship and final sign-off stay with the person; and the process must be traceable. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.</p>
+    <p class="vol-desc">This set of engineering measures is called <b>Agent Harness</b>: a workbench, tools and rules built for this AI employee. It turns three premises into mechanisms: <a class="ref-link" href="#f01">Delegate only what can be verified</a>; authorship and final sign-off stay with the person; and the process must be traceable. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.</p>
     <div class="vol-logic"><span class="vl-tag">The logic of this volume</span><div class="vl-text"><b>System design</b> → <b>process management</b> → <b>codify and share</b> → <b>trust boundaries</b> → <b>the harness itself</b>. The mechanisms set up in the first four steps can fail too, so the last step checks whether the harness itself can be trusted.</div></div>
     </div>
     <div class="group-label" id="g-qi-1"><h3 class="gl-txt">System design</h3><span class="gl-desc">What the workbench is made of, how modules are split, and how the structure grows</span><span class="gl-n">2 items</span><span class="gl-line"></span></div>
@@ -3671,13 +3768,13 @@ Take the quarterly review again. To make it stand up to questioning, borrow the 
         <div class="top">
           <span class="no">Harness 01</span>
           <div class="tt">
-            <h4>Agent harness: modular and pluggable</h4>
-            <div class="role">The first step of system design. The foundation of the agent harness, which keeps the agent touching only one part at a time.</div>
+            <h4>Agent Harness: modular and pluggable</h4>
+            <div class="role">The first step of system design. The foundation of Agent Harness, which keeps the agent touching only one part at a time.</div>
           </div>
-          <button class="copy" title="Copy the link to this principle" aria-label="Copy the link to “Harness 01 Agent harness: modular and pluggable”" data-copy="q01"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          <button class="copy" title="Copy the link to this principle" aria-label="Copy the link to “Harness 01 Agent Harness: modular and pluggable”" data-copy="q01"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         </div>
         <div class="parts">
-<div class="core"><em>Agent harness</em> means the ring of scaffolding outside the model: tools, context, the main loop, permission boundaries and acceptance gates. It is assembled from small modules that can be combined, replaced and tested: modules are broken down further on the inside, and extensions plug in from the outside through standard interfaces.</div>
+<div class="core"><em>Agent Harness</em> means the ring of scaffolding outside the model: tools, context, the main loop, permission boundaries and acceptance gates. It is assembled from small modules that can be combined, replaced and tested: modules are broken down further on the inside, and extensions plug in from the outside through standard interfaces.</div>
 <div class="map">
 <div class="mi">
 <div class="mrow"><span class="mk">Tools</span>
@@ -3822,7 +3919,7 @@ First check what has already happened, then decide whether to carry on or stop. 
           <div class="detail">
 <div class="exp"><p>The first step is drawing the data and confidentiality boundaries, and the second is getting one real scenario running with a mature coding agent. Tool integration goes through MCP first. MCP is a protocol that lets an agent call external tools in a uniform way, and a tool integrated through it does not need a separate adapter for each agent. Confidential or unpublished data uses an approved external service, a private endpoint or a local deployment, as the organization's rules require. Bring in a framework only when a custom process is really needed, and build your own last.</p>
 <p>Bulk calls are a separate calculation, with their own cost, quota and operations; they do not change the data boundaries, and they are not a reason to deploy locally. A local deployment still needs access control, logging and updates, and the compliance requirements still have to be checked item by item. Anthropic's advice on choosing is the same: put the simplest solution in first and add complexity only when it is really needed (sources in <a class="ref-link" href="#apx-src">Appendix D</a>).</p>
-<p>Model tiers are assigned by task. Daily coding, changes and ordinary checks are fine on the upper-middle tier, and on most tasks the difference in actual results from the strongest tier is small. When the model is too weak, it may circle the same problem again and again, or change the wrong file and miss the knock-on effects, and the money saved turns into rework. The direction discussions and proposal drafting at project kickoff, and the overall acceptance before a project ends, can use the best model; key proposals, criteria and deliverables also move up a tier according to risk. Low-difficulty bulk tasks such as format conversion and first-pass screening can use the economy tier. For coding, Claude Code, Cursor, Codex, MiniMax Code or DeepSeek Harness will do; for office work, Doubao Work, WorkBuddy and the like.</p>
+<p>Model tiers are assigned by task. Daily coding, changes and ordinary checks are fine on the upper-middle tier, and on most tasks the difference in actual results from the strongest tier is small. When the model is too weak, it may circle the same problem again and again, or change the wrong file and miss the knock-on effects, and the money saved turns into rework. The direction discussions and solution ideation at project kickoff, and the overall acceptance before a project ends, can use the best model; key proposals, criteria and deliverables also move up a tier according to risk. Low-difficulty bulk tasks such as format conversion and first-pass screening can use the economy tier. For coding, Claude Code, Cursor, Codex, MiniMax Code or DeepSeek Harness will do; for office work, Doubao Work, WorkBuddy and the like.</p>
 <p>The surrounding components should rest on open standards as far as possible. When agents across systems need to interoperate, use A2A as needed; A2A is a protocol that lets agents in different systems discover each other, exchange data and coordinate tasks. For the project-level instruction file, use CLAUDE.md or the open AGENTS.md. A project-level instruction file is the explanatory file kept in the repository that the agent reads automatically every time it starts work. A tool that reads CLAUDE.md or AGENTS.md reads this file automatically when it opens a project, but only in projects you already trust; a freshly cloned repository has to be reviewed once before it is enabled.</p>
 <p>The data boundaries also cover the terms of service. Check them item by item: how long data is retained, whether it is used for training, whether requests leave the organization, who processes the data and in which region, whether training can be turned off, and whether the vendor can look at it. Unpublished data, undisclosed ideas and material from partners get the same item-by-item check. Personal information is de-identified first, and the retention period and access scope of prompts and logs are written into the project rules. Contemporary work found by search is handled under the data boundaries too: content copied from what is already public carries a citation, and undisclosed ideas are not fed into an external service.</p>
 <p>Exit costs count as well. Models get retired, rate-limited and more expensive, and plugins, frameworks and services all change. Before installing a third-party plugin or MCP server, look at its source and its maintainers, and at the permissions and credentials it asks for. Keep the critical steps in deterministic scripts, and archive the outputs, the criteria and the prompts locally, so that they can be carried over when the service changes.</p></div>
@@ -4154,7 +4251,7 @@ The grading program, the test questions and the reference answers are kept separ
           <div class="tsub">Where the wave is, and where to invest</div>
         </div>
       </div>
-      <div class="vol-q">Question 5 · Where the wave takes us, and where should individuals and organizations invest?</div>
+      <div class="vol-q">Question 5 · Where will the wave take us, and where should individuals and organizations invest?</div>
     </div>
     <p class="vol-desc">The first four volumes cover what to do now. This one judges when to start and where to invest. Judge timing from the trend line and cost from the numbers.</p>
     <div class="vol-logic"><span class="vl-tag">The logic of this volume</span><div class="vl-text"><b>First judge the timing</b>: why now, and where first-mover advantage accumulates → <b>then costs and forms</b>: the token bill, and how organizations and work are changing → <b>then capabilities and investment directions</b>: what capabilities people should build, and where individuals and organizations should invest → <b>finally action</b>: a 30-day checklist.</div></div>
@@ -4228,19 +4325,19 @@ The grading program, the test questions and the reference answers are kept separ
           <span class="no">Trends 03</span>
           <div class="tt">
             <h4>Token economics</h4>
-            <div class="role">The cost account: once Token is cheap, stating the requirement clearly, verifying the result and reusing methods are worth more.</div>
+            <div class="role">The cost account: once tokens are cheap, stating the requirement clearly, verifying the result and reusing methods are worth more.</div>
           </div>
           <button class="copy" title="Copy the link to this principle" aria-label="Copy the link to “Trends 03 Token economics”" data-copy="t03"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         </div>
         <div class="parts">
 <div class="core">At the same capability threshold, unit cost is falling overall. What is worth more now is <em>stating the requirement clearly, verifying the result properly, and reusing what works across many tasks</em>.</div>
           <div class="detail">
-<div class="exp">Only when unit cost comes down and Token is plentiful does <a class="ref-link" href="#s01">Loosen first, tighten later</a> work well. Loosen first, tighten later means writing down the goal, the boundaries and the acceptance criteria first, then leaving the implementation path open, and accepting the output against the criteria. A rule of thumb for careful polishing is a 5/95 ratio: the first pass takes the small share, and the large share goes to checking and refining, see <a class="ref-link" href="#s04">Token allocation</a>. With cost down, trying a few more versions is cheaper, and the most expensive input, human time, no longer has to be spent on polishing that a machine can do.</div>
+<div class="exp">Only when unit cost comes down and tokens are plentiful does <a class="ref-link" href="#s01">Loosen first, tighten later</a> work well. Loosen first, tighten later means writing down the goal, the boundaries and the acceptance criteria first, then leaving the implementation path open, and accepting the output against the criteria. A rule of thumb for careful polishing is a 5/95 ratio: the first pass takes the small share, and the large share goes to checking and refining, see <a class="ref-link" href="#s04">Token allocation</a>. With cost down, trying a few more versions is cheaper, and the most expensive input, human time, no longer has to be spent on polishing that a machine can do.</div>
 <div class="exp" style="margin-top:12px"><p>Stanford's AI Index 2025 gives a set of numbers. For a system at GPT-3.5 level, the inference cost per million tokens fell from about $20 in November 2022 to $0.07 in October 2024, about 1/286 of the original. The report weights input and output prices, takes the capability threshold as MMLU≈64.8%, and summarizes the result as “a more than 280-fold drop”. These numbers compare models from different years that reached the same threshold (sources in <a class="ref-link" href="#apx-src">Appendix D</a>).</p>
 <p>AI Index 2026 says capability is still accelerating: SWE-bench Verified went from 60% to nearly 100%, and the OSWorld task success rate from 12% to about 66%. The faster the capability threshold rises, the sooner the price at a given threshold has to be looked at again.</p>
 <p>What falls is the unit cost; the total bill does not necessarily fall. Deeper reasoning, more concurrency and more calls all push usage up. The bill in the end depends on how far usage and unit price each move: if usage rises faster than the unit price falls, the total bill goes up, and it comes down only the other way round.</p>
-<p>Trying a few more versions costs less, but the marginal return still has to be looked at: is the improvement from one more version worth the extra Token? On a long project, besides the three trigger signals in <a class="ref-link" href="#s05">Resources follow direction</a>, set a trigger threshold for Token usage as well, and stop to review when usage reaches it.</p></div>
-<div class="evi"><span class="lbl">Practice</span>I open a hundred or more chat windows a day. With that many windows open, usage climbs fast, and that is exactly why the bill does not fall along with the unit price. Cost is only one input in the account; the final say belongs to acceptance quality. If acceptance fails, the Token saved means nothing.</div>
+<p>Trying a few more versions costs less, but the marginal return still has to be looked at: is the improvement from one more version worth the extra tokens? On a long project, besides the three trigger signals in <a class="ref-link" href="#s05">Resources follow direction</a>, set a trigger threshold for token usage as well, and stop to review when usage reaches it.</p></div>
+<div class="evi"><span class="lbl">Practice</span>I open a hundred or more chat windows a day. With that many windows open, usage climbs fast, and that is exactly why the bill does not fall along with the unit price. Cost is only one input in the account; the final say belongs to acceptance quality. If acceptance fails, the tokens saved mean nothing.</div>
           </div>
         </div>
       </div>
@@ -4338,7 +4435,7 @@ Instrument calibration, error control, blinding, ethics approval. These four kin
 <div class="mrow"><span class="mk">Economics</span>
 <span class="ma" aria-hidden="true">→</span><span class="mv">Trade-offs</span>
 </div>
-<div class="mn">Token, attention and time all count as budget</div>
+<div class="mn">Tokens, attention and time all count as budget</div>
 </div>
 <div class="mi tail">
 <div class="mrow"><span class="mk">Accountability</span>
@@ -4351,7 +4448,7 @@ Instrument calibration, error control, blinding, ethics approval. These four kin
 <div class="exp"><p>Judgment and taste are calibrated by doing the work with your own hands. Only by working through a calculation yourself, observing a failure and checking the original material can a standard be established. Execution can be handed to an agent; first-hand experience cannot be given up entirely. A beginner who hands over everything can easily fail to see right from wrong, so keep a representative portion of hands-on work in your own hands; for how to count the cost, see <a class="ref-link" href="#f06">The cost of delegating</a>. An expert who already has judgment can delegate more on cost-effectiveness grounds, and the part kept must still be able to calibrate judgment. On whether long-term delegation makes a person dull, the evidence is still insufficient (sources in <a class="ref-link" href="#apx-src">Appendix D</a>).</p>
 <p>Whether judgment is strong enough can be self-tested. Saying only “keep something back” easily turns into holding back at every turn, or into handing everything over. The test is to look only at the original material and the established criteria, not at the agent's explanation, and judge whether the output qualifies. When you find a problem, you have to be able to say where it is wrong, what the basis is, and which step it came from. If you cannot do that, keep part of the work in your own hands and use it to calibrate judgment. The questions come from real tasks at hand and are not picked by the agent; a person judges. This self-test measures judgment; whether a single delivery is signed off depends on the acceptance criteria and independent acceptance.</p>
 <p>When the whole workflow is delegated, human review concentrates at the two ends: review the research hypothesis at the start, and when the conclusion comes out, a person signs off and puts their name on it. Retrieval, execution and analysis in the middle go to the agent, and the part that can be verified automatically is guarded by criteria. These five capabilities do not change the premises of delegation: the criteria exist, and the price paid, the consequences and the total cost can be worked out.</p></div>
-<div class="evi"><span class="lbl">Practice</span>These five are the list of personal capabilities. Judgment and taste matter most, philosophy and economics come next, and management can be built up later. The first two decide what to do and to what standard, and economics decides whether the thing is worth doing and how much can be put in. Judgment, taste and philosophy together make up the judgment described in <a class="ref-link" href="#d06">From doer to delegator</a>; management corresponds to span of management, and economics to <a class="ref-link" href="#s05">Resources follow direction</a>. Once execution goes to agents, how to build the workbench is in <a class="ref-link" href="#q01">Agent harness: modular and pluggable</a>.</div>
+<div class="evi"><span class="lbl">Practice</span>These five are the list of personal capabilities. Judgment and taste matter most, philosophy and economics come next, and management can be built up later. The first two decide what to do and to what standard, and economics decides whether the thing is worth doing and how much can be put in. Judgment, taste and philosophy together make up the judgment described in <a class="ref-link" href="#d06">From doer to delegator</a>; management corresponds to span of management, and economics to <a class="ref-link" href="#s05">Resources follow direction</a>. Once execution goes to agents, how to build the workbench is in <a class="ref-link" href="#q01">Agent Harness: modular and pluggable</a>.</div>
           </div>
         </div>
       </div>
@@ -4552,22 +4649,22 @@ New methodological routes and questions about mechanisms require criteria to be 
     <div class="term" id="term-agent"><div class="th"><b>Agent / AI Agent</b><span class="tref"><span class="tref-item"><a class="ref" href="#d01">Goals 01 ↗</a></span></span></div><div class="td">A computer system that plans its own steps, calls tools and adjusts its approach from intermediate results, and can keep a multi-step task moving. It differs from ordinary software that runs a procedure written in advance: it should be managed as a “digital employee”, not only as a piece of software.</div></div>
     <div class="term" id="term-explore"><div class="th"><b>Exploration and stop conditions</b><span class="tref"><span class="tref-item"><a class="ref" href="#d03">Goals 03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s01">Methods 01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s02">Methods 02 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s05">Methods 05 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s07">Methods 07 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q05">Harness 05 ↗</a></span></span></div><div class="td">Before an exploratory task starts, three things have to be written down: which round to stop at, what evidence counts as falsification, and which signals make a change of direction worthwhile. Once a condition is hit, stop, and save the failure record and the open questions along with it. When the work turns into formal delivery, add the criteria for passing.</div></div>
     <div class="term" id="term-radius"><div class="th"><b>Span of management</b><span class="tref"><span class="tref-item"><a class="ref" href="#d06">Goals 06 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s08">Methods 08 ↗</a></span></span></div><div class="td">The scale of agents and projects one person can manage at the same time. It is set by two budgets: trust in the agent, and the attention you have at your disposal.</div></div>
-    <div class="term" id="term-efficacy"><div class="th"><b>Self-efficacy</b><span class="tref"><span class="tref-item"><a class="ref" href="#d08">Goals 08 ↗</a></span></span></div><div class="td">self-efficacy, a person&#39;s belief about whether they can do something, proposed by Bandura. It has four sources: direct experience of having done it, vicarious experience of seeing others do it, verbal persuasion from others, and physiological and emotional states. In a situation you can control it can be raised. It correlates with performance: the evidence is stronger when different people are compared, and weaker when the same person is compared across moments (see <a class="ref-link" href="#apx-src">Appendix D</a>).</div></div>
+    <div class="term" id="term-efficacy"><div class="th"><b>Self-efficacy</b><span class="tref"><span class="tref-item"><a class="ref" href="#d08">Goals 08 ↗</a></span></span></div><div class="td">Self-efficacy, a person&#39;s belief about whether they can do something, proposed by Bandura. It has four sources: direct experience of having done it, vicarious experience of seeing others do it, verbal persuasion from others, and physiological and emotional states. In a situation you can control it can be raised. It correlates with performance: the evidence is stronger when different people are compared, and weaker when the same person is compared across moments (see <a class="ref-link" href="#apx-src">Appendix D</a>).</div></div>
     <div class="grp-h" style="--gc:var(--vol-fa)">Boundaries</div>
     <div class="term" id="term-verifiable"><div class="th"><b>Degree of verifiability</b><span class="tref"><span class="tref-item"><a class="ref" href="#f01">Boundaries 01 ↗</a></span></span></div><div class="td">How easy the result is to verify. The more ready-made, cheap and reliable the criteria, the higher the degree of verifiability, and the more work can be delegated in bulk. Conclusions that are hard to verify stay with the human, while exploration can still be handed over.</div></div>
     <div class="term" id="term-regression"><div class="th"><b>Regression check</b><span class="tref"><span class="tref-item"><a class="ref" href="#f01">Boundaries 01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#f03">Boundaries 03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q05">Harness 05 ↗</a></span></span></div><div class="td">Comparing a frozen baseline result against the new output item by item; it can run automatically. If numerical work has no reliable criterion, such as a regression check or an independent recalculation, it can only be checked by hand.</div></div>
     <div class="term" id="term-acceptance"><div class="th"><b>Acceptance standard / Criterion</b><span class="tref"><span class="tref-item"><a class="ref" href="#f01">Boundaries 01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#f03">Boundaries 03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q05">Harness 05 ↗</a></span></span></div><div class="td">Acceptance has two layers. The criteria for passing cover right and wrong and set the floor: whatever can be written as an assertion becomes a test; what cannot is checked by regression against golden samples; what can only be judged by eye gets a fixed spot-check rate and a list of items to check. The standard for quality covers whether the work is good enough: it needs a standard of its own, or a comparison against examples everyone agrees are good. The way of checking follows the standards the field already has; the pass conditions for this delivery can be written fresh, but they have to be fixed before the result is seen. See <a class="ref-link" href="#f03">Where criteria come from</a> and <a class="ref-link" href="#f08">Separate reviewer from producer</a>.</div></div>
     <div class="term" id="term-unit"><div class="th"><b>Minimum acceptable unit</b><span class="tref"><span class="tref-item"><a class="ref" href="#f01">Boundaries 01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s06">Methods 06 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q06">Harness 06 ↗</a></span></span></div><div class="td">The granularity of delegation. A vague “project” cannot be handed over; only after it is split into minimum acceptable units can it be accepted segment by segment. Every segment must be independently acceptable; whether that piece of work can actually be handed out also depends on the consequences, who is responsible, and the cost.</div></div>
-    <div class="term" id="term-sycophancy"><div class="th"><b>Sycophantic tendency</b><span class="tref"><span class="tref-item"><a class="ref" href="#f09">Boundaries 09 ↗</a></span></span></div><div class="td">sycophancy, the agent going along with the position already present in the conversation. The opinion you state first easily becomes its default answer; when challenged, it may even give up an answer that was right. The countermeasures are putting the opposing case first and asking again independently.</div></div>
+    <div class="term" id="term-sycophancy"><div class="th"><b>Sycophantic tendency</b><span class="tref"><span class="tref-item"><a class="ref" href="#f09">Boundaries 09 ↗</a></span></span></div><div class="td">Sycophancy, the agent going along with the position already present in the conversation. The opinion you state first easily becomes its default answer; when challenged, it may even give up an answer that was right. The countermeasures are putting the opposing case first and asking again independently.</div></div>
     <div class="grp-h" style="--gc:var(--vol-shu)">Methods</div>
     <div class="term" id="term-fangshou"><div class="th"><b>Loosen first, tighten later</b><span class="tref"><span class="tref-item"><a class="ref" href="#s01">Methods 01 ↗</a></span></span></div><div class="td">Write the goal, the boundaries and the pass criteria for the formal delivery clearly first, then open up the implementation path. An exploratory task can start with just its exploration and stop conditions written down, and gets its pass criteria before it turns into delivery. Once there is output, accept it against the criteria, and tighten the boundaries and start over if necessary.</div></div>
-    <div class="term" id="term-token"><div class="th"><b>Token allocation</b><span class="tref"><span class="tref-item"><a class="ref" href="#s04">Methods 04 ↗</a></span></span></div><div class="td">When a single task is polished seriously, the first pass takes only a small share, and most of the Tokens go to checking, optimizing, testing and tidying up. It is a reminder of where attention should go, not an exact spending ratio.</div></div>
+    <div class="term" id="term-token"><div class="th"><b>Token allocation</b><span class="tref"><span class="tref-item"><a class="ref" href="#s04">Methods 04 ↗</a></span></span></div><div class="td">When a single task is polished seriously, the first pass takes only a small share, and most of the tokens go to checking, optimizing, testing and tidying up. It is a reminder of where attention should go, not an exact spending ratio.</div></div>
     <div class="term" id="term-holdout"><div class="th"><b>Holdout tasks</b><span class="tref"><span class="tref-item"><a class="ref" href="#s08">Methods 08 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q05">Harness 05 ↗</a></span></span></div><div class="td">A set of tasks that took no part in debugging, used to test whether the agent holds up on inputs it has not seen. The acceptance record only shows that this one time the work could be handed over; authorization rests on holdout tasks and on the record of serious failures.</div></div>
     <div class="term" id="term-ambition"><div class="th"><b>Four dimensions of ambition</b><span class="tref"><span class="tref-item"><a class="ref" href="#s10">Methods 10 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s11">Methods 11 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#s12">Methods 12 ↗</a></span></span></div><div class="td">Four dimensions: speed is finishing faster; altitude is asking for the final result directly; depth is borrowing the source material, the methods and the tools of top experts; range is borrowing methods, materials and criteria across fields. Looking only at speed is not enough; for what speed costs, see <a class="ref-link" href="#t03">Token economics</a>.</div></div>
     <div class="term" id="term-persistent"><div class="th"><b>Persistent workflow</b><span class="tref"><span class="tref-item"><a class="ref" href="#s10">Methods 10 ↗</a></span></span></div><div class="td">With data and tools fully in place, the agent keeps working toward a final state instead of being handed tasks one at a time, for example “keep crashes at zero”. The final responsibility and acceptance still rest with the human.</div></div>
     <div class="grp-h" style="--gc:var(--vol-qi)">Harness</div>
-    <div class="term" id="term-harness"><div class="th"><b>Agent harness</b><span class="tref"><span class="tref-item"><a class="ref" href="#q01">Harness 01 ↗</a></span></span></div><div class="td">The ring of scaffolding outside the model: tools, context, the main loop, permission boundaries and acceptance gates. Modularity and pluggability are its first layer. It is the workbench and the rules built for an AI employee, process and permissions constrain how the work gets done, instead of a prompt asking the agent to behave itself.</div></div>
-    <div class="term" id="term-ctx"><div class="th"><b>Context engineering</b><span class="tref"><span class="tref-item"><a class="ref" href="#q01">Harness 01 ↗</a></span></span></div><div class="td">context engineering: treat the context window as a finite budget and decide what goes in, in what order, and when to compress or summarize. Its smallest version is <a class="ref-link" href="#s02">The four elements of a prompt</a>.</div></div>
+    <div class="term" id="term-harness"><div class="th"><b>Agent Harness</b><span class="tref"><span class="tref-item"><a class="ref" href="#q01">Harness 01 ↗</a></span></span></div><div class="td">The ring of scaffolding outside the model: tools, context, the main loop, permission boundaries and acceptance gates. Modularity and pluggability are its first layer. It is the workbench and the rules built for an AI employee, process and permissions constrain how the work gets done, instead of a prompt asking the agent to behave itself.</div></div>
+    <div class="term" id="term-ctx"><div class="th"><b>Context engineering</b><span class="tref"><span class="tref-item"><a class="ref" href="#q01">Harness 01 ↗</a></span></span></div><div class="td">Context engineering: treat the context window as a finite budget and decide what goes in, in what order, and when to compress or summarize. Its smallest version is <a class="ref-link" href="#s02">The four elements of a prompt</a>.</div></div>
     <div class="term" id="term-untrusted"><div class="th"><b>Untrusted input</b><span class="tref"><span class="tref-item"><a class="ref" href="#q01">Harness 01 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q10">Harness 10 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q13">Harness 13 ↗</a></span></span></div><div class="td">External material such as web pages, email, files and other people&#39;s repositories can be read, but reading it does not confer the authority to give orders. Prompt injection smuggles instructions inside the material to rewrite the task or widen permissions, so reading and authorizing have to stay separate. Records the agent writes itself can be rewritten too, and cannot be taken as fact by default; see <a class="ref-link" href="#q13">Records can be forged too</a>.</div></div>
     <div class="term" id="term-structure"><div class="th"><b>Top-down / Bottom-up</b><span class="tref"><span class="tref-item"><a class="ref" href="#s05">Methods 05 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q02">Harness 02 ↗</a></span></span></div><div class="td">Top-down: when the direction is decided and the requirement for correctness is strict, work down from the whole and fix the interfaces first. Bottom-up: when the direction is undecided and probing is needed, grow up from the smallest verifiable core. The two can be mixed. How settled the direction is also sets the pace of investment; see <a class="ref-link" href="#s05">Resources follow direction</a>.</div></div>
     <div class="term" id="term-handoff"><div class="th"><b>Handoff test</b><span class="tref"><span class="tref-item"><a class="ref" href="#q03">Harness 03 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#q08">Harness 08 ↗</a><span class="tref-sep">·</span></span><span class="tref-item"><a class="ref" href="#t08">Trends 08 ↗</a></span></span></div><div class="td">Have someone who did not build it get the same task running from the repository and the documentation alone, and pass the same acceptance checks. If it only runs after the original author fills in the gaps by word of mouth, then what is missing is not yet part of the team&#39;s shared workbench.</div></div>
@@ -4666,7 +4763,7 @@ New methodological routes and questions about mechanisms require criteria to be 
       <div class="pl-head"><span class="sc">Writing</span><button class="pl-act" type="button" title="Copy this prompt" aria-label="Copy the prompt for “Writing”"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
       <div class="pl-rows">
         <div class="pr"><span class="pk">Goal</span><span class="pv">Rewrite this passage as a draft in the specified style.</span></div>
-        <div class="pr"><span class="pk">Boundaries</span><span class="pv">Keep it within 300 words; add no fact that the original does not have.</span></div>
+        <div class="pr"><span class="pk">Boundaries</span><span class="pv">Keep it within 300 Chinese characters; add no fact that the original does not have.</span></div>
         <div class="pr"><span class="pk">Delivery format</span><span class="pv">3 versions to choose from, each with one sentence on what was changed.</span></div>
         <div class="pr"><span class="pk">Acceptance criteria</span><span class="pv">The specified style and the length limit are met, and the facts match the original.</span></div>
       </div>
@@ -4840,7 +4937,7 @@ New methodological routes and questions about mechanisms require criteria to be 
       <div class="rh">
         <b>How Anthropic uses harness, and the workflow/agent distinction</b>
 <span class="kind">Vendor announcement</span><span class="tag"><a href="#f02" title="Back to the principle this source supports">Boundaries 02</a> · <a href="#q01" title="Back to the principle this source supports">Harness 01</a> · <a href="#q03" title="Back to the principle this source supports">Harness 03</a> · <a href="#q04" title="Back to the principle this source supports">Harness 04</a></span>      </div>
-      <div class="rb">Anthropic uses the term <b>harness</b> when it discusses agents on long-running tasks (“a general-purpose agent harness”): environment initialization, progress files, Git commits and recovery procedures are fixed in place, so that the agent can pick up the work from one session to the next; see <i>Effective harnesses for long-running agents</i> (2025-11-26), which is where the practices cited in Git and backups come from. The other piece, <i>Building effective agents</i> (2024-12-19), separates workflow from agent: a workflow follows preset code paths, while an agent lets the model decide the steps and the tool calls itself. The advice on choosing is to look for the simplest solution first and add complexity only when it is really needed; The “Determinism first” and “A path for choosing tools” entries come from here.</div>
+      <div class="rb">Anthropic uses the term <b>harness</b> when it discusses agents on long-running tasks (“a general-purpose agent harness”): environment initialization, progress files, Git commits and recovery procedures are fixed in place, so that the agent can pick up the work from one session to the next; see <i>Effective harnesses for long-running agents</i> (2025-11-26), which is where the practices cited in Git and backups come from. The other piece, <i>Building effective agents</i> (2024-12-19), separates workflow from agent: a workflow follows preset code paths, while an agent lets the model decide the steps and the tool calls itself. The advice on choosing is to look for the simplest solution first and add complexity only when it is really needed; the “Determinism first” and “A path for choosing tools” entries come from here.</div>
 <div class="as-of">Status as of November 2026</div>      <div class="ru"><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">anthropic.com&nbsp;· Effective harnesses for long-running agents</a>&nbsp;· <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">anthropic.com&nbsp;· Building effective agents</a></div>
     </div>
     <div class="ref-item">
@@ -4889,7 +4986,7 @@ New methodological routes and questions about mechanisms require criteria to be 
       <div class="rh">
         <b>Superpowers: fixing a methodology into a plugin</b>
 <span class="kind">Practical tutorial</span><span class="tag"><a href="#s04" title="Back to the principle this source supports">Methods 04</a></span>      </div>
-      <div class="rb">An open-source Claude Code plugin from obra (MIT license, already listed in Anthropic's official plugin marketplace). Install command: /plugin install superpowers@claude-plugins-official. It fixes a pipeline with a set of composable skills: brainstorm a design document → an isolated workspace → write the plan (each step with file paths and a verification method) → execute → write the failing test first and then implement (TDD) → review → close out the branch, plus a systematic debugging module. The README stresses that these are mandatory procedures, not suggestions. It suits formal deliverables that need a complete process; a one-off small script has no use for it. The process adds steps, and how many more Tokens it costs depends on the task.</div>
+      <div class="rb">An open-source Claude Code plugin from obra (MIT license, already listed in Anthropic's official plugin marketplace). Install command: /plugin install superpowers@claude-plugins-official. It fixes a pipeline with a set of composable skills: brainstorm a design document → an isolated workspace → write the plan (each step with file paths and a verification method) → execute → write the failing test first and then implement (TDD) → review → close out the branch, plus a systematic debugging module. The README stresses that these are mandatory procedures, not suggestions. It suits formal deliverables that need a complete process; a one-off small script has no use for it. The process adds steps, and how many more tokens it costs depends on the task.</div>
 <div class="as-of">Status as of December 2026</div>      <div class="ru"><a href="https://github.com/obra/superpowers" target="_blank" rel="noopener">github.com/obra/superpowers</a>&nbsp;· <a href="https://claude.com/plugins/superpowers" target="_blank" rel="noopener">claude.com&nbsp;· official plugin marketplace listing</a></div>
     </div>
     <div class="ref-item">
@@ -4973,7 +5070,7 @@ New methodological routes and questions about mechanisms require criteria to be 
       <div class="rh">
         <b>Inference cost: $20 → $0.07</b>
 <span class="kind">Research report</span><span class="tag"><a href="#t02" title="Back to the principle this source supports">Trends 02</a> · <a href="#t03" title="Back to the principle this source supports">Trends 03</a></span>      </div>
-      <div class="rb">Stanford HAI, “AI Index 2025”: for a system that reaches GPT-3.5 level, on the report's input/output price-weighted basis, the inference cost per million Tokens fell from about $20 to $0.07 between November 2022 and October 2024, about 1/286 of what it was; the report summarizes this as “a decline of more than 280-fold”. The capability threshold is MMLU≈64.8%. From the same report: hardware costs fall about 30% a year, and energy efficiency improves about 40% a year. “AI Index 2026” carries on the conclusion that “capability is still accelerating” (SWE-bench Verified rises from 60% to nearly 100%, and the OSWorld success rate from 12% to about 66%), but the front page no longer uses MMLU as the main benchmark and gives no inference cost unit price on the same basis, and the various price trackers use different definitions, so only the 2025 figures are used here. It is a comparison across models “at the same capability threshold”, not a price cut on the same model, and not the total cost of a single task.</div>
+      <div class="rb">Stanford HAI, “AI Index 2025”: for a system that reaches GPT-3.5 level, on the report's input/output price-weighted basis, the inference cost per million tokens fell from about $20 to $0.07 between November 2022 and October 2024, about 1/286 of what it was; the report summarizes this as “a decline of more than 280-fold”. The capability threshold is MMLU≈64.8%. From the same report: hardware costs fall about 30% a year, and energy efficiency improves about 40% a year. “AI Index 2026” carries on the conclusion that “capability is still accelerating” (SWE-bench Verified rises from 60% to nearly 100%, and the OSWorld success rate from 12% to about 66%), but the front page no longer uses MMLU as the main benchmark and gives no inference cost unit price on the same basis, and the various price trackers use different definitions, so only the 2025 figures are used here. It is a comparison across models “at the same capability threshold”, not a price cut on the same model, and not the total cost of a single task.</div>
 <div class="as-of">Status as of April 2026</div>      <div class="ru"><a href="https://hai.stanford.edu/ai-index/2025-ai-index-report" target="_blank" rel="noopener">hai.stanford.edu&nbsp;· AI Index 2025</a>&nbsp;· <a href="https://hai.stanford.edu/ai-index/2026-ai-index-report" target="_blank" rel="noopener">hai.stanford.edu&nbsp;· AI Index 2026</a>&nbsp;· <a href="https://hai.stanford.edu/ai-index" target="_blank" rel="noopener">hai.stanford.edu&nbsp;· AI Index, all years</a></div>
     </div>
     <div class="ref-item">
@@ -4994,11 +5091,11 @@ New methodological routes and questions about mechanisms require criteria to be 
       <div class="rh">
         <b>The public sources of “intelligent organization”: Baidu World 2026 and the earlier “frontier firm”</b>
 <span class="kind">Press report</span><span class="tag"><a href="#t08" title="Back to the principle this source supports">Trends 08</a></span>      </div>
-      <div class="rb">On 2026-11-12, Robin Li proposed in his opening talk at Baidu World 2026 that “<b>the next act of AI is the intelligent organization</b>”: AI is the new electricity, and the intelligent organization is the new factory of the AI era, because “swapping in a new AI engine is only the starting point; redesigning the new factory is the watershed”. <b>Three principles of organizational evolution</b>: ① break the boundaries of job roles: the job role is the unit of the industrial era and the task is the unit of the intelligent era; the organization of the future is a “network of tasks”, and job roles converge into two kinds, Builder and Seller; ② codify tacit knowledge: “let one person's experience become the capability of the whole organization”, which is “a moat that cannot be copied away, poached or bought”; ③ design closed loops in processes: “measurable + Looping = continuous evolution”. Baidu's internal figures: daily active agents rose from 5,000 to 37,000, effective weekly tasks from 84,000 to over 1 million, with 4,300 Workspaces built and more than 20,000 organizational Skills codified. The previous year's phrasing (Baidu World 2025) was “AI-native organization”. Earlier, in 2025-04, Microsoft's Work Trend Index had already put forward the “<b>frontier firm</b> (Frontier Firm)” (a survey of 31,000 employees in 31 countries): humans and agents form mixed teams, an “agent boss” is appointed, and the Work Chart replaces the org chart. Baidu's figures are self-reported by the vendor and have not been independently verified.</div>
+      <div class="rb">On 2026-11-12, Robin Li proposed in his opening talk at Baidu World 2026 that “<b>the next act of AI is the intelligent organization</b>”: AI is the new electricity, and the intelligent organization is the new factory of the AI era, because “swapping in a new AI engine is only the starting point; redesigning the new factory is the watershed”. <b>Three principles of organizational evolution</b>: ① break the boundaries of job roles: the job role is the unit of the industrial era and the task is the unit of the intelligent era; the organization of the future is a “network of tasks”, and job roles converge into two kinds, Builder and Seller; ② codify tacit knowledge: “let one person's experience become the capability of the whole organization”, which is “a moat that cannot be copied away, poached or bought”; ③ design closed loops in processes: “measurable + Looping = continuous evolution”. Baidu's internal figures: daily active agents rose from 5,000 to 37,000, effective weekly tasks from 84,000 to over 1 million, with 4,300 Workspaces built and more than 20,000 organizational Skills codified. The previous year's phrasing (Baidu World 2025) was “AI-native organization”. Earlier, in 2025-04, Microsoft's Work Trend Index had already put forward the “<b>Frontier Firm</b>” (a survey of 31,000 employees in 31 countries): humans and agents form mixed teams, an “agent boss” is appointed, and the Work Chart replaces the org chart. Baidu's figures are self-reported by the vendor and have not been independently verified.</div>
 <div class="as-of">Status as of December 2026</div>      <div class="ru"><a href="https://www.21jingji.com/article/20261112/herald/c556a7b793c68f877695f0d834c591a6.html" target="_blank" rel="noopener">21 Economic Net&nbsp;· The intelligent organization is the new factory building of the AI era</a>&nbsp;· <a href="https://www.yicai.com/brief/103437528.html" target="_blank" rel="noopener">Yicai&nbsp;· The next act of AI is the intelligent organization</a>&nbsp;· <a href="https://news.qq.com/rain/a/20261112A08O7F00" target="_blank" rel="noopener">Tencent News&nbsp;· Baidu World 2026 at a glance</a>&nbsp;· <a href="https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-frontier-firm" target="_blank" rel="noopener">microsoft.com&nbsp;· 2025 Work Trend Index: The Frontier Firm</a></div>
     </div>
   <div class="ref-note">
-    <div class="rn"><b>How “experience entries” are marked on this site</b><span><a class="ref-link" href="#s04">Token allocation</a>, <a class="ref-link" href="#s06">Six steps for a project</a>, <a class="ref-link" href="#s01">Loosen first, tighten later</a> and <a class="ref-link" href="#s07">Verify first, then expand</a> all come from the author&#39;s own frontline research practice. The “Practice” blocks on the cards also hold operational suggestions and self-checks, so not everything in them is personal experience. In <a class="ref-link" href="#d04">Execution gets cheaper; judgment gets scarcer</a> and <a class="ref-link" href="#t06">The new makeup of research</a>, the parts supported by external evidence are listed in <a class="ref-link" href="#apx-src">Appendix D</a>; the rest is personal observation.</span></div>
+    <div class="rn"><b>How “experience entries” are marked on this site</b><span><a class="ref-link" href="#s04">Token allocation</a>, <a class="ref-link" href="#s06">Six steps for a project</a>, <a class="ref-link" href="#s01">Loosen first, tighten later</a> and <a class="ref-link" href="#s07">Acceptance first, then expand</a> all come from the author&#39;s own frontline research practice. The “Practice” blocks on the cards also hold operational suggestions and self-checks, so not everything in them is personal experience. In <a class="ref-link" href="#d04">Execution barriers fall; judgment gets scarcer</a> and <a class="ref-link" href="#t06">The new makeup of research</a>, the parts supported by external evidence are listed in <a class="ref-link" href="#apx-src">Appendix D</a>; the rest is personal observation.</span></div>
   </div>
   </div>
 
@@ -5035,10 +5132,20 @@ New methodological routes and questions about mechanisms require criteria to be 
 </section></main>
 </div>
 
-<!-- 回到顶部：置于主栏之外，避免主栏的包含块上下文影响其固定定位 -->
-<button class="backtop" id="backTop" title="Back to top" aria-label="Back to top">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-</button>
+<!-- 右下角 Dock：上一页 / 回到顶部 / 下一页。置于主栏之外，避免主栏的包含块
+     上下文影响其固定定位。Dock 常驻屏幕，不随滚动显隐；翻页两格只在连续
+     视图（搜索 / ?view=all）下收起，目标页与首末页的禁用态由 pager.js 同步。 -->
+<div class="dock" id="dock" role="group" aria-label="Page navigation">
+  <button class="dock-btn dock-pg" id="dockPrev" type="button" title="Previous page" aria-label="Previous page" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+  </button>
+  <button class="dock-btn" id="backTop" type="button" title="Back to top" aria-label="Back to top" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+  <button class="dock-btn dock-pg" id="dockNext" type="button" title="Next page" aria-label="Next page" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</div>
 
 <!-- 翻页提示（分页模式）：滚到页边界续滚 / 方向键都能翻页 -->
 <div class="kbhint" aria-hidden="true">Keep scrolling at the bottom of the page to go to the next page · <kbd>←</kbd><kbd>→</kbd></div>
@@ -5190,17 +5297,14 @@ function afterNativeAnchorScroll(fn) {
         pct = (h.scrollTop / docHeight) * 100;
       }
       if (progressBar) progressBar.style.width = pct + '%';
-      /* 回顶按钮的出现阈值：分页模式下短页可能够不着 600px
-         ——按当前页的高度取，两者取小的那个 */
-      var threshold = 600;
-      if (page) {
-        threshold = Math.min(600, Math.max(80, page.el.offsetHeight - h.clientHeight + 80));
-      }
-      if (backTop) backTop.classList.toggle('show', h.scrollTop > threshold);
+      /* 已在页顶时没有「回顶」可做：禁用这一格，滚动后恢复。
+         分页模式的页顶就是文档 scrollY=0（其余页此刻隐藏）；连续视图
+         则是整份文档的顶部。2px 容差接住触控回弹与小数滚动位置。 */
+      if (backTop) backTop.disabled = h.scrollTop <= 2;
       /* 翻页提示条在页底让位：距页底 <120px（≈一格滚轮）时，
-         「滚到页底续滚翻页」这句话已经过时，且页脚「下一页 →」
-         与回顶按钮都在右下角，三个浮动件叠在一起——淡出，把角落
-         还给页脚导航。连续视图没有页边界，提示条本来就不显示。 */
+         「滚到页底续滚翻页」这句话已经过时，且页脚「上一页 / 下一页」
+         卡就在眼前——淡出，把角落还给页脚导航。连续视图没有页边界，
+         提示条本来就不显示。Dock 常驻，不参与这里的显隐。 */
       if (kbhint) {
         var remain = docHeight - h.scrollTop;
         kbhint.classList.toggle('near-end', remain < 120);
@@ -5249,7 +5353,7 @@ var menuBtn=document.getElementById('menuBtn');
    （/ 快捷键仍能聚焦搜索框）。菜单按钮同样留在 Tab 序里，用来关抽屉。
    inert 自 Chrome 102 / Safari 15.5 / Firefox 112 起支持；老浏览器上
    属性被忽略，退化为现状，不影响功能。 */
-var DRAWER_INERT=['.main','.skip','#backTop','.kbhint'];
+var DRAWER_INERT=['.main','.skip','#dock','.kbhint'];
 function setDrawerInert(open){
   DRAWER_INERT.forEach(function(sel){
     var el=document.querySelector(sel);
@@ -5372,8 +5476,8 @@ function copyCard(btn){
   /* 原则卡标题是 h4（h3 是卷内分组标题），别再向上越级找 */
   var title=card.querySelector('.top h4');
   /* 徽章可能带 ★ 装饰（边界01 ★），复制用编号本身 */
-  var noText=no?no.textContent.replace(/★/g,'').trim():'';
-  var titleText=title?title.textContent.trim():'';
+  var noText=zhText(no).replace(/★/g,'');
+  var titleText=zhText(title);
   var link=location.href.split('#')[0]+'#'+id;
   var text=t('copy_card_fmt',{no:noText,title:titleText,link:link});
   /* 先toast成功再等复制完成是不诚实的：真失败了用户手里什么都没有。
@@ -5396,11 +5500,11 @@ document.querySelectorAll('.pl-item').forEach(function(item){
   var act=function(){
     var lines=[];
     item.querySelectorAll('.pr').forEach(function(r){
-      var k=r.querySelector('.pk').textContent.trim();
-      var v=r.querySelector('.pv').textContent.trim();
+      var k=zhText(r.querySelector('.pk'));
+      var v=zhText(r.querySelector('.pv'));
       if(k&&v)lines.push(k+t('prompt_kv_sep')+v);
     });
-    var scene=item.querySelector('.sc').textContent.trim();
+    var scene=zhText(item.querySelector('.sc'));
     writeClip(scene+'\n'+lines.join('\n')).then(function(ok){
       toast(ok===false?t('copy_failed'):t('copy_prompt_ok',{scene:scene}));
       if(ok!==false)flashCopied(item.querySelector('.pl-act'));
@@ -5418,7 +5522,7 @@ document.querySelectorAll('.pl-item').forEach(function(item){
 /* 金句复制 */
 document.querySelectorAll('.qcard').forEach(function(card){
   var act=function(){
-    var text=card.querySelector('.qt').textContent.trim();
+    var text=zhText(card.querySelector('.qt'));
     writeClip(text).then(function(ok){
       toast(ok===false?t('copy_failed'):t('copy_quote_ok'));
       if(ok!==false)flashCopied(card.querySelector('.act'));
@@ -5589,6 +5693,7 @@ document.querySelectorAll('.qcard').forEach(function(card){
     /* 切页时先点亮当前页的第一条；随后 sidebar.js 按页内滚动位置
        更新到具体小节，连续视图也走同一套滚动判定。 */
     syncSidebar();
+    syncDock();
     /* 切页后进度条要立刻跟上（切页本身不产生 scroll 事件） */
     window.dispatchEvent(new Event('scroll'));
   }
@@ -5742,6 +5847,25 @@ document.querySelectorAll('.qcard').forEach(function(card){
       if (hon) heads[j].setAttribute('aria-current', 'page');
       else heads[j].removeAttribute('aria-current');
     }
+  }
+
+  /* ---- 右下角 Dock 的翻页两格：目标页与首末页的禁用态 ----
+     两格是 <button>，没有 href；目标页写在 data-goto-page 上，与页脚卡走
+     同一个点击委托。首页没有上一页、末页没有下一页时置灰（disabled）——
+     格子留着，位置不跳。连续视图与页底处两格由 pager.css 收起。 */
+  var dockPrev = document.getElementById('dockPrev');
+  var dockNext = document.getElementById('dockNext');
+
+  function syncDock() {
+    if (!dockPrev || !dockNext) return;
+    var prev = cur > 0 ? pages[cur - 1] : null;
+    var next = cur + 1 < pages.length ? pages[cur + 1] : null;
+    dockPrev.disabled = !prev;
+    dockNext.disabled = !next;
+    if (prev) dockPrev.setAttribute('data-goto-page', prev.getAttribute('data-page'));
+    else dockPrev.removeAttribute('data-goto-page');
+    if (next) dockNext.setAttribute('data-goto-page', next.getAttribute('data-page'));
+    else dockNext.removeAttribute('data-goto-page');
   }
 
   /* ---- 事件 ---- */
@@ -6199,14 +6323,15 @@ document.querySelectorAll('.qcard').forEach(function(card){
     var q = sec.querySelector('.vol-q');
     if (t) {
       /* 卷名与副题分在两个元素里（.tmain / .tsub），取 .tmain 作页名；
-         没有分拆时退回按「—」切。 */
+         没有分拆时退回按「—」切。zhText：对照页里这两处印着中英两行，
+         页脚只取中文那一行。 */
       var tm = sec.querySelector('.vol-head h2 .tmain');
-      var name = tm ? tm.textContent.trim() : t.textContent.trim();
+      var name = zhText(tm || t);
       var em = name.indexOf('—');
       if (em > 0) name = name.slice(0, em).trim();
       return {
         name: name,
-        sub: q ? q.textContent.trim() : ''
+        sub: zhText(q)
       };
     }
     /* 没有 data-page-title 的页兜底到第一个 .gl-txt。 */
@@ -6230,16 +6355,19 @@ document.querySelectorAll('.qcard').forEach(function(card){
     html += '</nav>';
     foot.innerHTML = html;
   });
-  /* 页脚导航的点击：滚回页首并切页（href 只是无 JS 兜底） */
+  /* 页脚导航与 Dock 翻页格的点击：滚回页首并切页（页脚卡的 href 只是无 JS 兜底） */
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('[data-goto-page]') : null;
-    if (!a) return;
-    var i = pageIdxById(a.getAttribute('data-goto-page'));
+    if (!a || a.disabled) return;
+    var id = a.getAttribute('data-goto-page');
+    var i = pageIdxById(id);
     if (i < 0) return;
     e.preventDefault();
     /* 与侧栏和正文锚点一样新增一条历史记录。replaceState 会让浏览器
-       后退无法回到上一页；pushState 不触发 hashchange，仍需手动 show。 */
-    history.pushState(null, '', '#' + a.getAttribute('href').slice(1));
+       后退无法回到上一页；pushState 不触发 hashchange，仍需手动 show。
+       锚点取 data-goto-page：页脚卡是 <a>，href 与它同值；Dock 的两格是
+       <button>，没有 href。 */
+    history.pushState(null, '', '#' + id);
     show(i);
     /* 用键盘（Tab 到页脚链接按回车）翻页时焦点不能掉回 body：
        与 ←/→ 翻页（flip）同一处置，把焦点交给新页的标题。 */
@@ -6261,7 +6389,8 @@ document.querySelectorAll('.qcard').forEach(function(card){
 })();
 /* ============ 搜索 ============ */
 var searchInput=document.getElementById('searchInput');
-var searchBox=document.querySelector('.searchbox');
+var searchBox=document.getElementById('searchBox');
+var searchToggle=document.getElementById('searchToggle');
 var sClear=document.getElementById('sClear');
 var noHit=document.getElementById('noHit');
 var sRes=document.getElementById('sRes');
@@ -6271,6 +6400,57 @@ var searchTimer=null;
    当前停的那处（-1 = 还没跳过，pill 显示「匹配 N 项」）。 */
 var navList=[];
 var navCur=-1;
+
+/* ≤860px 时输入框收在图标按钮后面。面板是否打开由 is-open 控制，
+   不能再用 :focus-within：点击页面后输入框失焦，面板会突然收起，
+   清除按钮和命中计数也跟着消失。 */
+var searchNarrowMQ=window.matchMedia?window.matchMedia('(max-width: 860px)'):null;
+function isNarrowSearch(){
+  return searchNarrowMQ?searchNarrowMQ.matches:window.innerWidth<=860;
+}
+function setSearchOpen(open,opts){
+  if(!searchBox||!searchInput)return;
+  open=!!open;
+  var narrow=isNarrowSearch();
+  var expanded=narrow&&open;
+  searchBox.classList.toggle('is-open',expanded);
+  if(searchToggle){
+    searchToggle.setAttribute('aria-expanded',expanded?'true':'false');
+    var label=t(expanded?'search_close':'search_open');
+    searchToggle.setAttribute('aria-label',label);
+    searchToggle.title=label;
+  }
+  if(open){
+    if(narrow&&typeof sidebar!=='undefined'&&sidebar&&sidebar.classList.contains('open')
+       &&typeof setDrawer==='function'){
+      setDrawer(false,{keepFocus:true});
+    }
+    if(!(opts&&opts.keepFocus))searchInput.focus();
+  }else if(document.activeElement===searchInput){
+    searchInput.blur();
+    if(!(opts&&opts.keepFocus)&&searchToggle)searchToggle.focus();
+  }
+}
+function focusSearchInput(){
+  setSearchOpen(true);
+}
+if(searchToggle){
+  searchToggle.addEventListener('click',function(){
+    setSearchOpen(!searchBox.classList.contains('is-open'));
+  });
+}
+document.addEventListener('click',function(e){
+  if(!isNarrowSearch()||!searchBox.classList.contains('is-open'))return;
+  if(!searchBox.contains(e.target))setSearchOpen(false);
+});
+/* 跨过断点时收起浮层，并清掉按钮上残留的展开状态。 */
+function syncSearchMode(){
+  setSearchOpen(false,{keepFocus:true});
+}
+if(searchNarrowMQ){
+  if(searchNarrowMQ.addEventListener)searchNarrowMQ.addEventListener('change',syncSearchMode);
+  else if(searchNarrowMQ.addListener)searchNarrowMQ.addListener(syncSearchMode);
+}
 
 /* 窄屏放不下长占位文字，显示成半截；按视口宽度换成短的 */
 var PH_LONG=t('search_placeholder'), PH_SHORT=t('search_placeholder_short');
@@ -6365,7 +6545,8 @@ searchInput.addEventListener('keydown',function(e){
        否则 blur 之后焦点落在 body，键盘用户会失去位置。
        事件继续冒泡：nav.js 的 Esc 仍会执行（此时抽屉已关，成为空操作）。 */
     clearSearch();
-    searchInput.blur();
+    if(isNarrowSearch())setSearchOpen(false);
+    else searchInput.blur();
     if(typeof sidebar!=='undefined' && sidebar && sidebar.classList.contains('open')
        && typeof setDrawer==='function'){
       setDrawer(false);
@@ -6384,7 +6565,7 @@ searchInput.addEventListener('keydown',function(e){
   else if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();navStep(1)}
 });
 /* 搜索框里的 ✕ */
-if(sClear)sClear.addEventListener('click',function(){clearSearch();searchInput.focus()});
+if(sClear)sClear.addEventListener('click',function(){clearSearch();focusSearchInput()});
 /* 无结果面板里的「清除搜索」 */
 var noHitClear=document.getElementById('noHitClear');
 if(noHitClear)noHitClear.addEventListener('click',function(){clearSearch()});
@@ -6403,7 +6584,7 @@ document.addEventListener('keydown',function(e){
   if(e.isComposing||e.keyCode===229)return;
   /* 可编辑区域里不抢键：T 键是内容的一部分 */
   if(ae&&ae.isContentEditable)return;
-  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!inField){e.preventDefault();searchInput.focus()}
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!inField){e.preventDefault();focusSearchInput()}
   if((e.key==='t'||e.key==='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!inField){document.getElementById('themeBtn').click()}
 });
 
@@ -6418,7 +6599,7 @@ function clearSearch(opts){
   /* doSearch('') 在恢复全部内容之后自行退出连续视图并回到原页页首；
      这里不要再提前退一次（那时版面还是过滤后的）。 */
   doSearch('');
-  if(!(opts&&opts.keepFocus))searchInput.focus();
+  if(!(opts&&opts.keepFocus))focusSearchInput();
 }
 /* 供 pager.js 在跨页锚点跳转前判断 / 清除搜索。
    isActive 看输入框而不是某个内部标志：防抖还没触发时也算搜索中，
@@ -6469,7 +6650,7 @@ if(sRes){
     if(!b)return;
     if(b.classList.contains('sp'))navStep(-1);
     else if(b.classList.contains('sn'))navStep(1);
-    searchInput.focus();
+    focusSearchInput();
   });
 }
 

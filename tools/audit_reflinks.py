@@ -7,6 +7,7 @@
 两版都查：中文看「名称」，英文看 [[名称]]，并额外要求英文产物里不出现
 任何 [[ ]]（它是显式路标语法，漏转链就是 bug）。英文页此前不在审计
 范围内——英文转链一旦回退，页面上印出 [[Why now]] 也没有一道闸会红。
+中英对照页两种文字都有，两个名称表各查一遍。
 
 用法：先 python build.py，再 python tools/audit_reflinks.py。
 """
@@ -77,8 +78,12 @@ class TextOutsideLinks(HTMLParser):
 MARK_EN = re.compile(r'\[\[[^\[\]\n]{1,80}\]\]')
 
 
-def audit(lang):
-    """审计一版产物；返回 (是否通过, 报告行)。"""
+def audit(lang, out_path):
+    """审计一版产物里的一种语言；返回 (是否通过, 报告行)。
+
+    lang 决定名称表与路标形状（中文「名称」/ 英文 [[名称]]），out_path
+    是产物路径——对照页两种语言都有，两个名称表各查一遍。
+    """
     en = lang == 'en'
     principles = load_all_principles(
         os.path.join(ROOT, 'content', 'en', 'principles') if en else None)
@@ -88,7 +93,6 @@ def audit(lang):
     if conflicts:
         return False, ['名称注册表有冲突：%r' % conflicts]
 
-    out_path = 'dist/en/index.html' if en else 'dist/index.html'
     if not os.path.isfile(os.path.join(ROOT, out_path)):
         return False, ['缺少 %s，先运行 python build.py' % out_path]
     parser = TextOutsideLinks()
@@ -129,11 +133,17 @@ def audit(lang):
 
 def main():
     ok = True
-    for lang in ('zh', 'en'):
-        passed, lines = audit(lang)
-        for line in lines:
-            print(line)
-        ok = ok and passed
+    # 对照页（dist/zh-en/）中英两种文字都有，两个名称表都要查
+    for out_path, langs in (('dist/index.html', ('zh',)),
+                            ('dist/en/index.html', ('en',)),
+                            ('dist/zh-en/index.html', ('zh', 'en'))):
+        for lang in langs:
+            passed, lines = audit(lang, out_path)
+            if len(langs) > 1:
+                print('── %s（%s）' % (out_path, lang))
+            for line in lines:
+                print(line)
+            ok = ok and passed
     return 0 if ok else 1
 
 

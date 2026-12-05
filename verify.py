@@ -1,19 +1,20 @@
 """按顺序运行验证闸门；任一失败即停止。
 
 用法：
-    python verify.py                # 全量：构建中英两版 + 全部闸门（八道）
+    python verify.py                # 全量：构建三版 + 全部闸门（九道）
     python verify.py --no-build     # 跳过构建（产物已是最新时）
     python verify.py --quick        # 快速检查：中英内容 / HTML 与锚点 / 名称路标
 
 闸门序（与 README「验证」一节一致）：
-    1. build.py            中英内容校验 + 构建（内含 check.py / check_en.py）
-    2. check_validity.py   两版 HTML 闭合 + 重复 id + 页内锚点
-    3. audit_reflinks.py   中英名称路标无残留
+    1. build.py            中英内容校验 + 构建三版（内含 check.py / check_en.py）
+    2. check_validity.py   三版 HTML 闭合 + 重复 id + 页内锚点 + 本地资源
+    3. audit_reflinks.py   中英名称路标无残留（对照页两种各查一遍）
     4. smoke_test.py       中文版行为断言（Playwright）
     5. smoke_en.py         英文版行为断言与语言切换
-    6. audit_search.py     搜索过滤与页面结构
-    7. audit_layout.py --compare  排版审计（对基线，不刷新）
-    8. audit_wheel.py      边界翻页（滚轮 / 触屏）
+    6. smoke_both.py       对照页两行文字、循环切换、搜索与锚点
+    7. audit_search.py     搜索过滤与页面结构
+    8. audit_layout.py --compare  排版审计（对基线，不刷新）
+    9. audit_wheel.py      边界翻页（滚轮 / 触屏）
 
 退出码：全部通过 0，任一失败 = 该闸的退出码。
 """
@@ -59,16 +60,17 @@ def main():
         gates.append(('中文内容校验（跳过构建）', 'src/check.py'))
         gates.append(('英文内容校验（跳过构建）', 'src/check_en.py'))
     else:
-        gates.append(('构建中英两版 + 内容校验', 'build.py'))
+        gates.append(('构建三版 + 内容校验', 'build.py'))
     gates += [
-        ('两版 HTML 闭合 / 重复 id / 页内锚点', 'tools/check_validity.py',
-         'dist/index.html', 'dist/en/index.html'),
+        ('三版 HTML 闭合 / 重复 id / 锚点 / 本地资源', 'tools/check_validity.py',
+         'dist/index.html', 'dist/en/index.html', 'dist/zh-en/index.html'),
         ('中英名称路标审计', 'tools/audit_reflinks.py'),
     ]
     if '--quick' not in argv:
         gates += [
             ('中文行为断言', 'tools/smoke_test.py'),
             ('英文行为断言与语言切换', 'tools/smoke_en.py'),
+            ('中英对照页行为断言', 'tools/smoke_both.py'),
             ('搜索审计', 'tools/audit_search.py'),
             ('排版审计（对基线）', 'tools/audit_layout.py', '--compare'),
             ('边界翻页审计（滚轮 / 触屏）', 'tools/audit_wheel.py'),

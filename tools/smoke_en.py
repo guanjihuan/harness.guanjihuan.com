@@ -21,6 +21,8 @@ import serve
 
 FAILURES = []
 CHECKS = 0
+# 顶栏语言钮：英文页的下一档是中文
+ZH_LINK = '#langToggle'
 
 
 def check(name, ok, detail=''):
@@ -91,6 +93,7 @@ async def run(base):
         else:
             print('  · 英文计数单数形式：当前没有只有一张卡的组，无从检查')
 
+        # 一个语言钮循环切换：英文页的下一档是中文页
         toggle = await pg.evaluate("""() => {
           const a = document.getElementById('langToggle');
           return {text: a.textContent.trim(), href: a.getAttribute('href')};
@@ -113,12 +116,12 @@ async def run(base):
         await pg.fill('#searchInput', '')
         await pg.wait_for_timeout(350)
 
-        # 锚点跨语言保留：#d03 在两版都是同一张卡
+        # 锚点跨语言保留：#d03 在三版都是同一张卡
         await pg.evaluate("location.hash = '#d03'")
         await pg.wait_for_timeout(600)
-        href = await pg.get_attribute('#langToggle', 'href')
+        href = await pg.get_attribute(ZH_LINK, 'href')
         check('语言切换保留当前锚点', href == '../index.html#d03', href)
-        await pg.click('#langToggle')
+        await pg.click(ZH_LINK)
         await pg.wait_for_load_state('load')
         await pg.wait_for_timeout(600)
         check('切回中文并落在同一原则', pg.url.endswith('/index.html#d03'), pg.url)
@@ -128,10 +131,10 @@ async def run(base):
         # 只测锚点时，切换链接里漏掉 location.search 不会有任何一道闸变红。
         await pg.goto(base + '/en/index.html?view=all#d03', wait_until='load')
         await pg.wait_for_timeout(600)
-        href = await pg.get_attribute('#langToggle', 'href')
+        href = await pg.get_attribute(ZH_LINK, 'href')
         check('语言切换保留 ?view=all 与锚点',
               href == '../index.html?view=all#d03', href)
-        await pg.click('#langToggle')
+        await pg.click(ZH_LINK)
         await pg.wait_for_load_state('load')
         await pg.wait_for_timeout(600)
         visible = await pg.evaluate(
@@ -150,7 +153,7 @@ async def run(base):
               await visible_page(pg))
         paged_hash = await pg.evaluate('location.hash')
         check('翻页后 URL hash 已更新', paged_hash == '#pg-vol-dao', paged_hash)
-        await pg.click('#langToggle')
+        await pg.click(ZH_LINK)
         await pg.wait_for_load_state('load')
         await pg.wait_for_timeout(500)
         check('翻页后语言切换使用当前 hash',
@@ -173,7 +176,7 @@ async def run(base):
           sw: document.documentElement.scrollWidth, iw: window.innerWidth})""")
         check('1024px 无横向溢出', overflow['sw'] <= overflow['iw'] + 1, overflow)
 
-        # 390：语言钮仍在顶栏，抽屉里的同名链接 display:none，不能成为焦点目标
+        # 390：语言钮已移进抽屉；打开抽屉后焦点落在第一个可见链接上
         await pg.set_viewport_size({'width': 390, 'height': 844})
         await pg.goto(base + '/en/index.html#hero', wait_until='load')
         await pg.wait_for_timeout(300)
@@ -182,11 +185,11 @@ async def run(base):
         focused = await pg.evaluate("""() => {
           const a = document.activeElement;
           return {inSidebar: !!a.closest && !!a.closest('#sidebar'),
-                  drawerLink: a.classList && a.classList.contains('lang-drawer'),
+                  langLink: a.classList && a.classList.contains('lang-drawer'),
                   visible: !!(a.getClientRects && a.getClientRects().length)};
         }""")
         check('抽屉焦点进入可见导航', focused['inSidebar'] and focused['visible']
-              and not focused['drawerLink'], focused)
+              and focused['langLink'], focused)
         await pg.click('#menuBtn')
         await pg.wait_for_timeout(300)
 
@@ -207,6 +210,23 @@ async def run(base):
               mobile['top'] == 'none' and mobile['drawer'] == 'flex'
               and mobile['href'] == '../index.html#q05', mobile)
         check('375px 无横向溢出', mobile['sw'] <= mobile['iw'] + 1, mobile)
+
+        # 375：英文主名与副名 Agent Harness 都要显示全，不退回短名、
+        # 不截断；窄屏下主名折行、副名叠在下面。
+        en_title = await pg.evaluate("""() => {
+          const t1 = document.querySelector('.topbar .t1');
+          const t2 = document.querySelector('.topbar .t2');
+          return {t1: t1.textContent.trim(),
+                  t1shown: getComputedStyle(t1).display !== 'none',
+                  t2: t2.textContent.trim(),
+                  t2shown: getComputedStyle(t2).display !== 'none',
+                  truncated: t1.scrollWidth > t1.clientWidth + 1};
+        }""")
+        check('375px 完整英文主名与副名都显示',
+              en_title['t1'] == 'Principles and Practice of Agent Management'
+              and en_title['t1shown']
+              and en_title['t2'] == 'Agent Harness' and en_title['t2shown']
+              and not en_title['truncated'], en_title)
 
         check('无脚本错误', not errors, errors[:3])
         await pg.close()

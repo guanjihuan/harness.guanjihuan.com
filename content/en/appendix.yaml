@@ -369,7 +369,7 @@ terms:
   refs:
   - 'no': Goals 08
     href: '#d08'
-  desc: 'self-efficacy, a person''s belief about whether they can do something, proposed by Bandura. It
+  desc: 'Self-efficacy, a person''s belief about whether they can do something, proposed by Bandura. It
     has four sources: direct experience of having done it, vicarious experience of seeing others do it,
     verbal persuasion from others, and physiological and emotional states. In a situation you can control
     it can be raised. It correlates with performance: the evidence is stronger when different people
@@ -435,7 +435,7 @@ terms:
   refs:
   - 'no': Boundaries 09
     href: '#f09'
-  desc: sycophancy, the agent going along with the position already present in the conversation. The opinion
+  desc: Sycophancy, the agent going along with the position already present in the conversation. The opinion
     you state first easily becomes its default answer; when challenged, it may even give up an answer
     that was right. The countermeasures are putting the opposing case first and asking again independently.
 - id: term-fangshou
@@ -455,7 +455,7 @@ terms:
   - 'no': Methods 04
     href: '#s04'
   desc: When a single task is polished seriously, the first pass takes only a small share, and
-    most of the Tokens go to checking, optimizing, testing and tidying up. It is a reminder of where attention
+    most of the tokens go to checking, optimizing, testing and tidying up. It is a reminder of where attention
     should go, not an exact spending ratio.
 - id: term-holdout
   name: Holdout tasks
@@ -492,7 +492,7 @@ terms:
     handed tasks one at a time, for example “keep crashes at zero”. The final responsibility and acceptance
     still rest with the human.
 - id: term-harness
-  name: Agent harness
+  name: Agent Harness
   vol: qi
   refs:
   - 'no': Harness 01
@@ -507,7 +507,7 @@ terms:
   refs:
   - 'no': Harness 01
     href: '#q01'
-  desc: 'context engineering: treat the context window as a finite budget and decide what goes in, in
+  desc: 'Context engineering: treat the context window as a finite budget and decide what goes in, in
     what order, and when to compress or summarize. Its smallest version is [[The four elements of a prompt]].'
 - id: term-untrusted
   name: Untrusted input
@@ -818,7 +818,7 @@ prompts:
   - k: Goal
     v: Rewrite this passage as a draft in the specified style.
   - k: Boundaries
-    v: Keep it within 300 words; add no fact that the original does not have.
+    v: Keep it within 300 Chinese characters; add no fact that the original does not have.
   - k: Delivery format
     v: 3 versions to choose from, each with one sentence on what was changed.
   - k: Acceptance criteria
@@ -1108,7 +1108,7 @@ refs:
     from. The other piece, <i>Building effective agents</i> (2024-12-19), separates workflow from agent:
     a workflow follows preset code paths, while an agent lets the model decide the steps and the tool
     calls itself. The advice on choosing is to look for the simplest solution first and add complexity
-    only when it is really needed; The “Determinism first” and “A path for choosing tools” entries come from here.'
+    only when it is really needed; the “Determinism first” and “A path for choosing tools” entries come from here.'
   ru_html: <a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" target="_blank"
     rel="noopener">anthropic.com · Effective harnesses for long-running agents</a> · <a href="https://www.anthropic.com/research/building-effective-agents"
     target="_blank" rel="noopener">anthropic.com · Building effective agents</a>
@@ -1238,7 +1238,7 @@ refs:
     test first and then implement (TDD) → review → close out the branch, plus a systematic debugging module.
     The README stresses that these are mandatory procedures, not suggestions. It suits formal deliverables
     that need a complete process; a one-off small script has no use for it. The process adds steps, and
-    how many more Tokens it costs depends on the task.'
+    how many more tokens it costs depends on the task.'
   ru_html: <a href="https://github.com/obra/superpowers" target="_blank" rel="noopener">github.com/obra/superpowers</a>
     · <a href="https://claude.com/plugins/superpowers" target="_blank" rel="noopener">claude.com · official
     plugin marketplace listing</a>
@@ -1448,7 +1448,7 @@ refs:
   - Trends 02
   - Trends 03
   body_html: 'Stanford HAI, “AI Index 2025”: for a system that reaches GPT-3.5 level, on the report''s
-    input/output price-weighted basis, the inference cost per million Tokens fell from about $20 to $0.07
+    input/output price-weighted basis, the inference cost per million tokens fell from about $20 to $0.07
     between November 2022 and October 2024, about 1/286 of what it was; the report summarizes this as
     “a decline of more than 280-fold”. The capability threshold is MMLU≈64.8%. From the same report: hardware
     costs fall about 30% a year, and energy efficiency improves about 40% a year. “AI Index 2026” carries
@@ -1505,7 +1505,7 @@ refs:
     Baidu''s internal figures: daily active agents rose from 5,000 to 37,000, effective weekly tasks from
     84,000 to over 1 million, with 4,300 Workspaces built and more than 20,000 organizational Skills codified.
     The previous year''s phrasing (Baidu World 2025) was “AI-native organization”. Earlier, in 2025-04,
-    Microsoft''s Work Trend Index had already put forward the “<b>frontier firm</b> (Frontier Firm)” (a
+    Microsoft''s Work Trend Index had already put forward the “<b>Frontier Firm</b>” (a
     survey of 31,000 employees in 31 countries): humans and agents form mixed teams, an “agent boss” is
     appointed, and the Work Chart replaces the org chart. Baidu''s figures are self-reported by the vendor
     and have not been independently verified.'
@@ -1518,8 +1518,8 @@ refs:
   as_of: December 2026
 notes:
 - title: How “experience entries” are marked on this site
-  text: '[[Token allocation]], [[Six steps for a project]], [[Loosen first, tighten later]] and [[Verify
+  text: '[[Token allocation]], [[Six steps for a project]], [[Loosen first, tighten later]] and [[Acceptance
     first, then expand]] all come from the author''s own frontline research practice. The “Practice” blocks
     on the cards also hold operational suggestions and self-checks, so not everything in them is personal experience.
-    In [[Execution gets cheaper; judgment gets scarcer]] and [[The new makeup of research]], the parts
+    In [[Execution barriers fall; judgment gets scarcer]] and [[The new makeup of research]], the parts
     supported by external evidence are listed in Appendix D; the rest is personal observation.'

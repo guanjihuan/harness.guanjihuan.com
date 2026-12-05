@@ -12,26 +12,43 @@
 }
 .chain-note b{color:var(--ink-2)}
 
-/* ============ 回到顶部 ============ */
-.backtop{
+/* ============ 右下角 Dock：上一页 / 回到顶部 / 下一页 ============ */
+/* 三格竖排成一个 40px 宽的控件，常驻屏幕：翻页两格只在分页模式出现，
+   连续视图（搜索 / ?view=all）下只剩回顶一格。上下箭头与滚动方向一致——
+   页底续滚往下是下一页，往上是上一页。 */
+.dock{
   /* 88：压在遮罩（90）与翻页提示（89）之下。同为 90 时按文档顺序取后者，
      抽屉打开时这个按钮会画在遮罩上面——读者点的是「关抽屉」，结果页面
      还被滚回了顶部。 */
-  position:fixed;right:26px;bottom:26px;z-index:88;
-  width:40px;height:40px;border-radius:12px;
-  background:var(--card);border:1px solid var(--line);color:var(--ink-2);
-  display:grid;place-items:center;cursor:pointer;
+  position:fixed;right:4px;bottom:26px;z-index:88;
+  display:flex;flex-direction:column;
+  border-radius:12px;
+  background:var(--card);border:1px solid var(--line);
   box-shadow:var(--shadow-s);
-  opacity:0;pointer-events:none;transform:translateY(8px);
-  transition:opacity .2s,transform .2s,background .15s;
 }
-.backtop.show{opacity:1;pointer-events:auto;transform:none}
-.backtop:hover{background:var(--bg-soft);color:var(--accent)}
-.backtop svg{width:17px;height:17px}
-/* 分页模式：右下角常驻「←/→ 翻页」键提示（bottom:26px），
-   回顶按钮上移让位——页码栏删掉时这条规则被误删，按钮落回 26px
-   正好压在键提示上（截图实测）。两个都挂在 26px 线上，谁先出现谁被盖。 */
-body.paged .backtop{bottom:76px}
+.dock-btn{
+  width:38px;height:38px;padding:0;
+  display:grid;place-items:center;cursor:pointer;
+  background:none;border:0;color:var(--ink-2);
+  transition:background .15s,color .15s;
+}
+.dock-btn + .dock-btn{border-top:1px solid var(--line)}
+.dock-btn:hover{background:var(--bg-soft);color:var(--accent)}
+.dock-btn svg{width:17px;height:17px}
+/* 不可用的格子置灰：首页的上一页、末页的下一页，以及已经在页顶时的
+   回顶。位置不跳；disabled 的按钮不进 Tab 序，键盘用户不会停在一个
+   点不动的格子上。 */
+.dock-btn:disabled{cursor:default;color:var(--ink-3);opacity:.4}
+.dock-btn:disabled:hover{background:none;color:var(--ink-3)}
+/* 常驻的 Dock 不能压正文：桌面主栏右侧有 48px 内边距（≥2400 是 72px），
+   40px 宽的 Dock 贴到距屏幕右边 4px 就整个落在这条留白里——原先回顶按钮
+   距边 26px，横向要压进正文 18px，页底处正好盖住页脚右卡的卷名末字。
+   窄屏主栏内边距只有 20px，留白放不下 40px 的触控目标，Dock 仍会盖住
+   行尾一两个字（right:4px 比 26px 少遮一半）。
+   分页模式：桌面右下角常驻「←/→ 翻页」键提示（bottom:26px，与 Dock 同一
+   条右边线），Dock 上移让位。窄屏没有这条提示（pager.css 在 ≤1020px 隐藏），
+   Dock 留在 26px。 */
+@media (min-width:1021px){body.paged .dock{bottom:76px}}
 
 /* ============ 搜索无结果面板 ============ */
 .no-hit{
