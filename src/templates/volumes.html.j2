@@ -13,17 +13,17 @@
 {% endif %}
         </div>
       </div>
-      <div class="vol-q">第{{ v.cn }}问 · {{ v.q }}</div>
+      <div class="vol-q">{{ ui.question | replace('{cn}', v.cn) }} · {{ v.q }}</div>
     </div>
 {% if v.desc %}
     <p class="vol-desc">{{ v.desc | md }}</p>
 {% endif %}
 {% if v.logic_md %}
-    <div class="vol-logic"><span class="vl-tag">本卷逻辑</span><div class="vl-text">{{ v.logic_md | md }}</div></div>
+    <div class="vol-logic"><span class="vl-tag">{{ ui.vol_logic }}</span><div class="vl-text">{{ v.logic_md | md }}</div></div>
 {% endif %}
     </div>
 {% for g in v.groups %}
-    <div class="group-label" id="{{ g.id }}"><h3 class="gl-txt">{{ g.name }}</h3>{% if g.desc %}<span class="gl-desc">{{ g.desc | reflink }}</span>{% endif %}<span class="gl-n">{{ group_count[g.id] }} 条</span><span class="gl-line"></span></div>
+    <div class="group-label" id="{{ g.id }}"><h3 class="gl-txt">{{ g.name }}</h3>{% if g.desc %}<span class="gl-desc">{{ g.desc | reflink }}</span>{% endif %}<span class="gl-n">{{ group_count[g.id] }} {{ unit(group_count[g.id], 'unit_items') }}</span><span class="gl-line"></span></div>
 {% if g.banner_md %}
     <div class="banner">{{ g.banner_md | md }}</div>
 {% endif %}
@@ -32,14 +32,14 @@
 {% set p = by_id[pid] %}
       <div class="card" id="{{ p.id }}" style="--vc:var(--vol-{{ v.id }});--vcb:var(--volbg-{{ v.id }})">
         <div class="top">
-          <span class="no">{{ p.no }}{% if p.star %}<span class="star" title="全站核心边界" aria-label="全站核心边界">★</span>{% endif %}</span>
+          <span class="no">{{ p.no }}{% if p.star %}<span class="star" title="{{ ui.star }}" aria-label="{{ ui.star }}">★</span>{% endif %}</span>
           <div class="tt">
             <h4>{{ p.title }}</h4>
 {% if p.role_md %}
             <div class="role">{{ p.role_md | reflink }}</div>
 {% endif %}
           </div>
-          <button class="copy" title="复制本条链接" aria-label="复制「{{ p.no }} {{ p.title }}」的链接" data-copy="{{ p.id }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          <button class="copy" title="{{ ui.copy_link }}" aria-label="{{ ui.copy_link_aria | replace('{no}', p.no) | replace('{title}', p.title) }}" data-copy="{{ p.id }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         </div>
         <div class="parts">
 {% for b in p.head_blocks %}

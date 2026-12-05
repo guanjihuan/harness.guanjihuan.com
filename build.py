@@ -1,7 +1,12 @@
 """一键构建：校验内容，渲染页面，并更新 dist/ 发布目录。
 
-    python build.py            # 校验 + 构建
-    python build.py --no-check # 跳过内容校验
+    python build.py                 # 校验 + 构建中英两版
+    python build.py --no-check      # 跳过内容校验
+    python build.py --lang zh       # 只建一版（zh / en，也写成 --lang=en）
+
+中文版是 dist/index.html，英文版是 dist/en/index.html。中文内容校验不过
+就中止；英文版自身校验不过时跳过英文构建（保留上一版产物），最后以非零
+退出码收尾——中文版不受影响。英文版落后于中文版只提示，不拦构建。
 """
 import os
 import sys
@@ -13,20 +18,73 @@ from console import setup
 setup()
 
 import check
+import i18n
 import sitebuild
 
 
-def main():
-    if '--no-check' not in sys.argv:
-        print('── 校验内容层 ──────────────────────────────')
-        if check.main() != 0:
-            print('\n校验失败，构建中止')
-            return 1
-        print()
+def wanted_langs(argv):
+    for i, a in enumerate(argv):
+        if a.startswith('--lang='):
+            value = a.split('=', 1)[1]
+            if not value:
+                raise ValueError('--lang 后面要跟 zh 或 en')
+            return [value]
+        if a == '--lang':
+            if i + 1 >= len(argv) or argv[i + 1].startswith('-'):
+                raise ValueError('--lang 后面要跟 zh 或 en')
+            return [argv[i + 1]]
+    return list(i18n.LANGS)
 
-    print('── 构建 ────────────────────────────────────')
-    sitebuild.build()
-    return 0
+
+def main():
+    argv = sys.argv[1:]
+    try:
+        langs = wanted_langs(argv)
+    except ValueError as e:
+        print('参数错误：%s' % e)
+        return 2
+    for lang in langs:
+        if lang not in i18n.LANGS:
+            print('未知语言：%s（可用：%s）' % (lang, ' / '.join(i18n.LANGS)))
+            return 2
+    failed = []
+
+    if '--no-check' not in argv:
+        if 'zh' in langs:
+            print('── 校验内容层（中文）──────────────────────')
+            if check.main() != 0:
+                print('\n校验失败，构建中止')
+                return 1
+            print()
+        if 'en' in langs:
+            print('── 校验内容层（英文）──────────────────────')
+            try:
+                # 延迟导入：译名表若损坏，不能在启动时拖垮中文构建
+                import check_en
+                en_rc = check_en.main([])
+            except (Exception, SystemExit) as e:
+                # 英文稿正在翻译时，解析/结构异常不能拦住已经合格的中文版
+                print('英文版校验中止：%s' % e)
+                en_rc = 1
+            if en_rc != 0:
+                print('\n英文版校验失败：跳过英文构建，dist/en/ 保留上一版')
+                failed.append('en')
+            print()
+
+    if 'zh' in langs:
+        print('── 构建（中文）────────────────────────────')
+        sitebuild.build('zh')
+    if 'en' in langs and 'en' not in failed:
+        print('── 构建（英文）────────────────────────────')
+        try:
+            sitebuild.build('en')
+        except (Exception, SystemExit) as e:
+            # HTML 是整页渲染成功后才原子替换；这里失败不会留下半截英文页
+            print('\n英文构建失败：%s' % e)
+            print('dist/en/ 保留上一版；中文版已照常构建')
+            failed.append('en')
+
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':

@@ -25,11 +25,20 @@ function setDrawer(open,opts){
   setDrawerInert(open);
   if(menuBtn){
     menuBtn.setAttribute('aria-expanded',open?'true':'false');
-    menuBtn.setAttribute('aria-label',open?'关闭目录':'打开目录');
+    menuBtn.setAttribute('aria-label',open?t('menu_close'):t('menu_open'));
   }
   /* 打开时把焦点送进抽屉，关闭时归还给按钮——键盘用户不至于掉队 */
   if(open){
-    var first=sidebar.querySelector('a,button');
+    /* 语言入口在宽于 380px 时 display:none，但仍是 DOM 里的第一个链接。
+       getClientRects() 为空的元素不能 focus；找第一个真正可见的入口。 */
+    var candidates=sidebar.querySelectorAll('a[href],button');
+    var first=null;
+    for(var i=0;i<candidates.length;i++){
+      var el=candidates[i];
+      if(!el.disabled&&el.getAttribute('tabindex')!=='-1'&&el.getClientRects().length){
+        first=el;break;
+      }
+    }
     if(first)first.focus();
   }else if(!(opts&&opts.keepFocus)&&document.activeElement&&sidebar.contains(document.activeElement)){
     if(menuBtn)menuBtn.focus();

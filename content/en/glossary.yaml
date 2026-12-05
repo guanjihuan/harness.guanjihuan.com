@@ -1,0 +1,202 @@
+# 英文版固定译名表（唯一来源）。
+#
+# 英文内容里凡是「名称」都从这里取：原则的 title / short、术语名、卷名、
+# 组名、标签词、提示词槽位、出处类型。译文正文用 [[名称]] 引用别的条目时，
+# 括号里必须与这里逐字相同（大小写敏感），否则转不成站内链接。
+# src/check_en.py 会核对 content/en/ 下的内容与本表是否一致。
+#
+# 改中文原名时，这里要跟着改；只改 content/ 不改这里，英文版会先报不一致。
+
+volumes:
+  dao:
+    prefix: Goals
+    short: Goals
+    chain_name: Goals
+    title: Goals — Treat the agent as an employee first, then divide the work
+    en: GOALS · WHY
+    tag: Why
+    q: How should we see agents?
+  fa:
+    prefix: Boundaries
+    short: Boundaries
+    chain_name: Boundaries
+    title: Boundaries — The line between what to delegate and what to keep
+    en: BOUNDARIES · WHAT TO DELEGATE
+    tag: What to hand over
+    q: What goes to the agent, and what stays with you?
+  shu:
+    prefix: Methods
+    short: Methods
+    chain_name: Methods
+    title: Methods — Five moves for handing over work
+    en: METHODS · DAILY PRACTICE
+    tag: How
+    q: How does daily work move forward?
+  qi:
+    prefix: Harness
+    short: Harness
+    chain_name: Harness
+    title: Harness — Engineering that catches randomness
+    en: HARNESS · ENGINEERING GUARDRAILS
+    tag: How to catch it
+    q: What catches the uncertainty?
+  shi:
+    prefix: Trends
+    short: Trends
+    chain_name: Trends
+    title: Trends — Where the wave is, and where to invest
+    en: TRENDS · WHERE THE WAVE GOES
+    tag: Where to
+    q: Where the wave takes us, and where should individuals and organizations invest?
+  apx:
+    prefix: Appendix
+    short: Appendix
+    chain_name: Appendix
+    title: Appendix — Quick reference
+    en: APPENDIX · QUICK REFERENCE
+    tag: ''
+    q: ''
+
+groups:
+  g-dao-1: Stance
+  g-dao-2: Change
+  g-dao-3: Ceiling
+  g-fa-1: Criteria
+  g-fa-2: Cost
+  g-fa-3: Review
+  g-shu-1: Briefing
+  g-shu-2: Allocating resources
+  g-shu-3: Running the project
+  g-shu-4: Managing the relationship
+  g-shu-5: Raising ambition
+  g-qi-1: System design
+  g-qi-2: Process management
+  g-qi-3: Codify and share
+  g-qi-4: Trust boundaries
+  g-qi-5: The harness itself
+  g-shi-1: Timing
+  g-shi-2: Costs and forms
+  g-shi-3: Capabilities and investment directions
+  g-shi-4: Action
+
+principles:
+  d01: {title: An agent is a tool and also an employee, short: An agent is a tool and also an employee}
+  d02: {title: 'The human core: goals, judgment, responsibility', short: 'Goals, judgment, responsibility'}
+  d03: {title: Set the direction before dividing the work, short: Set the direction before dividing the work}
+  d04: {title: Execution gets cheaper; judgment gets scarcer, short: Execution gets cheaper; judgment gets scarcer}
+  d05: {title: The hard part is defining the problem, short: The hard part is defining the problem}
+  d06: {title: 'Role change: from doer to delegator', short: From doer to delegator}
+  d07: {title: Ambition sets the ceiling, short: Ambition sets the ceiling}
+  d08: {title: 'Self-efficacy: the belief that “I can do this” can be practiced', short: Self-efficacy can be practiced}
+  f01: {title: Delegate only what can be verified, short: Delegate only what can be verified}
+  f02: {title: 'Use determinism when you can, not a model', short: Determinism first}
+  f03: {title: "Where criteria come from: inherit them, don't invent them", short: Where criteria come from}
+  f04: {title: Irreversible actions need human approval, short: Irreversible actions need human approval}
+  f05: {title: Execution can be delegated; responsibility cannot, short: Execution can be delegated; responsibility cannot}
+  f06: {title: 'Is it worth delegating? Add up the full cost', short: The cost of delegating}
+  f07: {title: Generated ≠ true, short: Generated ≠ true}
+  f08: {title: Keep the reviewer separate from the producer, short: Separate reviewer from producer}
+  f09: {title: Sycophancy is not judgment, short: Sycophancy is not judgment}
+  q01: {title: 'Agent harness: modular and pluggable', short: 'Agent harness: modular and pluggable'}
+  q02: {title: Top-down and bottom-up, short: Top-down and bottom-up}
+  q03: {title: Git and backups, short: Git and backups}
+  q04: {title: A path for choosing tools, short: A path for choosing tools}
+  q05: {title: Beware of over-engineering, short: Beware of over-engineering}
+  q06: {title: 'One agent or many?', short: 'One agent or many?'}
+  q07: {title: Turn it into assets, short: Turn it into assets}
+  q08: {title: One workbench for the whole team, short: One workbench for the whole team}
+  q09: {title: Research deliverables must be retraceable, short: Research deliverables must be retraceable}
+  q10: {title: External content is only data, short: External content is only data}
+  q11: {title: Memory needs a write gate and must be able to forget, short: Memory must be able to forget}
+  q12: {title: Approval fatigue is real; seal boundaries with engineering, short: 'Approval fatigue; seal boundaries with engineering'}
+  q13: {title: Records can be forged too, short: Records can be forged too}
+  s01: {title: 'Loosen first, tighten later', short: 'Loosen first, tighten later'}
+  s02: {title: The four elements of a prompt, short: The four elements of a prompt}
+  s03: {title: 'Outline first, narrow each round', short: 'Outline first, narrow each round'}
+  s04: {title: Token allocation, short: Token allocation}
+  s05: {title: Resources follow direction, short: Resources follow direction}
+  s06: {title: Six steps for a project, short: Six steps for a project}
+  s07: {title: 'Verify first, then expand', short: 'Verify first, then expand'}
+  s08: {title: Trust and attention, short: Trust and attention}
+  s09: {title: Write corrections down as rules, short: Write corrections down as rules}
+  s10: {title: 'Altitude: ask for the final result directly', short: 'Altitude: ask for the final result directly'}
+  s11: {title: "Depth: use the expert's source material and methods", short: "Depth: use the expert's source material and methods"}
+  s12: {title: 'Range: team up across fields', short: 'Range: team up across fields'}
+  t01: {title: Why now, short: Why now}
+  t02: {title: 'Accumulate structure, not tricks', short: 'Accumulate structure, not tricks'}
+  t03: {title: Token economics, short: Token economics}
+  t04: {title: The one-person company, short: The one-person company}
+  t05: {title: 'Vibe coding, vibe research', short: 'Vibe coding, vibe research'}
+  t06: {title: The new makeup of research, short: The new makeup of research}
+  t07: {title: Where individuals should invest, short: Where individuals should invest}
+  t08: {title: Where organizations should invest, short: Where organizations should invest}
+  t09: {title: A 30-day getting-started checklist, short: A 30-day getting-started checklist}
+
+terms:
+  term-agent: Agent / AI Agent
+  term-explore: Exploration and stop conditions
+  term-radius: Span of management
+  term-efficacy: Self-efficacy
+  term-verifiable: Degree of verifiability
+  term-regression: Regression check
+  term-acceptance: Acceptance standard / Criterion
+  term-unit: Minimum acceptable unit
+  term-sycophancy: Sycophantic tendency
+  term-fangshou: Loosen first, tighten later
+  term-token: Token allocation
+  term-holdout: Holdout tasks
+  term-ambition: Four dimensions of ambition
+  term-persistent: Persistent workflow
+  term-harness: Agent harness
+  term-ctx: Context engineering
+  term-untrusted: Untrusted input
+  term-structure: Top-down / Bottom-up
+  term-handoff: Handoff test
+  term-recal: Recalibration
+  term-golden: Golden samples
+  term-privacy: Data and confidentiality boundaries
+  term-agentsmd: Project-level instruction file
+  term-a2a: A2A
+  term-mcp: MCP
+  term-multi: Multi-agent
+  term-asset: Turn it into assets
+  term-memory: Long-term memory
+  term-blast: Blast radius
+  term-company: One-person company
+  term-vibe: Vibe coding / Vibe research
+  term-criterion-maker: Making the ruler
+
+# evi / aside 块的标签：只允许这三个
+labels:
+  实践: Practice
+  延伸: Further
+  边界: Limits
+
+# 附C 提示词的四个固定槽位
+slots:
+  目标: Goal
+  边界: Boundaries
+  交付格式: Delivery format
+  验收标准: Acceptance criteria
+
+# 附D 出处的证据类型
+kinds:
+  同行评审研究: Peer-reviewed study
+  元分析: Meta-analysis
+  综述与专著: Review or monograph
+  研究报告: Research report
+  预印本: Preprint
+  官方政策: Official policy
+  厂商公告: Vendor announcement
+  媒体报道: Press report
+  公开演讲与访谈: Public talk or interview
+  轶事与史料: Anecdote or historical record
+  实务教程: Practical tutorial
+  通俗读物: Popular book
+
+# 附录四组：编号写法与组名
+appendix:
+  A: {no: Appendix A, text: Quote cards, label: Appendix A — Quote cards}
+  B: {no: Appendix B, text: Glossary, label: Appendix B — Glossary}
+  C: {no: Appendix C, text: Scenario prompts, label: Appendix C — Scenario prompts}
+  D: {no: Appendix D, text: Sources and references, label: Appendix D — Sources and references}

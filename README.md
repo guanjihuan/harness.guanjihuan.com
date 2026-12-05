@@ -4,6 +4,8 @@
 
 五卷原则：目标 · 边界 · 方法 · 兜底 · 趋势。全站 7 页，支持分页、连续阅读、打印和锚点深链。
 
+中文版是默认版本；右上角 `EN` 进入英文版，英文页右上角 `中文` 切回。切换时保留当前锚点与 `?view=all`，两版的原则 id、分组 id 和附录锚点相同。
+
 ## 快速开始
 
 需要 Python 3.10+。
@@ -14,21 +16,24 @@ python -m playwright install chromium  # 全量浏览器验证需要
 python build.py
 ```
 
-`dist/index.html` 是唯一页面产物，CSS/JS 全部内联；`dist/` 同时包含 `icon.jpg` 和 `og.png`。本地预览、验证和发布都以它为站点根，**发布时上传整个 `dist/`**，只传 HTML 会缺图标和分享图。
+`dist/index.html` 是中文页，`dist/en/index.html` 是英文页；两页的 CSS/JS 全部内联。`dist/` 包含两版共用的 `icon.jpg`、中文分享图 `og.png`，`dist/en/og.png` 是英文分享图。本地预览、验证和发布都以它为站点根，**发布时上传整个 `dist/`**，只传 HTML 会缺图标、分享图和英文页。
 
-需要重建时运行 `python build.py`。原则与附录条数、页序和统计由内容派生，不要手写。设计演进大事记与跨轮教训见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
+`python build.py` 默认校验并构建两版；只建一版用 `python build.py --lang zh` 或 `--lang en`。英文内容校验不过时，中文页仍会更新，英文页保留上一份产物，构建最后返回非零退出码。原则与附录条数、页序和统计由内容派生，不要手写。设计演进大事记与跨轮教训见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
 
 ## 目录
 
 ```text
-content/          内容：原则、卷定义、附录和站点元信息
+content/          中文内容：原则、卷定义、附录和站点元信息
   principles/     每条原则一个 Markdown 文件（d01.md … t09.md）
   volumes.yaml    五卷与附录：序号、卷问、描述、分组
   appendix.yaml   附录：金句 / 术语 / 提示词 / 依据
   site.yaml       首屏、五卷地图、公理与读法
-src/              代码：样式、脚本、模板、内容加载与构建
+  ui.yaml         两版界面文案（顶栏、按钮、提示、页脚）
+  en/             英文版镜像：principles/、volumes.yaml、appendix.yaml、site.yaml
+    glossary.yaml 固定译名：卷名、组名、原则名、术语名、标签与槽位
+src/              代码：样式、脚本、模板、内容加载与双语构建
   assets/         icon.jpg 标签图标；og.png 社交分享图
-tools/            验证工具与走查探针
+tools/            验证工具、翻译辅助与走查探针
 verify.py         一键串联全部验证
 dist/             构建、预览和发布目录
 docs/             改动史与开发约定
@@ -40,22 +45,23 @@ shots/            截图和审计输出；排版基线 JSON 入库
 ## 验证
 
 ```bash
-python verify.py               # 构建并依次跑完七道闸，任一失败即停
-python verify.py --quick       # 只跑内容校验、HTML/锚点、名称路标三闸
+python verify.py               # 构建并依次跑完八道闸，任一失败即停
+python verify.py --quick       # 中英内容、两版 HTML/锚点、中文名称路标
 python verify.py --no-build    # 产物已是最新时跳过构建
 ```
 
-七道闸也可单独运行：
+八道闸也可单独运行：
 
 | # | 命令 | 检查内容 |
 |---|---|---|
-| ① | `python build.py` | 构建 + 内容校验；只校验内容可跑 `python src/check.py` |
-| ② | `python tools/check_validity.py` | HTML 闭合、重复 id 与失效页内锚点 |
-| ③ | `python tools/audit_reflinks.py` | 已登记名称不得残留为不可点文本 |
-| ④ | `python tools/smoke_test.py` | 搜索、复制、主题、锚点、分页等行为 |
-| ⑤ | `python tools/audit_search.py` | 搜索过滤与页面结构 |
-| ⑥ | `python tools/audit_layout.py --compare` | 排版审计，对照基线且不刷新 |
-| ⑦ | `python tools/audit_wheel.py` | 滚轮和触屏的页边界翻页 |
+| ① | `python build.py` | 中英两版内容校验与构建；只校验中文跑 `python src/check.py`，只校验英文跑 `python src/check_en.py` |
+| ② | `python tools/check_validity.py dist/index.html dist/en/index.html` | 两版 HTML 闭合、重复 id 与失效页内锚点 |
+| ③ | `python tools/audit_reflinks.py` | 中文已登记名称不得残留为不可点文本 |
+| ④ | `python tools/smoke_test.py` | 中文搜索、复制、主题、锚点、分页等行为 |
+| ⑤ | `python tools/smoke_en.py` | 英文搜索、翻页、语言切换、锚点延续与窄屏入口 |
+| ⑥ | `python tools/audit_search.py` | 搜索过滤与页面结构 |
+| ⑦ | `python tools/audit_layout.py --compare` | 排版审计，对照基线且不刷新 |
+| ⑧ | `python tools/audit_wheel.py` | 滚轮和触屏的页边界翻页 |
 
 走查探针、`check.py` 的完整职责和排版基线说明见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 
@@ -95,7 +101,7 @@ group: g-dao-1
 - **单一来源**：卷标题、总表和侧栏都由 `volumes.yaml` 派生；五卷 `ord` 必须为 1–5 连续整数。
 - **主张与出处分开**：卡片只放主张，外部依据放附D。双向挂靠必须闭合，「挂了但卡不认」和「卡认了但没挂」都会导致构建失败。
 - **术语必须能在正文找到**：附B 术语名要在正文出现，否则速查链接会成为死路。
-- **`og.png` 需手工核对**：`src/assets/og.png` 会复制进 `dist/`，但条数、卷名和首屏主张不会自动更新；增删原则、改卷名或首屏主张后要检查。
+- **分享图需手工核对**：中文 `src/assets/og.png` 的条数、卷名和首屏主张不会自动更新；增删原则、改卷名或首屏主张后要检查。英文图在同样情况下运行 `python tools/make_og_en.py` 重新生成，再构建。
 
 ### 新增一条原则
 
@@ -103,5 +109,21 @@ group: g-dao-1
 2. 在 `content/volumes.yaml` 把它加入某组，组内顺序与编号升序一致。
 3. 在 `content/appendix.yaml` 的附A 补一张金句卡，`refs` 指向新编号；附A 与原则一一对应。
 4. 若引用外部依据，在附D 补出处，把编号写入其 `tags`，并在卡片正文写「依据见附D」。
+5. 在 `content/en/glossary.yaml` 登记英文 `title` / `short`，并翻译 `content/en/principles/<id>.md`；否则英文构建会跳过该版并提示缺卡。
+
+### 维护英文版
+
+中文内容是底稿，英文镜像保持相同的 id、块序、结构化条目数、`refs` / `tags` 和附录锚点。英文编号写 `Goals 01`、`Boundaries 02`、`Methods 03`、`Harness 04`、`Trends 05`；术语、卷名、组名、原则名、块标签、提示词槽位与出处类型以 `content/en/glossary.yaml` 为准。
+
+英文正文里的名称路标写成 `[[英文名称]]`，名称必须与译名表逐字相同；附录组写 `Appendix D`。普通引号用 “…”，不要把未登记的名称放进 `[[ ]]`。`summary`、`role_md` 和各块字段都要翻译，不能只译标题。
+
+```bash
+python tools/en_helper.py brief d01 f01   # 查看固定译名、必现术语、附录提及与路标
+python src/check_en.py d01 f01            # 只检查正在翻译的卡
+python src/check_en.py                    # 全量检查，并列出落后于中文的结构
+python src/check_en.py --strict           # 差异也按失败处理
+```
+
+`check_en.py` 的 `×` 是英文版自身的错误；`·` 是与中文版的差异提示。中文新增分组、调整块序或增删出处后，按提示同步英文即可。界面上的按钮、提示语和页脚文字在 `content/ui.yaml`，不要写进模板或脚本。英文页的排版差异集中在 `src/styles/i18n.css`，包括拉丁字体、较长的计数单位、五词标题和窄屏语言入口。
 
 样式、模板、主题和排版的实现注意事项见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。

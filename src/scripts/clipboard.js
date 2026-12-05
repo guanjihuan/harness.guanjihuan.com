@@ -32,11 +32,11 @@ function copyCard(btn){
   var noText=no?no.textContent.replace(/★/g,'').trim():'';
   var titleText=title?title.textContent.trim():'';
   var link=location.href.split('#')[0]+'#'+id;
-  var text='【'+noText+'】'+titleText+' · '+link;
+  var text=t('copy_card_fmt',{no:noText,title:titleText,link:link});
   /* 先toast成功再等复制完成是不诚实的：真失败了用户手里什么都没有。
      等 writeClip 的 promise 落定（含 fallback 的结果）再报状态。 */
   writeClip(text).then(function(ok){
-    toast(ok===false?'复制失败，请手动复制':'链接已复制 · '+noText);
+    toast(ok===false?t('copy_failed'):t('copy_link_ok',{no:noText}));
     /* 图标短促变色，与金句卡、场景提示词卡同一套反馈。
        卡片复制钮默认 opacity:0（只在悬停时显形），.done 会把它点着——
        复制之后指针已经移开，没有这一下就没有任何就地反馈。 */
@@ -55,11 +55,11 @@ document.querySelectorAll('.pl-item').forEach(function(item){
     item.querySelectorAll('.pr').forEach(function(r){
       var k=r.querySelector('.pk').textContent.trim();
       var v=r.querySelector('.pv').textContent.trim();
-      if(k&&v)lines.push(k+'：'+v);
+      if(k&&v)lines.push(k+t('prompt_kv_sep')+v);
     });
     var scene=item.querySelector('.sc').textContent.trim();
     writeClip(scene+'\n'+lines.join('\n')).then(function(ok){
-      toast(ok===false?'复制失败，请手动复制':'提示词已复制 · '+scene);
+      toast(ok===false?t('copy_failed'):t('copy_prompt_ok',{scene:scene}));
       if(ok!==false)flashCopied(item.querySelector('.pl-act'));
     });
   };
@@ -77,7 +77,7 @@ document.querySelectorAll('.qcard').forEach(function(card){
   var act=function(){
     var text=card.querySelector('.qt').textContent.trim();
     writeClip(text).then(function(ok){
-      toast(ok===false?'复制失败，请手动复制':'金句已复制');
+      toast(ok===false?t('copy_failed'):t('copy_quote_ok'));
       if(ok!==false)flashCopied(card.querySelector('.act'));
     });
   };

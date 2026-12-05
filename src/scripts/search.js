@@ -12,7 +12,7 @@ var navList=[];
 var navCur=-1;
 
 /* 窄屏放不下长占位文字，显示成半截；按视口宽度换成短的 */
-var PH_LONG='搜索原则、术语、金句…', PH_SHORT='搜索…';
+var PH_LONG=t('search_placeholder'), PH_SHORT=t('search_placeholder_short');
 function syncPlaceholder(){
   if(!searchInput)return;
   searchInput.placeholder=window.innerWidth<=640?PH_SHORT:PH_LONG;
@@ -244,10 +244,10 @@ function updatePill(){
   if(!sRes)return;
   var n=navList.length;
   if(!n){sRes.innerHTML='';sRes.classList.remove('show');return}
-  var pos=(navCur>=0)?(navCur+1)+' / '+n:n+' 项';
-  sRes.innerHTML='<button class="sp" type="button" title="上一个（Shift+Enter 或 ↑）" aria-label="上一个命中">↑</button>'
+  var pos=(navCur>=0)?(navCur+1)+' / '+n:t(n===1?'hits_one':'hits',{n:n});
+  sRes.innerHTML='<button class="sp" type="button" title="'+t('hit_prev')+'" aria-label="'+t('hit_prev_label')+'">↑</button>'
     +'<span class="sc">'+pos+'</span>'
-    +'<button class="sn" type="button" title="下一个（Enter 或 ↓）" aria-label="下一个命中">↓</button>';
+    +'<button class="sn" type="button" title="'+t('hit_next')+'" aria-label="'+t('hit_next_label')+'">↓</button>';
   sRes.classList.add('show');
 }
 
@@ -589,7 +589,7 @@ function doSearch(q){
   }else{
     navList=[];
     updatePill();
-    sRes.innerHTML='没有匹配的内容';
+    sRes.innerHTML=t('no_hit_title');
     sRes.classList.add('show');
   }
 }

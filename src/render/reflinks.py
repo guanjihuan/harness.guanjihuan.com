@@ -33,22 +33,74 @@ refs.py 的 strip_refs 负责括号内的作者索引（剥掉）；散在散文
 「高度」「现成」「实践」这类普通引文不会误成链。原则与术语同名时原则
 优先，因为术语页本身已有编号回链，正文名称指向完整的论证卡更有用。
 """
+import html as html_lib
 import re
+
+# 数字后面不能再跟数字：「方法01，2026 年」里的「20」不是连写的一段
+NUM = r'\d{1,2}(?!\d)'
+
+
+class Patterns:
+    """一种语言的引用形状：编号前缀、连写分隔符、附录组、名称路标。
+
+    中文：编号「目标01」、附录组「附D」、名称路标「名称」。
+    英文：编号「Goals 01」、附录组「Appendix D」、名称路标 [[Name]]。
+    两种语言各建一份；转链（make_linker）按语言取用。
+    """
+
+    def __init__(self, vol, sep, apx, name, quick, bare_name, space=False):
+        self.vol = vol
+        self.sep = sep
+        # 编号的前缀与数字之间是否允许空格：英文「Goals 01」有，中文「目标01」没有。
+        # 中文不加——check.py 的连写校验共用这份形状，带空格会被认成连写而误报。
+        self.gap = r'\s*' if space else ''
+        # 连写的后续段形状：分隔符 + 可省的前缀 + 数字
+        self.series_tail = r'(?:%s%s?%s)+' % (sep, vol, NUM)
+        self.full_re = re.compile(r'%s%s%s' % (vol, self.gap, NUM))
+        self.series_re = re.compile(r'(%s%s%s)(%s)' % (vol, self.gap, NUM, self.series_tail))
+        self.seg_re = re.compile(r'%s(%s?%s)' % (sep, vol, NUM))
+        self.apx_re = re.compile(apx)
+        self.name_re = re.compile(name)
+        # 整段里有没有需要处理的东西（都没有就原样返回）
+        self.quick_re = re.compile(quick)
+        # 名称路标转链后显示什么：中文保留「」，英文只留名称本身
+        self.bare_name = bare_name
+
+    def prefix_of(self, head):
+        """连写首段的卷前缀（「方法09、10」里的「方法」）。"""
+        m = re.match(self.vol, head)
+        return m.group(0) if m else head
+
 
 # 编号的「段」：完整（目标01）与省略前缀（10、11 / –04 / /02/03）
 VOL = r'(?:目标|边界|方法|兜底|趋势)'
-# 数字后面不能再跟数字：「方法01，2026 年」里的「20」不是连写的一段
-NUM = r'\d{1,2}(?!\d)'
 # 连写的分隔符（捕获分隔符本身，展开时原样留在链接外）与后续段形状。
 # 转链（本文件）与内容校验（check.py 20 段）共用这一份：校验认得的写法
 # 必须正好是转链会展开的写法。两处原先各写各的，集合互不相同——
 # 「方法09、10、11」校验只认首段，「方法09至11」转链根本不认；删掉中间
 # 那条之后，转链整体放弃（读者拿到一段死文本），校验却放行。
-_SEP = r'\s*([、，,–\-—~至/／+＋])\s*'
-SERIES_TAIL = r'(?:%s%s?%s)+' % (_SEP, VOL, NUM)
-FULL_RE = re.compile(r'%s\s?%s' % (VOL, NUM))
-SERIES_RE = re.compile(r'(%s%s)(%s)' % (VOL, NUM, SERIES_TAIL))
-_SEG_RE = re.compile(r'%s(%s?%s)' % (_SEP, VOL, NUM))
+# 整个分隔符（含两侧空白）作为第 1 组：英文逗号后的空格必须留着，
+# 否则「Methods 07, 08」转链后会变成「Methods 07,Methods 08」。
+_SEP = r'(\s*[、，,–\-—~至/／+＋]\s*)'
+# 「附A」到「附D」——附后紧跟单个字母即算附录组引用。
+# 「附录」二字不匹配（录 不是 A–D）；「附件」「附表」也不匹配。
+_APX_RE = re.compile(r'附([ABCD])')
+_QUOTED_NAME_RE = re.compile(r'「([^「」\n]{1,60})」')
+
+ZH_PAT = Patterns(VOL, _SEP, r'附([ABCD])', r'「([^「」\n]{1,60})」',
+                  r'[目标边界方法兜底趋势]\s?\d|附[ABCD]|「', False)
+EN_PAT = Patterns(r'(?:Goals|Boundaries|Methods|Harness|Trends)',
+                  r'(\s*[,–\-—~/+]\s*)', r'\bAppendix\s+([ABCD])\b',
+                  r'\[\[([^\[\]\n]{1,80})\]\]',
+                  r'(?:Goals|Boundaries|Methods|Harness|Trends)\s*\d|Appendix\s+[ABCD]|\[\[',
+                  True, space=True)
+PATTERNS = {'zh': ZH_PAT, 'en': EN_PAT}
+
+# 模块级的名字保持中文那一份：check.py 按它们校验中文正文
+SERIES_TAIL = ZH_PAT.series_tail
+FULL_RE = ZH_PAT.full_re
+SERIES_RE = ZH_PAT.series_re
+_SEG_RE = ZH_PAT.seg_re
 
 # 附录组 → 附录页内的小节锚点（与 site.yaml 的 appendix.groups 同源）
 APX_ANCHORS = {
@@ -57,14 +109,9 @@ APX_ANCHORS = {
     'C': 'apx-prompt',   # 场景提示词
     'D': 'apx-src',      # 依据与出处
 }
-# 「附A」到「附D」——附后紧跟单个字母即算附录组引用。
-# 「附录」二字不匹配（录 不是 A–D）；「附件」「附表」也不匹配。
-_APX_RE = re.compile(r'附([ABCD])')
 
 # 与 <a> 无关的分段：偶数段是链接外文本，奇数段是完整 <a>…</a>
 _A_SPLIT = re.compile(r'(<a\b[^>]*>.*?</a>)', re.S)
-
-_QUOTED_NAME_RE = re.compile(r'「([^「」\n]{1,60})」')
 
 
 def build_name_index(principles, terms=()):
@@ -99,16 +146,24 @@ def build_name_index(principles, terms=()):
     return index, conflicts
 
 
-def make_linker(no2id, name2id=None):
+def make_linker(no2id, name2id=None, pat=None):
     """造一个 html → html 的链接函数；no2id 是「目标01 → d01」映射。
 
     name2id 是「原则名 / 术语名 → id」映射（第三十三轮新增）：正文里的
     编号已改写成名称，名称同样要能点。缺省为 None 时只认编号。
+    pat 是语言形状（Patterns），缺省为中文。
     """
+    pat = pat or ZH_PAT
+
+    compact_no2id = {re.sub(r'\s+', '', k): v for k, v in no2id.items()}
+
+    def lookup(no):
+        # 前缀与数字之间允许空格（含全角空格）：输入和键都压缩空白后再查，
+        # 否则英文映射里的「Methods 07」遇到 Methods07 仍会失配。
+        return no2id.get(no) or compact_no2id.get(re.sub(r'\s+', '', no))
+
     def link_full(m):
-        # 前缀与数字之间允许一个空格（含全角空格）：查表前一律去掉，
-        # 只去半角空格的话「方法　09」会查不到，链接静默丢失。
-        href = no2id.get(re.sub(r'\s+', '', m.group(0)))
+        href = lookup(m.group(0))
         if not href:
             return m.group(0)
         return '<a class="ref-link" href="#%s">%s</a>' % (href, m.group(0))
@@ -127,8 +182,10 @@ def make_linker(no2id, name2id=None):
 
     def expand_series(m):
         head, rest = m.group(1), m.group(2)
-        prefix = head[:2]
-        head_id = no2id.get(head)
+        prefix = pat.prefix_of(head)
+        # 首段的前缀与数字之间有空白时（英文「Methods 09」），后续段沿用同样的空白
+        gap = re.match(r'\s*', head[len(prefix):]).group(0)
+        head_id = lookup(head)
         if not head_id:
             return m.group(0)
         # 头一段 + 后续各段（分隔符 + 补全前缀的编号），各自成链；
@@ -136,10 +193,10 @@ def make_linker(no2id, name2id=None):
         # 点的是编号本身，分隔符是排版不是路标。后续段自带前缀时
         # （「方法09、边界02」）用它的前缀，不套首段的。
         out = ['<a class="ref-link" href="#%s">%s</a>' % (head_id, head)]
-        for seg in _SEG_RE.finditer(rest):
+        for seg in pat.seg_re.finditer(rest):
             sep, num = seg.group(1), seg.group(2)
-            full = num if not num[0].isdigit() else prefix + num
-            href = no2id.get(full)
+            full = num if not num[0].isdigit() else prefix + gap + num
+            href = lookup(full)
             if not href:
                 return m.group(0)   # 展开出一号不存在就整体放弃，宁缺毋错
             out.append('%s<a class="ref-link" href="#%s">%s</a>'
@@ -152,8 +209,8 @@ def make_linker(no2id, name2id=None):
         # 快速判定：这段里有没有需要处理的东西。名称路标也算——
         # 正文改写成名称之后，一段里往往只有「见『某某』」而没有编号，
         # 早退条件若只看编号与附组，名称路标就永远轮不到被处理。
-        # 编号与前缀之间允许一个空格（「目标 01」），与 FULL_RE 同一形状。
-        if not re.search(r'[目标边界方法兜底趋势]\s?\d|附[ABCD]|「', html):
+        # 编号与前缀之间允许一个空格（「目标 01」），与 full_re 同一形状。
+        if not pat.quick_re.search(html):
             return html
         out = []
         PLACE = '\x01{}\x02'
@@ -163,11 +220,11 @@ def make_linker(no2id, name2id=None):
                 out.append(seg)
                 continue
             stash.clear()           # 每段独立，占位符不跨段
-            seg = SERIES_RE.sub(lambda m: stash.append(
+            seg = pat.series_re.sub(lambda m: stash.append(
                 expand_series(m)) or PLACE.format(len(stash) - 1), seg)
-            seg = FULL_RE.sub(link_full, seg)
-            seg = _APX_RE.sub(link_apx, seg)
-            seg = _link_names(seg, name2id)
+            seg = pat.full_re.sub(link_full, seg)
+            seg = pat.apx_re.sub(link_apx, seg)
+            seg = _link_names(seg, name2id, pat)
             seg = re.sub(r'\x01(\d+)\x02', lambda m: stash[int(m.group(1))], seg)
             out.append(seg)
         return ''.join(out)
@@ -175,23 +232,28 @@ def make_linker(no2id, name2id=None):
     return linker
 
 
-def _link_names(html, name2id):
+def _link_names(html, name2id, pat=None):
     """把引号内的完整登记名替换成链接，其余字符一律原样保留。
 
     不做指针词或并列结构的特殊解析：逐个点替换天然覆盖
     「由『甲』推出」「『甲』与『乙』」「甲篇『乙』」等所有句式，
     也不会在拼接时丢掉连接词、卷名或标点。
     """
-    if not html or not name2id or '「' not in html:
+    pat = pat or ZH_PAT
+    if not html or not name2id or not pat.name_re.search(html):
         return html
 
     def repl(m):
-        href = name2id.get(m.group(1))
+        key = m.group(1)
+        # reflink 过滤器先转义再转链：名称里的 ' 和 & 已变成实体，
+        # 查表前还原；链接文字仍用转义后的 key，避免重新引入特殊字符。
+        href = name2id.get(key) or name2id.get(html_lib.unescape(key))
         if not href:
             return m.group(0)
-        return '<a class="ref-link" href="#%s">%s</a>' % (href, m.group(0))
+        label = key if pat.bare_name else m.group(0)
+        return '<a class="ref-link" href="#%s">%s</a>' % (href, label)
 
-    return _QUOTED_NAME_RE.sub(repl, html)
+    return pat.name_re.sub(repl, html)
 
 
 # 构建/校验共用的单例：content 层的编号集合固定，启动时装一次。
@@ -202,17 +264,19 @@ _name2id = {}
 _linker = make_linker(_no2id, _name2id)
 
 
-def init_refs(no2id, name2id=None):
+def init_refs(no2id, name2id=None, lang='zh'):
     """装入编号映射（build 与测试的入口）。
 
     name2id 是「原则名 / 术语名 → id」映射（第三十三轮新增），缺省则只认编号。
+    lang 决定认哪种形状的引用（中文「目标01」「附D」「「名称」」，
+    英文「Goals 01」「Appendix D」「[[Name]]」）。
     """
     _no2id.clear()
     _no2id.update(no2id)
     _name2id.clear()
     _name2id.update(name2id or {})
     global _linker
-    _linker = make_linker(_no2id, _name2id)
+    _linker = make_linker(_no2id, _name2id, PATTERNS.get(lang, ZH_PAT))
 
 
 def link_refs(html):

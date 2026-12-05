@@ -1,0 +1,123 @@
+# 英文版站点元信息与序页文案。结构与 content/site.yaml 一一对应
+# （各字段的取舍见那份的注释）；附录组名取自 content/en/glossary.yaml。
+meta:
+  lang: en
+  title: Principles and Practice of Agent Management · Agent Harness
+  description: 'Manage agents as AI employees: hand over execution that can be verified, proceed in small steps with exploration that is hard to verify, and keep goals, judgment and final sign-off with people. The site has five volumes — Goals, Boundaries, Methods, Harness, Trends — with sources and references.'
+  author: 关济寰
+  og_title: Principles and Practice of Agent Management · Agent Harness
+  og_description: 'A set of principles: five volumes in one causal chain — Goals · Boundaries · Methods · Harness · Trends.'
+  og_locale: en_US
+  og_url: https://harness.guanjihuan.com/en/
+  # 英文分享图随英文页放在 /en/og.png；og:image 必须是绝对地址
+  og_image: https://harness.guanjihuan.com/en/og.png
+  theme_color: '#16140F'
+  author_en: Ji-Huan Guan
+hero:
+  h1: Goals · Boundaries · Methods · Harness · Trends
+  sub_md: Principles and Practice of Agent Management · Agent Harness
+  thesis_md: 'Manage agents as **AI employees**: hand over execution that can be verified, and proceed in small steps with exploration that is hard to verify; goals, judgment, responsibility and final sign-off stay with people.'
+  lead_md: ''
+  stats:
+  - unit: items
+    unit_one: item
+    label: Core principles
+    href: '#index'
+  - unit: volumes
+    unit_one: volume
+    label: Causal chain
+    href: '#volmap'
+  - unit: cards
+    unit_one: card
+    label: Copyable quotes
+    href: '#apx-quote'
+  - unit: terms
+    unit_one: term
+    label: Glossary
+    href: '#apx-term'
+  - unit: prompts
+    unit_one: prompt
+    label: Scenario prompts
+    href: '#apx-prompt'
+  - unit: sources
+    unit_one: source
+    label: Sources and references
+    href: '#apx-src'
+volmap:
+  label: The five volumes form one causal chain
+  nav: Map of the five volumes
+  lead_md: ''
+  note_md: ''
+  axioms:
+    label: Four premises that run through the whole site
+    lead_md: ''
+    items:
+    - title: Delegate only what can be verified
+      text: A conclusion or a formal deliverable can be delegated only when there is a ready-made, cheap and reliable criterion for it. Conclusions that are hard to verify stay with the person; exploration can be handed over. For guidance on when to loosen or tighten, see [[Loosen first, tighten later]].
+    - title: Authorship and final sign-off always stay with the person
+      text: Execution can be outsourced; authorship, academic integrity and final sign-off cannot. Whoever signs is responsible for judging when the work counts as done. Key deliverables are accepted independently by someone who did not produce them.
+    - title: The process must be traceable
+      text: 'There must be a record of what changed, why it changed and whether it can be rolled back. The records themselves must be trustworthy too: keep an independent copy of key records, or protect them against tampering. For how to do this, see [[Git and backups]] and [[Records can be forged too]].'
+    - title: Possibilities can be expanded
+      text: Whether a person dares to try something hard, and how long they persist, depends on self-efficacy. That belief can be practiced. See [[Self-efficacy can be practiced]].
+howto:
+  label: Three ways to read
+  nav: Reading paths
+  # 英文按每条 2.6 分钟估：英文正文比中文长，逐词读一遍比中文慢。
+  minutes_per_card: 2.35
+  cards:
+  - vol: dao
+    'no': Path 1
+    title: Read in order
+    exp: Start from [[An agent is a tool and also an employee]] and read the five volumes in sequence, about {read_minutes} minutes.
+    go:
+      text: Start with Goals
+      href: '#g-dao-1'
+  - vol: fa
+    'no': Path 2
+    title: Look up by question
+    exp: Bring your question to the index and search by volume; each summary says what question its principle answers.
+    go:
+      text: Open the index and jump by number
+      href: '#index'
+  - vol: shu
+    'no': Path 3
+    title: Cite and share
+    exp: Every principle has a number and its own internal link; click a quote card to copy it; the full text can be printed or saved as a PDF.
+    go:
+      text: Go to the quote cards
+      href: '#apx-quote'
+index:
+  label: Index of principles
+no_hit:
+  suggestions:
+  - criteria
+  - acceptance
+  - prompt
+  - context
+  - permissions
+  - memory
+appendix:
+  groups:
+  - href: '#apx-quote'
+    'no': Appendix A
+    text: Quote cards
+  - href: '#apx-term'
+    'no': Appendix B
+    text: Glossary
+  - href: '#apx-prompt'
+    'no': Appendix C
+    text: Scenario prompts
+  - href: '#apx-src'
+    'no': Appendix D
+    text: Sources and references
+  labels:
+    apx-quote:
+      text: Appendix A — Quote cards
+    apx-term:
+      text: Appendix B — Glossary
+    apx-prompt:
+      text: Appendix C — Scenario prompts
+    apx-src:
+      text: Appendix D — Sources and references
+  banner_md: This appendix lists the **external facts and sources** cited across the site. Personal experience is marked “Practice” on the cards.

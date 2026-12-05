@@ -1,0 +1,181 @@
+# 界面文案：不出现在内容层（content/）里的字——顶栏、按钮、页脚、提示条、
+# 脚本里的 toast。模板与页面脚本都从这里取，中英两版各一份，键名相同。
+#
+# 中文那份是页面原有的字，逐字照抄；改中文界面文案只改这里。
+# 带 {…} 的是占位符，模板与脚本各自替换；带 <b> 的值在模板里按 safe 输出。
+zh:
+  site_title: 智能体管理原则与实践
+  site_name_en: Agent Harness
+  jsonld_about: Agent Harness — 把智能体当作 AI 员工来管理的原则体系（五卷 {total} 条）
+  skip: 跳到正文
+  menu_title: 目录
+  menu_open: 打开目录
+  menu_close: 关闭目录
+  brand_home: 回到序 · 核心主张
+  search_placeholder: 搜索原则、术语、金句…
+  search_placeholder_short: 搜索…
+  search_label: 搜索本站内容
+  search_clear: 清除搜索（Esc）
+  search_clear_label: 清除搜索
+  theme_title: 切换主题 (T)
+  theme_label: 切换深浅主题
+  theme_to_light: 切换到亮色主题
+  theme_to_dark: 切换到暗色主题
+  toc: 阅读目录
+  toc_en: CONTENTS
+  intro_chip: 序
+  intro_name: 从这里开始
+  core_claim: 核心主张
+  index_title: 原则总表
+  unit_items: 条
+  unit_items_one: 条
+  unit_cards: 张
+  unit_cards_one: 张
+  unit_groups: 组
+  unit_groups_one: 组
+  jump_to: 跳到
+  title_sep: '：'
+  no_hit_title: 没有匹配的内容
+  no_hit_sub: 换个关键词，或从这些词入手：
+  no_hit_clear: 清除搜索
+  back_top: 回到顶部
+  kbhint: 到页底继续滚动翻页
+  hero_page_title: 序 · 核心主张
+  cta_start: 从目标篇读起
+  cta_index: 先看总表
+  question: 第{cn}问
+  stat_aria: '{num}{unit}{label}，跳到对应章节'
+  vol_logic: 本卷逻辑
+  copy_link: 复制本条链接
+  copy_link_aria: 复制「{no} {title}」的链接
+  star: 全站核心边界
+  apx_page_title: 附录 · 速查
+  apx_name: 附录
+  apx_title: 附录速查
+  apx_q: 金句、术语、提示词与依据
+  see: 见
+  list_sep: 、
+  case_bg: 案例背景
+  copy_prompt: 复制场景提示词
+  copy_prompt_aria: 复制「{scene}」场景提示词
+  copy_quote: 复制金句
+  back_to_card: 回到这条出处所支撑的原则卡
+  as_of: 状态截至
+  foot_keys: 快捷键：<b>←</b>/<b>→</b> 翻页 · <b>Home</b>/<b>End</b> 首末页 · <b>/</b> 搜索 · <b>T</b> 切换深浅主题 · <b>Esc</b> 清除搜索
+  foot_line: 目标 · 边界 · 方法 · 兜底 · 趋势 — 与智能体共事的管理学
+  foot_ambition_1: 野心四维度参考 Felix Rieseberg（Anthropic）《How to be more ambitious》（
+  foot_ambition_link: 中译
+  foot_ambition_2: ），版权原作者所有。全站可外部验证的事实主张及其出处，逐条列于
+  foot_sources: 附D — 依据与出处
+  foot_2: ；学术文献版权归原作者所有。内容校订：
+  foot_end: 。
+  foot_nav_label: 页脚快捷导航
+  lang_switch_title: 切换到英文版
+  lang_switch_label: 切换到英文版
+  # —— 以下只给页面脚本用 ——
+  copy_failed: 复制失败，请手动复制
+  copy_card_fmt: '【{no}】{title} · {link}'
+  copy_link_ok: 链接已复制 · {no}
+  copy_prompt_ok: 提示词已复制 · {scene}
+  copy_quote_ok: 金句已复制
+  copied: 已复制 ✓
+  prompt_kv_sep: '：'
+  hits: '{n} 项'
+  hits_one: '{n} 项'
+  hit_prev: 上一个（Shift+Enter 或 ↑）
+  hit_prev_label: 上一个命中
+  hit_next: 下一个（Enter 或 ↓）
+  hit_next_label: 下一个命中
+  page_fallback: 第 {n} 页
+  pf_nav_label: 本页翻页
+  pf_prev: ← 上一页
+  pf_next: 下一页 →
+
+en:
+  site_title: Principles and Practice of Agent Management
+  site_name_en: Agent Harness
+  jsonld_about: Agent Harness — a set of principles for managing agents as AI employees ({total} principles in five volumes)
+  skip: Skip to content
+  menu_title: Contents
+  menu_open: Open contents
+  menu_close: Close contents
+  brand_home: Back to the preface · Core claim
+  search_placeholder: Search principles, terms, quotes…
+  search_placeholder_short: Search…
+  search_label: Search this site
+  search_clear: Clear search (Esc)
+  search_clear_label: Clear search
+  theme_title: Switch theme (T)
+  theme_label: Switch between dark and light
+  theme_to_light: Switch to the light theme
+  theme_to_dark: Switch to the dark theme
+  toc: Contents
+  toc_en: ''
+  intro_chip: P
+  intro_name: Start here
+  core_claim: Core claim
+  index_title: Index of principles
+  unit_items: items
+  unit_items_one: item
+  unit_cards: cards
+  unit_cards_one: card
+  unit_groups: groups
+  unit_groups_one: group
+  jump_to: Go to
+  title_sep: ' · '
+  no_hit_title: No matches
+  # 末尾空格是与后面的建议词之间的间隔（中文不需要）
+  no_hit_sub: 'Try another keyword, or start from one of these: '
+  no_hit_clear: Clear search
+  back_top: Back to top
+  kbhint: Keep scrolling at the bottom of the page to go to the next one
+  hero_page_title: Preface · Core claim
+  cta_start: Start with Goals
+  cta_index: See the index first
+  question: Question {cn}
+  stat_aria: '{num} {unit} {label}, go to that section'
+  vol_logic: How this volume works
+  copy_link: Copy the link to this principle
+  copy_link_aria: Copy the link to “{no} {title}”
+  star: The core boundary of the whole site
+  apx_page_title: Appendix · Quick reference
+  apx_name: Appendix
+  apx_title: Quick reference
+  apx_q: Quotes, terms, prompts and sources
+  see: see
+  list_sep: ', '
+  case_bg: Case background
+  copy_prompt: Copy this prompt
+  copy_prompt_aria: Copy the prompt for “{scene}”
+  copy_quote: Copy the quote
+  back_to_card: Back to the principle this source supports
+  as_of: Status as of
+  foot_keys: 'Shortcuts: <b>←</b>/<b>→</b> turn pages · <b>Home</b>/<b>End</b> first and last page · <b>/</b> search · <b>T</b> switch theme · <b>Esc</b> clear search'
+  foot_line: Goals · Boundaries · Methods · Harness · Trends — management principles for working with agents
+  foot_ambition_1: 'The four dimensions of ambition are based on Felix Rieseberg (Anthropic), “How to be more ambitious” ('
+  foot_ambition_link: Chinese translation
+  foot_ambition_2: '), with copyright held by the original author. Every externally verifiable factual claim on this site is listed with its source in '
+  foot_sources: Appendix D — Sources and references
+  foot_2: '; copyright in academic literature belongs to its authors. Content revised: '
+  foot_end: .
+  foot_nav_label: Footer navigation
+  lang_switch_title: Switch to the Chinese version
+  lang_switch_label: Switch to the Chinese version
+  # —— 以下只给页面脚本用 ——
+  copy_failed: Copy failed, please copy it manually
+  copy_card_fmt: '[{no}] {title} · {link}'
+  copy_link_ok: Link copied · {no}
+  copy_prompt_ok: Prompt copied · {scene}
+  copy_quote_ok: Quote copied
+  copied: Copied ✓
+  prompt_kv_sep: ': '
+  hits: '{n} hits'
+  hits_one: '{n} hit'
+  hit_prev: Previous (Shift+Enter or ↑)
+  hit_prev_label: Previous match
+  hit_next: Next (Enter or ↓)
+  hit_next_label: Next match
+  page_fallback: Page {n}
+  pf_nav_label: Page navigation
+  pf_prev: ← Previous
+  pf_next: Next →

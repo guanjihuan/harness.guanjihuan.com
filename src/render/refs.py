@@ -176,8 +176,68 @@ def _clean_inner(inner):
     return '' if len(t) <= 3 else t
 
 
-def strip_refs_text(text):
+# ------------------------------------------------------------------
+# 英文：括号里的作者索引同样剥掉。
+# 「见 [[名称]]」「see Methods 07」这类括号是作者的索引，不是读者的话；
+# 括号里还有实质文字的，编号剥掉、名称路标留着（由 reflinks 转链）。
+_EN_PAREN_RE = re.compile(r'\(([^()]*)\)')
+_EN_MARK_RE = re.compile(r'\[\[[^\[\]\n]{1,80}\]\]')
+_EN_VOL = r'(?:Goals|Boundaries|Methods|Harness|Trends)'
+# 连写一并匹配：「Methods 07, 08」整体算一处编号引用
+_EN_CODE_RE = re.compile(
+    r'%s\s?\d{1,2}(?!\d)(?:\s*[,;/+–—-]\s*(?:%s\s?)?\d{1,2}(?!\d))*' % (_EN_VOL, _EN_VOL))
+_EN_APX_RE = re.compile(r'\bAppendix\s+[ABCD]\b')
+# 去掉路标、编号与附录组之后，括号里只剩这些词与标点 → 整段只是指路
+_EN_NAV_ONLY_RE = re.compile(
+    r'^(?:[\s,;/+–—·&]|see|cf\.|and|or|also|plus|e\.g\.|i\.e\.|in|of|the|a|an|to|with'
+    r'|for|as|per|but|not|than|rather|instead|on|at|by|from)*$', re.I)
+
+
+def strip_refs_text_en(text):
+    """英文正文的括号路标。英文的括号是普通标点，剥掉之后要收拾空格。"""
+    if not text or '(' not in text:
+        return text
+    out = []
+    last = 0
+    for m in _EN_PAREN_RE.finditer(text):
+        inner = m.group(1)
+        if not (_EN_MARK_RE.search(inner) or _EN_CODE_RE.search(inner)):
+            continue
+        rest = _EN_APX_RE.sub('', _EN_MARK_RE.sub('', _EN_CODE_RE.sub('', inner)))
+        s = text[last:m.start()]
+        nxt = text[m.end()] if m.end() < len(text) else ''
+        out.append(s)
+        last = m.end()
+        if not _EN_NAV_ONLY_RE.match(rest):
+            kept = re.sub(r' {2,}', ' ', _EN_CODE_RE.sub('', inner)).strip()
+            out.append('(%s)' % kept)
+            continue
+        # 整段消失。括号两侧的空格要按「最后留下的可见文字」处理：
+        # 括号前可能是 </b> 这类标签，不能只看 out[-1] 的最后一个字符。
+        before = out[-1]
+        had_space = before.endswith(' ')
+        prev_plain = re.sub(r'<[^>]+>', '', before)
+        prev_char = prev_plain[-1:] if prev_plain else ''
+        if nxt == ' ':
+            # 括号后已有空格：括号前若也有空格，留一个并吃掉后面那个；
+            # 括号前没有空格时保留后面那个，不要把两个词黏起来。
+            if had_space:
+                last = m.end() + 1
+        elif nxt == '' or not (nxt.isalnum() or nxt in '(['):
+            # 后面是标点或句末：括号前那个多余空格不留
+            if had_space:
+                out[-1] = before[:-1]
+        elif not had_space and prev_char.isalnum():
+            # 括号前后都是词，且原文没有空格：补一个空格
+            out.append(' ')
+    out.append(text[last:])
+    return ''.join(out)
+
+
+def strip_refs_text(text, lang='zh'):
     """处理文本中的编号及已登记名称括号引用。"""
+    if lang == 'en':
+        return strip_refs_text_en(text)
     if not text or '（' not in text:
         return text
     out = []
@@ -210,14 +270,14 @@ def strip_refs_text(text):
     return ''.join(out)
 
 
-def strip_refs(obj):
+def strip_refs(obj, lang='zh'):
     """递归处理数据结构中所有字符串的编号及名称括号引用。"""
     if isinstance(obj, dict):
-        return {k: strip_refs(v) for k, v in obj.items()}
+        return {k: strip_refs(v, lang) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [strip_refs(v) for v in obj]
+        return [strip_refs(v, lang) for v in obj]
     if isinstance(obj, str):
-        return strip_refs_text(obj)
+        return strip_refs_text(obj, lang) if lang == 'en' else strip_refs_text(obj)
     return obj
 
 

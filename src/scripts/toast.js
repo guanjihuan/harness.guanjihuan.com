@@ -19,7 +19,7 @@ function flashCopied(el){
     saved=el.getAttribute('title')||'';
     el.setAttribute('data-title',saved);
   }
-  el.setAttribute('title','已复制 ✓');
+  el.setAttribute('title',t('copied'));
   el.classList.add('done');
   clearTimeout(el.__flashTimer);
   el.__flashTimer=setTimeout(function(){

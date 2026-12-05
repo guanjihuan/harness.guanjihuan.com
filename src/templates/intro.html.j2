@@ -1,7 +1,7 @@
 <!-- ===== 序（一页：核心主张 → 五卷地图 → 读法 → 原则总表） ===== -->
 <!-- 分页模式：每个 .page 是一个阅读单元，同一时刻只显示一页（pager.js 管）；
      搜索与 ?view=all 退回连续视图。page-foot 的页脚导航由 pager.js 现算填充。 -->
-<section class="page" id="pg-hero" data-page="pg-hero" data-page-title="序 · 核心主张">
+<section class="page" id="pg-hero" data-page="pg-hero" data-page-title="{{ ui.hero_page_title }}">
   <div class="hero" id="hero">
 {% if site.meta.author_en %}
     <div class="byline">{{ site.meta.author_en }}</div>
@@ -19,15 +19,16 @@
     <p class="lead">{{ site.hero.lead_md | md }}</p>
 {% endif %}
     <div class="hero-cta">
-      <a class="cta-primary" href="#g-dao-1">从目标篇读起</a>
-      <a class="cta-ghost" href="#index">先看总表</a>
+      <a class="cta-primary" href="#g-dao-1">{{ ui.cta_start }}</a>
+      <a class="cta-ghost" href="#index">{{ ui.cta_index }}</a>
     </div>
     <div class="hero-stats">
 {% for st in site.hero.stats %}
+{% set st_unit = st.unit_one if st.num == '1' and st.unit_one else st.unit %}
 {% if st.href %}
-      <a class="stat" href="{{ st.href }}" aria-label="{{ st.num }}{{ st.unit }}{{ st.label }}，跳到对应章节"><span class="sv">{{ st.num }}<small>{{ st.unit }}</small></span><span class="sk">{{ st.label }}</span></a>
+      <a class="stat" href="{{ st.href }}" aria-label="{{ ui.stat_aria | replace('{num}', st.num) | replace('{unit}', st_unit) | replace('{label}', st.label) }}"><span class="sv">{{ st.num }}<small>{{ st_unit }}</small></span><span class="sk">{{ st.label }}</span></a>
 {% else %}
-      <div class="stat"><span class="sv">{{ st.num }}<small>{{ st.unit }}</small></span><span class="sk">{{ st.label }}</span></div>
+      <div class="stat"><span class="sv">{{ st.num }}<small>{{ st_unit }}</small></span><span class="sk">{{ st.label }}</span></div>
 {% endif %}
 {% endfor %}
     </div>
@@ -41,11 +42,11 @@
 {% endif %}
     <div class="volmap-rows">
 {% for c in site.volmap.vrows %}
-      <a class="vrow" href="#vol-{{ c.vol }}" aria-label="跳到{{ c.title }}" style="--vc:var(--vol-{{ c.vol }});--vcb:var(--volbg-{{ c.vol }})">
+      <a class="vrow" href="#vol-{{ c.vol }}" aria-label="{{ ui.jump_to }} {{ c.title }}" style="--vc:var(--vol-{{ c.vol }});--vcb:var(--volbg-{{ c.vol }})">
         <span class="vg">{{ c.glyph }}</span>
         <span class="vt">{{ c.title }}</span>
-        <span class="vmain"><span class="vq">第{{ c.cn }}问 · {{ c.q }}</span><span class="vd">{{ c.desc }}</span></span>
-        <span class="vcnt">{{ c.count }} 条</span>
+        <span class="vmain"><span class="vq">{{ ui.question | replace('{cn}', c.cn) }} · {{ c.q }}</span><span class="vd">{{ c.desc }}</span></span>
+        <span class="vcnt">{{ c.count }} {{ unit(c.count, 'unit_items') }}</span>
       </a>
 {% endfor %}
     </div>
@@ -86,12 +87,12 @@
 
   <!-- ==================== 原则总表 ==================== -->
   <div id="index">
-    <div class="group-label"><h2 class="gl-txt">{{ site.index.label }}</h2><span class="gl-n">{{ total }} 条</span><span class="gl-line"></span></div>
+    <div class="group-label"><h2 class="gl-txt">{{ site.index.label }}</h2><span class="gl-n">{{ total }} {{ unit(total, 'unit_items') }}</span><span class="gl-line"></span></div>
     <div class="idx">
 {% set idx_group = namespace(prev='') %}
 {% for v in idx_vols %}
       <div class="idx-vol" style="--ic:var(--vol-{{ v.id }});--icb:var(--volbg-{{ v.id }})">
-        <div class="idx-h"><span class="idx-chip">{{ v.glyph }}</span>{{ v.title }}{% if v.tag %}<span class="idx-tag">· {{ v.tag }}</span>{% endif %}<span class="idx-n">{{ v.count }} 条</span></div>
+        <div class="idx-h"><span class="idx-chip">{{ v.glyph }}</span>{{ v.title }}{% if v.tag %}<span class="idx-tag">· {{ v.tag }}</span>{% endif %}<span class="idx-n">{{ v.count }} {{ unit(v.count, 'unit_items') }}</span></div>
 {% for r in v.rows %}
 {% if r.group != idx_group.prev %}
 {% set idx_group.prev = r.group %}

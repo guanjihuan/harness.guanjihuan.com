@@ -1,18 +1,19 @@
 """按顺序运行验证闸门；任一失败即停止。
 
 用法：
-    python verify.py                # 全量：构建 + 全部闸门（七道）
+    python verify.py                # 全量：构建中英两版 + 全部闸门（八道）
     python verify.py --no-build     # 跳过构建（产物已是最新时）
-    python verify.py --quick        # 快速三闸：内容校验 / HTML 与锚点 / 名称路标
+    python verify.py --quick        # 快速检查：中英内容 / HTML 与锚点 / 名称路标
 
 闸门序（与 README「验证」一节一致）：
-    1. build.py            内容校验 + 构建（内含 check.py 全量内容闸）
-    2. check_validity.py   HTML 闭合 + 重复 id + 页内锚点
-    3. audit_reflinks.py   名称路标无残留
-    4. smoke_test.py       行为断言（Playwright）
-    5. audit_search.py     搜索过滤与页面结构
-    6. audit_layout.py --compare  排版审计（对基线，不刷新）
-    7. audit_wheel.py      边界翻页（滚轮 / 触屏）
+    1. build.py            中英内容校验 + 构建（内含 check.py / check_en.py）
+    2. check_validity.py   两版 HTML 闭合 + 重复 id + 页内锚点
+    3. audit_reflinks.py   中文名称路标无残留
+    4. smoke_test.py       中文版行为断言（Playwright）
+    5. smoke_en.py         英文版行为断言与语言切换
+    6. audit_search.py     搜索过滤与页面结构
+    7. audit_layout.py --compare  排版审计（对基线，不刷新）
+    8. audit_wheel.py      边界翻页（滚轮 / 触屏）
 
 退出码：全部通过 0，任一失败 = 该闸的退出码。
 """
@@ -51,19 +52,23 @@ def main():
     argv = set(sys.argv[1:])
     gates = []
     if '--quick' in argv:
-        # 内容校验不可省；快速模式跳过构建和后续四道浏览器闸门
-        gates.append(('内容校验', 'src/check.py'))
+        # 内容校验不可省；快速模式跳过构建和后续浏览器闸门
+        gates.append(('中文内容校验', 'src/check.py'))
+        gates.append(('英文内容校验', 'src/check_en.py'))
     elif '--no-build' in argv:
-        gates.append(('内容校验（跳过构建）', 'src/check.py'))
+        gates.append(('中文内容校验（跳过构建）', 'src/check.py'))
+        gates.append(('英文内容校验（跳过构建）', 'src/check_en.py'))
     else:
-        gates.append(('构建 + 内容校验', 'build.py'))
+        gates.append(('构建中英两版 + 内容校验', 'build.py'))
     gates += [
-        ('HTML 闭合 / 重复 id / 页内锚点', 'tools/check_validity.py'),
+        ('两版 HTML 闭合 / 重复 id / 页内锚点', 'tools/check_validity.py',
+         'dist/index.html', 'dist/en/index.html'),
         ('名称路标审计', 'tools/audit_reflinks.py'),
     ]
     if '--quick' not in argv:
         gates += [
-            ('行为断言', 'tools/smoke_test.py'),
+            ('中文行为断言', 'tools/smoke_test.py'),
+            ('英文行为断言与语言切换', 'tools/smoke_en.py'),
             ('搜索审计', 'tools/audit_search.py'),
             ('排版审计（对基线）', 'tools/audit_layout.py', '--compare'),
             ('边界翻页审计（滚轮 / 触屏）', 'tools/audit_wheel.py'),

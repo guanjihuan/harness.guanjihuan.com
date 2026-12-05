@@ -16,11 +16,15 @@
 <meta property="og:locale" content="{{ site.meta.og_locale }}" />
 {% if site.meta.og_url %}<meta property="og:url" content="{{ site.meta.og_url }}" />
 <link rel="canonical" href="{{ site.meta.og_url }}" />
-<meta property="og:image" content="{{ site.meta.og_url }}og.png" />
+<!-- 分享图：缺省与页面同目录；英文页在 /en/ 下，用 meta.og_image 指回根目录那一张 -->
+<meta property="og:image" content="{{ site.meta.og_image or (site.meta.og_url ~ 'og.png') }}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="智能体管理原则与实践 Agent Harness" />
-<meta name="twitter:image" content="{{ site.meta.og_url }}og.png" />{% endif %}
+<meta property="og:image:alt" content="{{ ui.site_title }} {{ ui.site_name_en }}" />
+<meta name="twitter:image" content="{{ site.meta.og_image or (site.meta.og_url ~ 'og.png') }}" />{% endif %}
+<!-- 两版互指：中文是缺省版（x-default），英文在 /en/ -->
+{% for code, url in hreflang %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}" />
+{% endfor %}<link rel="alternate" hreflang="x-default" href="{{ hreflang[0][1] }}" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
 {
@@ -31,23 +35,29 @@
   "author": { "@type": "Person", "name": {{ site.meta.author | tojson }}{% if site.meta.author_en %},
               "alternateName": {{ site.meta.author_en | tojson }}{% endif %} },
   "inLanguage": {{ site.meta.lang | tojson }},
-  "about": "Agent Harness — 把智能体当作 AI 员工来管理的原则体系（五卷 {{ total }} 条）"{% if site.meta.og_url %},
+  "about": {{ about | tojson }}{% if site.meta.og_url %},
   "url": {{ site.meta.og_url | tojson }},
   "mainEntityOfPage": {{ site.meta.og_url | tojson }},
-  "image": {{ (site.meta.og_url ~ 'og.png') | tojson }},
+  "image": {{ (site.meta.og_image or (site.meta.og_url ~ 'og.png')) | tojson }},
   "dateModified": {{ revised_iso | tojson }},
   "publisher": { "@type": "Person", "name": {{ site.meta.author | tojson }} }{% endif %}
 }
 </script>
 <!-- 图标：顶栏 logo 构建期内联成 data URI（index.html 被单独拷走时
      仍是完整的）；favicon / apple-touch-icon 保持相对引用——只为一张
-     标签页图标再内联一份 30KB 不值，缺了也只是标签页没有图标。 -->
-<link rel="icon" href="icon.jpg" />
-<link rel="apple-touch-icon" href="icon.jpg" />
+     标签页图标再内联一份 30KB 不值，缺了也只是标签页没有图标。
+     英文页在 en/ 子目录，按 ../ 回到根目录那一份。 -->
+<link rel="icon" href="{{ asset_base }}icon.jpg" />
+<link rel="apple-touch-icon" href="{{ asset_base }}icon.jpg" />
 <title>{{ site.meta.title }}</title>
 <style>
 {{ css }}
 </style>
+<!-- 界面文案（content/ui.yaml 的对应语言）：脚本里的提示语都从这里取。
+     排在主题脚本之前，theme.js 绑定按钮时就能读到。 -->
+<script>
+window.UI={{ ui_json | safe }};
+</script>
 <!-- 主题脚本排在 <style> 之后：applyTheme 要现读 --bg 的计算值改写
      theme-color meta，样式表未解析时取不到值，改写会静默跳过。
      仍在首帧之前（内联脚本随解析执行），存过亮色的用户不闪黑屏。 -->
@@ -70,32 +80,34 @@
 </head>
 <body id="top">
 
-<a class="skip" href="#main">跳到正文</a>
+<a class="skip" href="#main">{{ ui.skip }}</a>
 <div class="progress"><i id="progressBar"></i></div>
 
 <!-- ============ 顶栏 ============ -->
 <header class="topbar">
   <div class="brand">
-    <button class="icon-btn menu-toggle" id="menuBtn" title="目录" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <button class="icon-btn menu-toggle" id="menuBtn" title="{{ ui.menu_title }}" aria-label="{{ ui.menu_open }}" aria-expanded="false" aria-controls="sidebar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <a class="brand-link" href="" title="回到序 · 核心主张">
+    <a class="brand-link" href="" title="{{ ui.brand_home }}">
       <div class="logo-mark"><img src="{{ icon }}" alt="" /></div>
       <div class="brand-text">
-        <div class="t1">智能体管理原则与实践</div>
-        <div class="t2">Agent Harness</div>
+        <div class="t1">{{ ui.site_title }}</div>
+        <div class="t2">{{ ui.site_name_en }}</div>
       </div>
     </a>
   </div>
   <div class="actions">
     <div class="searchbox">
       <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="searchInput" placeholder="搜索原则、术语、金句…" autocomplete="off" aria-label="搜索本站内容" />
+      <input type="search" id="searchInput" placeholder="{{ ui.search_placeholder }}" autocomplete="off" aria-label="{{ ui.search_label }}" />
       <kbd>/</kbd>
-      <button class="sclear" id="sClear" type="button" title="清除搜索（Esc）" aria-label="清除搜索">✕</button>
+      <button class="sclear" id="sClear" type="button" title="{{ ui.search_clear }}" aria-label="{{ ui.search_clear_label }}">✕</button>
       <span class="sres" id="sRes" aria-live="polite"></span>
     </div>
-    <button class="icon-btn" id="themeBtn" title="切换主题 (T)" aria-label="切换深浅主题">
+    <!-- 语言切换：指向另一版页面；i18n.js 把当前锚点与 ?view=all 带到对面 -->
+    <a class="icon-btn lang-toggle" id="langToggle" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}" hreflang="{{ alt.lang }}" title="{{ ui.lang_switch_title }}" aria-label="{{ ui.lang_switch_label }}">{{ alt.label }}</a>
+    <button class="icon-btn" id="themeBtn" title="{{ ui.theme_title }}" aria-label="{{ ui.theme_label }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
     </button>
   </div>
@@ -104,23 +116,25 @@
 <div class="layout">
 
 <!-- ============ 侧栏 ============ -->
-<nav class="sidebar" id="sidebar" aria-label="阅读目录">
-  <div class="nav-title" aria-hidden="true"><span>阅读目录</span><small>CONTENTS</small></div>
+<nav class="sidebar" id="sidebar" aria-label="{{ ui.toc }}">
+  <div class="nav-title" aria-hidden="true"><span>{{ ui.toc }}</span>{% if ui.toc_en %}<small>{{ ui.toc_en }}</small>{% endif %}</div>
+  <!-- 窄屏（≤360px）顶栏放不下语言钮：那一档由抽屉里的这一枚承担 -->
+  <a class="lang-drawer" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}" hreflang="{{ alt.lang }}">{{ ui.lang_switch_label }}</a>
   <div class="nav-group nav-intro">
-    <a class="nav-volhead" href="#hero" data-page="pg-hero" title="回到序 · 核心主张"><span class="chip" style="background:var(--seqbg)">序</span><span class="nv-title">从这里开始</span><span class="vord">{{ total }}<small>条</small></span></a>
+    <a class="nav-volhead" href="#hero" data-page="pg-hero" title="{{ ui.brand_home }}"><span class="chip" style="background:var(--seqbg)">{{ ui.intro_chip }}</span><span class="nv-title">{{ ui.intro_name }}</span><span class="vord">{{ total }}<small>{{ unit(total, 'unit_items') }}</small></span></a>
     <ul>
-      <li><a href="#hero" data-page="pg-hero"><span class="no">01</span><span class="nt">核心主张</span></a></li>
+      <li><a href="#hero" data-page="pg-hero"><span class="no">01</span><span class="nt">{{ ui.core_claim }}</span></a></li>
       <li><a href="#volmap" data-page="pg-hero"><span class="no">02</span><span class="nt">{{ site.volmap.nav }}</span></a></li>
       <li><a href="#howto" data-page="pg-hero"><span class="no">03</span><span class="nt">{{ site.howto.nav }}</span></a></li>
-      <li><a href="#index" data-page="pg-hero"><span class="no">04</span><span class="nt">原则总表</span><span class="nitem-count">{{ total }}</span></a></li>
+      <li><a href="#index" data-page="pg-hero"><span class="no">04</span><span class="nt">{{ ui.index_title }}</span><span class="nitem-count">{{ total }}</span></a></li>
     </ul>
   </div>
 {% for g in site.sidebar if g.group %}
   <div class="nav-group" data-volgroup="{{ g.id }}">
-    <a class="nav-volhead" href="{{ g.head_href }}" data-page="{{ g.page }}" title="跳到{{ g.title }}{% if g.q %}：{{ g.q }}{% endif %}"><span class="chip" style="background:var(--volbg-{{ g.id }})">{{ g.glyph }}</span><span class="nv-title">{{ g.title }}</span><span class="vord">{{ g.count }}<small>{{ g.unit }}</small></span></a>
+    <a class="nav-volhead" href="{{ g.head_href }}" data-page="{{ g.page }}" title="{{ ui.jump_to }} {{ g.title }}{% if g.q %}{{ ui.title_sep }}{{ g.q }}{% endif %}"><span class="chip" style="background:var(--volbg-{{ g.id }})">{{ g.glyph }}</span><span class="nv-title">{{ g.title }}</span><span class="vord">{{ g.count }}<small>{{ g.unit }}</small></span></a>
     <ul>
 {% for it in g['items'] %}
-      <li><a href="{{ it.href }}" data-page="{{ it.page or '' }}" style="--nc:var(--vol-{{ g.id }})"{% if it.desc %} title="{{ it.desc }}"{% endif %}><span class="no">{{ it.no }}</span><span class="nt">{{ it.text }}</span><span class="nitem-count">{{ it.count }}</span></a></li>
+      <li><a href="{{ it.href }}" data-page="{{ it.page or '' }}" style="--nc:var(--vol-{{ g.id }})"{% if it.desc %} title="{{ it.desc | plain }}"{% endif %}><span class="no">{{ it.no }}</span><span class="nt">{{ it.text }}</span><span class="nitem-count">{{ it.count }}</span></a></li>
 {% endfor %}
     </ul>
   </div>
@@ -132,12 +146,12 @@
 <main class="main" id="main">
 
   <div class="no-hit" id="noHit" role="status" aria-live="polite">
-    <div class="nh-title">没有匹配的内容</div>
+    <div class="nh-title">{{ ui.no_hit_title }}</div>
     {% set nh_s = site.get('no_hit', {}).get('suggestions', []) %}
     {% if nh_s %}
-    <div class="nh-sub">换个关键词，或从这些词入手：{% for w in nh_s %}<b>{{ w }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+    <div class="nh-sub">{{ ui.no_hit_sub }}{% for w in nh_s %}<b>{{ w }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</div>
     {% endif %}
-    <button class="nh-btn" type="button" id="noHitClear">清除搜索</button>
+    <button class="nh-btn" type="button" id="noHitClear">{{ ui.no_hit_clear }}</button>
   </div>
 
 {% include "intro.html.j2" %}
@@ -147,12 +161,12 @@
 </div>
 
 <!-- 回到顶部：置于主栏之外，避免主栏的包含块上下文影响其固定定位 -->
-<button class="backtop" id="backTop" title="回到顶部" aria-label="回到顶部">
+<button class="backtop" id="backTop" title="{{ ui.back_top }}" aria-label="{{ ui.back_top }}">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
 <!-- 翻页提示（分页模式）：滚到页边界续滚 / 方向键都能翻页 -->
-<div class="kbhint" aria-hidden="true">到页底继续滚动翻页 · <kbd>←</kbd><kbd>→</kbd></div>
+<div class="kbhint" aria-hidden="true">{{ ui.kbhint }} · <kbd>←</kbd><kbd>→</kbd></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

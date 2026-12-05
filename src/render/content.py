@@ -111,11 +111,14 @@ def load_principle(path):
     return fm
 
 
-def load_all_principles():
+def load_all_principles(directory=None):
+    """读一个目录下的全部原则卡。缺省是中文目录 content/principles/；
+    英文版在 content/en/principles/，由调用方传目录。"""
+    directory = directory or PRINCIPLES_DIR
     out = []
-    for fn in sorted(os.listdir(PRINCIPLES_DIR)):
+    for fn in sorted(os.listdir(directory)):
         if fn.endswith('.md'):
-            out.append(load_principle(os.path.join(PRINCIPLES_DIR, fn)))
+            out.append(load_principle(os.path.join(directory, fn)))
     return out
 
 

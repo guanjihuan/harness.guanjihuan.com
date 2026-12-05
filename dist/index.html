@@ -16,11 +16,16 @@
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:url" content="https://harness.guanjihuan.com/" />
 <link rel="canonical" href="https://harness.guanjihuan.com/" />
+<!-- 分享图：缺省与页面同目录；英文页在 /en/ 下，用 meta.og_image 指回根目录那一张 -->
 <meta property="og:image" content="https://harness.guanjihuan.com/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="智能体管理原则与实践 Agent Harness" />
-<meta name="twitter:image" content="https://harness.guanjihuan.com/og.png" /><meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://harness.guanjihuan.com/og.png" /><!-- 两版互指：中文是缺省版（x-default），英文在 /en/ -->
+<link rel="alternate" hreflang="zh-CN" href="https://harness.guanjihuan.com/" />
+<link rel="alternate" hreflang="en" href="https://harness.guanjihuan.com/en/" />
+<link rel="alternate" hreflang="x-default" href="https://harness.guanjihuan.com/" />
+<meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -30,7 +35,7 @@
   "author": { "@type": "Person", "name": "\u5173\u6d4e\u5bf0",
               "alternateName": "Ji-Huan Guan" },
   "inLanguage": "zh-CN",
-  "about": "Agent Harness — 把智能体当作 AI 员工来管理的原则体系（五卷 51 条）",
+  "about": "Agent Harness \u2014 \u628a\u667a\u80fd\u4f53\u5f53\u4f5c AI \u5458\u5de5\u6765\u7ba1\u7406\u7684\u539f\u5219\u4f53\u7cfb\uff08\u4e94\u5377 51 \u6761\uff09",
   "url": "https://harness.guanjihuan.com/",
   "mainEntityOfPage": "https://harness.guanjihuan.com/",
   "image": "https://harness.guanjihuan.com/og.png",
@@ -39,7 +44,8 @@
 </script>
 <!-- 图标：顶栏 logo 构建期内联成 data URI（index.html 被单独拷走时
      仍是完整的）；favicon / apple-touch-icon 保持相对引用——只为一张
-     标签页图标再内联一份 30KB 不值，缺了也只是标签页没有图标。 -->
+     标签页图标再内联一份 30KB 不值，缺了也只是标签页没有图标。
+     英文页在 en/ 子目录，按 ../ 回到根目录那一份。 -->
 <link rel="icon" href="icon.jpg" />
 <link rel="apple-touch-icon" href="icon.jpg" />
 <title>智能体管理原则与实践 Agent Harness</title>
@@ -416,6 +422,15 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .icon-btn:hover{background:var(--bg-soft);color:var(--ink)}
 .icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .icon-btn svg{width:18px;height:18px;display:block}
+/* 语言切换：与主题钮同高的小字钮。中文页显示 EN，英文页显示「中文」——
+   用对方的语言写，读者一眼知道点下去是哪个版本。带一道细边：文字钮没有
+   图标那种一眼可辨的形状，边框告诉读者它是一个可点的控件。 */
+.icon-btn.lang-toggle{
+  width:auto;min-width:34px;padding:0 9px;
+  border:1px solid var(--line);
+  font-size:var(--fs-meta);font-weight:700;letter-spacing:.02em;
+  text-decoration:none;white-space:nowrap;
+}
 /* 搜索框：宽屏是固定宽度的一栏（不跟着顶栏拉长），窄屏按比例缩，
    最小 44px——刚好放得下放大镜图标，展开后仍可输入。 */
 .searchbox{position:relative;flex:0 1 300px;width:300px;min-width:44px;max-width:300px}
@@ -2085,6 +2100,66 @@ body.paged .page.entering{animation:page-in .22s ease-out}
 }
 /* 原 terms/quotes 的换列下限（380/340）随第八十七轮附录单列化一并撤除：
    附录条目不再按主栏宽度换列数。 */
+/* ============ 中英两版的排版差异 ============ */
+/* 只放「换了语言就要改」的规则；版式、配色、间距仍由各文件按类名决定。 */
+
+/* 英文正文按拉丁字体排：中文栈里的「微软雅黑」在 Windows 上把 “ ” ‘ ’ 排成
+   全角（引号前多出一个字宽、逗号前多一个空格）。英文版把拉丁字体排到中文
+   回退之前；没装 Inter 的机器落到 Segoe UI / SF / Roboto。 */
+html[lang="en"] body{
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+
+/* 英文的计数单位是独立的词（51 items），数字与单位之间要有间距；
+   中文的量词（51 条）贴着数字。 */
+html[lang="en"] .hero-stats .stat .sv small,
+html[lang="en"] .nav-volhead .vord small{margin-left:.32em}
+
+/* 英文站名四十多个字母，窄屏放不下：换成短名 Agent Harness，按主名的
+   字号显示。中文站名十个字，窄屏照旧完整显示。 */
+@media (max-width:700px){
+  html[lang="en"] .topbar .t1{display:none}
+  html[lang="en"] .topbar .t2{
+    display:block;
+    font-size:var(--fs-brand);font-weight:800;color:var(--primary);letter-spacing:.02em;
+  }
+}
+
+/* 中间宽度（主栏 480–720px）中文的五词大标题排成 3+2。英文的词长得多，
+   三列 max-content 放不下（1024 视口实测溢出 170px），这一段英文仍按
+   flex 自然断行，排成 2+2+1。 */
+@container main (min-width:480px) and (max-width:720px){
+  html[lang="en"] .hero h1{display:flex}
+}
+
+/* 主栏 ≤900px 的统计行是三列（≤480px 两列）：英文的「数字 + 单位」比中文
+   宽（51 items），标签只剩几十像素，principles / references 这些词放不下
+   （561px 视口实测溢出 9px）。这一段英文把标签放到数字下面，独占整列。 */
+@container main (max-width:900px){
+  html[lang="en"] .hero-stats .stat{flex-direction:column;align-items:flex-start;gap:2px}
+}
+
+/* 中文组说明较短，桌面端保持 flex-shrink:0；英文长句不肯缩会把计数和
+   分隔线一起顶出版心（边界卷在 1440 视口实测溢出 44px）。英文版允许
+   说明在标题行内收缩换行；窄屏仍由 responsive.css 让它独占一整行。 */
+html[lang="en"] .group-label .gl-desc{
+  flex-shrink:1;min-width:0;overflow-wrap:anywhere;
+}
+
+/* 顶栏在 380px 以下放不下第三个操作钮（见 responsive.css 的顶栏预算）：
+   语言切换改放进目录抽屉，顶栏那一枚藏起来。380px 以上只显示顶栏那枚。 */
+.lang-drawer{
+  display:none;align-items:center;
+  margin-top:var(--sp-2);padding:9px 12px;
+  border:1px solid var(--line);border-radius:9px;
+  font-size:var(--fs-meta);font-weight:700;color:var(--ink-2);text-decoration:none;
+}
+.lang-drawer:hover{background:var(--bg-soft);color:var(--ink)}
+.lang-drawer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:380px){
+  .topbar .lang-toggle{display:none}
+  .sidebar .lang-drawer{display:flex}
+}
 /* ============ 打印 ============ */
 @media print{
   :root{--topbar-h:0px}
@@ -2219,10 +2294,53 @@ body.paged .page.entering{animation:page-in .22s ease-out}
   .hero-cta{display:none!important}
 }
 </style>
+<!-- 界面文案（content/ui.yaml 的对应语言）：脚本里的提示语都从这里取。
+     排在主题脚本之前，theme.js 绑定按钮时就能读到。 -->
+<script>
+window.UI={"site_title": "智能体管理原则与实践", "site_name_en": "Agent Harness", "jsonld_about": "Agent Harness — 把智能体当作 AI 员工来管理的原则体系（五卷 {total} 条）", "skip": "跳到正文", "menu_title": "目录", "menu_open": "打开目录", "menu_close": "关闭目录", "brand_home": "回到序 · 核心主张", "search_placeholder": "搜索原则、术语、金句…", "search_placeholder_short": "搜索…", "search_label": "搜索本站内容", "search_clear": "清除搜索（Esc）", "search_clear_label": "清除搜索", "theme_title": "切换主题 (T)", "theme_label": "切换深浅主题", "theme_to_light": "切换到亮色主题", "theme_to_dark": "切换到暗色主题", "toc": "阅读目录", "toc_en": "CONTENTS", "intro_chip": "序", "intro_name": "从这里开始", "core_claim": "核心主张", "index_title": "原则总表", "unit_items": "条", "unit_items_one": "条", "unit_cards": "张", "unit_cards_one": "张", "unit_groups": "组", "unit_groups_one": "组", "jump_to": "跳到", "title_sep": "：", "no_hit_title": "没有匹配的内容", "no_hit_sub": "换个关键词，或从这些词入手：", "no_hit_clear": "清除搜索", "back_top": "回到顶部", "kbhint": "到页底继续滚动翻页", "hero_page_title": "序 · 核心主张", "cta_start": "从目标篇读起", "cta_index": "先看总表", "question": "第{cn}问", "stat_aria": "{num}{unit}{label}，跳到对应章节", "vol_logic": "本卷逻辑", "copy_link": "复制本条链接", "copy_link_aria": "复制「{no} {title}」的链接", "star": "全站核心边界", "apx_page_title": "附录 · 速查", "apx_name": "附录", "apx_title": "附录速查", "apx_q": "金句、术语、提示词与依据", "see": "见", "list_sep": "、", "case_bg": "案例背景", "copy_prompt": "复制场景提示词", "copy_prompt_aria": "复制「{scene}」场景提示词", "copy_quote": "复制金句", "back_to_card": "回到这条出处所支撑的原则卡", "as_of": "状态截至", "foot_keys": "快捷键：<b>←</b>/<b>→</b> 翻页 · <b>Home</b>/<b>End</b> 首末页 · <b>/</b> 搜索 · <b>T</b> 切换深浅主题 · <b>Esc</b> 清除搜索", "foot_line": "目标 · 边界 · 方法 · 兜底 · 趋势 — 与智能体共事的管理学", "foot_ambition_1": "野心四维度参考 Felix Rieseberg（Anthropic）《How to be more ambitious》（", "foot_ambition_link": "中译", "foot_ambition_2": "），版权原作者所有。全站可外部验证的事实主张及其出处，逐条列于", "foot_sources": "附D — 依据与出处", "foot_2": "；学术文献版权归原作者所有。内容校订：", "foot_end": "。", "foot_nav_label": "页脚快捷导航", "lang_switch_title": "切换到英文版", "lang_switch_label": "切换到英文版", "copy_failed": "复制失败，请手动复制", "copy_card_fmt": "【{no}】{title} · {link}", "copy_link_ok": "链接已复制 · {no}", "copy_prompt_ok": "提示词已复制 · {scene}", "copy_quote_ok": "金句已复制", "copied": "已复制 ✓", "prompt_kv_sep": "：", "hits": "{n} 项", "hits_one": "{n} 项", "hit_prev": "上一个（Shift+Enter 或 ↑）", "hit_prev_label": "上一个命中", "hit_next": "下一个（Enter 或 ↓）", "hit_next_label": "下一个命中", "page_fallback": "第 {n} 页", "pf_nav_label": "本页翻页", "pf_prev": "← 上一页", "pf_next": "下一页 →"};
+</script>
 <!-- 主题脚本排在 <style> 之后：applyTheme 要现读 --bg 的计算值改写
      theme-color meta，样式表未解析时取不到值，改写会静默跳过。
      仍在首帧之前（内联脚本随解析执行），存过亮色的用户不闪黑屏。 -->
 <script>
+/* ============ 界面文案与语言切换 ============ */
+/* 页面在脚本之前注入 window.UI（content/ui.yaml 的对应语言）。
+   t('key') 取一句；t('key', {n: 3}) 替换其中的 {n}。缺键时返回键名本身：
+   页面印出一个键名比静默印空串更容易被发现。 */
+function t(k, vars){
+  var s=(window.UI&&window.UI[k]);
+  if(s==null)return k;
+  if(vars){for(var v in vars){s=s.split('{'+v+'}').join(vars[v])}}
+  return s;
+}
+/* 语言切换：另一版的入口带上当前的查询串与锚点，读者落在同一条原则上。
+   两版的锚点同名（#d03、#vol-fa、#apx-src……），hash 原样带过去即可。
+   不用改写 history：点下去就是一次普通跳转。 */
+function bindLangToggle(){
+  /* 两处入口：顶栏的语言钮与窄屏抽屉里的那枚（[data-lang-link]） */
+  var links=document.querySelectorAll('[data-lang-link]');
+  if(!links.length)return;
+  function sync(){
+    var tail=location.search+location.hash;
+    for(var i=0;i<links.length;i++){
+      links[i].href=links[i].getAttribute('data-base')+tail;
+    }
+  }
+  sync();
+  window.addEventListener('hashchange',sync);
+  /* 翻页用 history.pushState 改 hash，不触发 hashchange。只在 hashchange
+     时同步的话，链接里会留着打开页面时的旧锚点；点击前按当前 URL 再刷
+     一次，默认跳转读到的就是新 href。 */
+  document.addEventListener('click', function(e){
+    var a=e.target.closest ? e.target.closest('[data-lang-link]') : null;
+    if(a) sync();
+  }, true);
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',bindLangToggle);
+}else{
+  bindLangToggle();
+}
 /* ============ 主题 ============ */
 /* applyTheme 同时改 data-theme 与 theme-color meta：
    页面默认暗色（墨面）、主题只由用户的切换操作改变，浏览器工具栏色就该跟页面走——
@@ -2265,7 +2383,7 @@ function bindThemeControls(){
      现在是什么主题、按下去会变成什么。 */
   function syncLabel(){
     var dark=document.documentElement.getAttribute('data-theme')==='dark';
-    var label=dark?'切换到亮色主题':'切换到暗色主题';
+    var label=dark?t('theme_to_light'):t('theme_to_dark');
     btn.setAttribute('aria-label',label);
     btn.setAttribute('title',label+' (T)');
   }
@@ -2324,6 +2442,8 @@ if(document.readyState==='loading'){
       <button class="sclear" id="sClear" type="button" title="清除搜索（Esc）" aria-label="清除搜索">✕</button>
       <span class="sres" id="sRes" aria-live="polite"></span>
     </div>
+    <!-- 语言切换：指向另一版页面；i18n.js 把当前锚点与 ?view=all 带到对面 -->
+    <a class="icon-btn lang-toggle" id="langToggle" href="en/index.html" data-base="en/index.html" data-lang-link lang="en" hreflang="en" title="切换到英文版" aria-label="切换到英文版">EN</a>
     <button class="icon-btn" id="themeBtn" title="切换主题 (T)" aria-label="切换深浅主题">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
     </button>
@@ -2335,6 +2455,8 @@ if(document.readyState==='loading'){
 <!-- ============ 侧栏 ============ -->
 <nav class="sidebar" id="sidebar" aria-label="阅读目录">
   <div class="nav-title" aria-hidden="true"><span>阅读目录</span><small>CONTENTS</small></div>
+  <!-- 窄屏（≤360px）顶栏放不下语言钮：那一档由抽屉里的这一枚承担 -->
+  <a class="lang-drawer" href="en/index.html" data-base="en/index.html" data-lang-link lang="en" hreflang="en">切换到英文版</a>
   <div class="nav-group nav-intro">
     <a class="nav-volhead" href="#hero" data-page="pg-hero" title="回到序 · 核心主张"><span class="chip" style="background:var(--seqbg)">序</span><span class="nv-title">从这里开始</span><span class="vord">51<small>条</small></span></a>
     <ul>
@@ -2345,7 +2467,7 @@ if(document.readyState==='loading'){
     </ul>
   </div>
   <div class="nav-group" data-volgroup="dao">
-    <a class="nav-volhead" href="#vol-dao" data-page="pg-vol-dao" title="跳到目标篇：该怎样看待智能体"><span class="chip" style="background:var(--volbg-dao)">1</span><span class="nv-title">目标篇</span><span class="vord">8<small>条</small></span></a>
+    <a class="nav-volhead" href="#vol-dao" data-page="pg-vol-dao" title="跳到 目标篇：该怎样看待智能体"><span class="chip" style="background:var(--volbg-dao)">1</span><span class="nv-title">目标篇</span><span class="vord">8<small>条</small></span></a>
     <ul>
       <li><a href="#g-dao-1" data-page="pg-vol-dao" style="--nc:var(--vol-dao)" title="智能体是什么，人应当守住什么，分工从哪里开始"><span class="no">一</span><span class="nt">立场</span><span class="nitem-count">3</span></a></li>
       <li><a href="#g-dao-2" data-page="pg-vol-dao" style="--nc:var(--vol-dao)" title="价值转移到哪里，难点落在哪里，人的角色如何变化"><span class="no">二</span><span class="nt">变化</span><span class="nitem-count">3</span></a></li>
@@ -2353,7 +2475,7 @@ if(document.readyState==='loading'){
     </ul>
   </div>
   <div class="nav-group" data-volgroup="fa">
-    <a class="nav-volhead" href="#vol-fa" data-page="pg-vol-fa" title="跳到边界篇：什么交给智能体，什么留给自己"><span class="chip" style="background:var(--volbg-fa)">2</span><span class="nv-title">边界篇</span><span class="vord">9<small>条</small></span></a>
+    <a class="nav-volhead" href="#vol-fa" data-page="pg-vol-fa" title="跳到 边界篇：什么交给智能体，什么留给自己"><span class="chip" style="background:var(--volbg-fa)">2</span><span class="nv-title">边界篇</span><span class="vord">9<small>条</small></span></a>
     <ul>
       <li><a href="#g-fa-1" data-page="pg-vol-fa" style="--nc:var(--vol-fa)" title="能不能交：结果能否验证，是否每次都该一样，判据从哪里来"><span class="no">一</span><span class="nt">判据</span><span class="nitem-count">3</span></a></li>
       <li><a href="#g-fa-2" data-page="pg-vol-fa" style="--nc:var(--vol-fa)" title="敢不敢交、值不值得：后果能否恢复，责任由谁承担，成本是否划算"><span class="no">二</span><span class="nt">代价</span><span class="nitem-count">3</span></a></li>
@@ -2361,7 +2483,7 @@ if(document.readyState==='loading'){
     </ul>
   </div>
   <div class="nav-group" data-volgroup="shu">
-    <a class="nav-volhead" href="#vol-shu" data-page="pg-vol-shu" title="跳到方法篇：日常工作如何推进"><span class="chip" style="background:var(--volbg-shu)">3</span><span class="nv-title">方法篇</span><span class="vord">12<small>条</small></span></a>
+    <a class="nav-volhead" href="#vol-shu" data-page="pg-vol-shu" title="跳到 方法篇：日常工作如何推进"><span class="chip" style="background:var(--volbg-shu)">3</span><span class="nv-title">方法篇</span><span class="vord">12<small>条</small></span></a>
     <ul>
       <li><a href="#g-shu-1" data-page="pg-vol-shu" style="--nc:var(--vol-shu)" title="收放的原则、通用句式与长任务节奏"><span class="no">一</span><span class="nt">交代任务</span><span class="nitem-count">3</span></a></li>
       <li><a href="#g-shu-2" data-page="pg-vol-shu" style="--nc:var(--vol-shu)" title="Token 和其他投入怎样分配"><span class="no">二</span><span class="nt">分配资源</span><span class="nitem-count">2</span></a></li>
@@ -2371,7 +2493,7 @@ if(document.readyState==='loading'){
     </ul>
   </div>
   <div class="nav-group" data-volgroup="qi">
-    <a class="nav-volhead" href="#vol-qi" data-page="pg-vol-qi" title="跳到兜底篇：用什么兜住不确定性"><span class="chip" style="background:var(--volbg-qi)">4</span><span class="nv-title">兜底篇</span><span class="vord">13<small>条</small></span></a>
+    <a class="nav-volhead" href="#vol-qi" data-page="pg-vol-qi" title="跳到 兜底篇：用什么兜住不确定性"><span class="chip" style="background:var(--volbg-qi)">4</span><span class="nv-title">兜底篇</span><span class="vord">13<small>条</small></span></a>
     <ul>
       <li><a href="#g-qi-1" data-page="pg-vol-qi" style="--nc:var(--vol-qi)" title="工作台由什么构成，模块怎样拆分，结构怎样生长"><span class="no">一</span><span class="nt">系统设计</span><span class="nitem-count">2</span></a></li>
       <li><a href="#g-qi-2" data-page="pg-vol-qi" style="--nc:var(--vol-qi)" title="回退 · 选型 · 设闸 · 拆分"><span class="no">二</span><span class="nt">过程管理</span><span class="nitem-count">4</span></a></li>
@@ -2381,7 +2503,7 @@ if(document.readyState==='loading'){
     </ul>
   </div>
   <div class="nav-group" data-volgroup="shi">
-    <a class="nav-volhead" href="#vol-shi" data-page="pg-vol-shi" title="跳到趋势篇：浪潮会把我们带向哪里，个人和组织该往哪里投"><span class="chip" style="background:var(--volbg-shi)">5</span><span class="nv-title">趋势篇</span><span class="vord">9<small>条</small></span></a>
+    <a class="nav-volhead" href="#vol-shi" data-page="pg-vol-shi" title="跳到 趋势篇：浪潮会把我们带向哪里，个人和组织该往哪里投"><span class="chip" style="background:var(--volbg-shi)">5</span><span class="nv-title">趋势篇</span><span class="vord">9<small>条</small></span></a>
     <ul>
       <li><a href="#g-shi-1" data-page="pg-vol-shi" style="--nc:var(--vol-shi)" title="为什么是现在；先手优势积累在哪里"><span class="no">一</span><span class="nt">时机判断</span><span class="nitem-count">2</span></a></li>
       <li><a href="#g-shi-2" data-page="pg-vol-shi" style="--nc:var(--vol-shi)" title="成本账、组织形态与工作形态"><span class="no">二</span><span class="nt">成本与形态</span><span class="nitem-count">3</span></a></li>
@@ -2390,7 +2512,7 @@ if(document.readyState==='loading'){
     </ul>
   </div>
   <div class="nav-group" data-volgroup="apx">
-    <a class="nav-volhead" href="#vol-apx" data-page="pg-apx" title="跳到附录速查：金句、术语、提示词与依据"><span class="chip" style="background:var(--volbg-apx)">附</span><span class="nv-title">附录速查</span><span class="vord">4<small>组</small></span></a>
+    <a class="nav-volhead" href="#vol-apx" data-page="pg-apx" title="跳到 附录速查：金句、术语、提示词与依据"><span class="chip" style="background:var(--volbg-apx)">附</span><span class="nv-title">附录速查</span><span class="vord">4<small>组</small></span></a>
     <ul>
       <li><a href="#apx-quote" data-page="pg-apx" style="--nc:var(--vol-apx)"><span class="no">附A</span><span class="nt">金句卡集</span><span class="nitem-count">51</span></a></li>
       <li><a href="#apx-term" data-page="pg-apx" style="--nc:var(--vol-apx)"><span class="no">附B</span><span class="nt">术语速查</span><span class="nitem-count">32</span></a></li>
@@ -2437,31 +2559,31 @@ if(document.readyState==='loading'){
   <div class="volmap" id="volmap">
     <div class="group-label"><h2 class="gl-txt">五卷是一条因果链</h2><span class="gl-line"></span></div>
     <div class="volmap-rows">
-      <a class="vrow" href="#vol-dao" aria-label="跳到目标篇" style="--vc:var(--vol-dao);--vcb:var(--volbg-dao)">
+      <a class="vrow" href="#vol-dao" aria-label="跳到 目标篇" style="--vc:var(--vol-dao);--vcb:var(--volbg-dao)">
         <span class="vg">1</span>
         <span class="vt">目标篇</span>
         <span class="vmain"><span class="vq">第一问 · 该怎样看待智能体</span><span class="vd">把智能体当作员工来管理，由人守住目标、判断和责任；野心决定上限，信念可以练习。</span></span>
         <span class="vcnt">8 条</span>
       </a>
-      <a class="vrow" href="#vol-fa" aria-label="跳到边界篇" style="--vc:var(--vol-fa);--vcb:var(--volbg-fa)">
+      <a class="vrow" href="#vol-fa" aria-label="跳到 边界篇" style="--vc:var(--vol-fa);--vcb:var(--volbg-fa)">
         <span class="vg">2</span>
         <span class="vt">边界篇</span>
         <span class="vmain"><span class="vq">第二问 · 什么交给智能体，什么留给自己</span><span class="vd">结论性的交付必须能验证；署名和最终放行始终由人负责。</span></span>
         <span class="vcnt">9 条</span>
       </a>
-      <a class="vrow" href="#vol-shu" aria-label="跳到方法篇" style="--vc:var(--vol-shu);--vcb:var(--volbg-shu)">
+      <a class="vrow" href="#vol-shu" aria-label="跳到 方法篇" style="--vc:var(--vol-shu);--vcb:var(--volbg-shu)">
         <span class="vg">3</span>
         <span class="vt">方法篇</span>
         <span class="vmain"><span class="vq">第三问 · 日常工作如何推进</span><span class="vd">交代任务、分配资源、推进项目、经营关系、放大野心。</span></span>
         <span class="vcnt">12 条</span>
       </a>
-      <a class="vrow" href="#vol-qi" aria-label="跳到兜底篇" style="--vc:var(--vol-qi);--vcb:var(--volbg-qi)">
+      <a class="vrow" href="#vol-qi" aria-label="跳到 兜底篇" style="--vc:var(--vol-qi);--vcb:var(--volbg-qi)">
         <span class="vg">4</span>
         <span class="vt">兜底篇</span>
         <span class="vmain"><span class="vq">第四问 · 用什么兜住不确定性</span><span class="vd">用工程手段接住随机输出、约束权限与外部输入。</span></span>
         <span class="vcnt">13 条</span>
       </a>
-      <a class="vrow" href="#vol-shi" aria-label="跳到趋势篇" style="--vc:var(--vol-shi);--vcb:var(--volbg-shi)">
+      <a class="vrow" href="#vol-shi" aria-label="跳到 趋势篇" style="--vc:var(--vol-shi);--vcb:var(--volbg-shi)">
         <span class="vg">5</span>
         <span class="vt">趋势篇</span>
         <span class="vmain"><span class="vq">第五问 · 浪潮会把我们带向哪里，个人和组织该往哪里投</span><span class="vd">为什么现在值得做，个人和组织该把能力与资源投到哪里。</span></span>
@@ -4356,61 +4478,61 @@ acceptance = <span class="st">“怎么算通过”</span>  <span class="cm"># �
   <div class="group-label" id="apx-quote"><h3 class="gl-txt">附A — 金句卡集</h3><span class="gl-n">51 张</span><span class="gl-line"></span></div>
   <div class="quotes">
     <div class="grp-h" style="--gc:var(--vol-dao)">目标</div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">把智能体当“数字员工”来管：像带一个人那样，给它目标、边界和验收。</div><div class="qs"><span class="qdot"></span><span class="qsrc">核心比喻 · 见 <a href="#d01">目标01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">目标、判断和责任由人守住，智能体替不了。</div><div class="qs"><span class="qdot"></span><span class="qsrc">三样分工 · 见 <a href="#d02">目标02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先定方向，再决定哪些工作整段交给 AI，判断与责任仍由人守住。</div><div class="qs"><span class="qdot"></span><span class="qsrc">方向 · 见 <a href="#d03">目标03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">模型能复制的执行门槛，随模型变强而降低。相对稳固的是界定问题、判断好坏、承担责任。</div><div class="qs"><span class="qdot"></span><span class="qsrc">价值转移 · 见 <a href="#d04">目标04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">具体实现中可验证的那部分可以交给智能体去做；到底要解决什么问题，仍由人界定。</div><div class="qs"><span class="qdot"></span><span class="qsrc">定义问题 · 见 <a href="#d05">目标05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">产出的构成变了：个人工时不再是唯一的尺度，产出越来越取决于判断力 × 管理半径。</div><div class="qs"><span class="qdot"></span><span class="qsrc">产出构成 · 见 <a href="#d06">目标06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">野心划定上限，切口决定成败的概率：方向要远大，第一刀要小。</div><div class="qs"><span class="qdot"></span><span class="qsrc">项目尺度 · 见 <a href="#d07">目标07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">心理学把“相信自己能做成某件事”称为自我效能感（self-efficacy）。在可控情境下它可以刻意提升，练的是敢不敢开始、肯投入多少、失败之后还试不试。</div><div class="qs"><span class="qdot"></span><span class="qsrc">自我效能感 · 见 <a href="#d08">目标08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">把智能体当“数字员工”来管：像带一个人那样，给它目标、边界和验收。</div><div class="qs"><span class="qdot"></span><span class="qsrc">核心比喻 · 见 <a href="#d01">目标01</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">目标、判断和责任由人守住，智能体替不了。</div><div class="qs"><span class="qdot"></span><span class="qsrc">三样分工 · 见 <a href="#d02">目标02</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先定方向，再决定哪些工作整段交给 AI，判断与责任仍由人守住。</div><div class="qs"><span class="qdot"></span><span class="qsrc">方向 · 见 <a href="#d03">目标03</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">模型能复制的执行门槛，随模型变强而降低。相对稳固的是界定问题、判断好坏、承担责任。</div><div class="qs"><span class="qdot"></span><span class="qsrc">价值转移 · 见 <a href="#d04">目标04</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">具体实现中可验证的那部分可以交给智能体去做；到底要解决什么问题，仍由人界定。</div><div class="qs"><span class="qdot"></span><span class="qsrc">定义问题 · 见 <a href="#d05">目标05</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">产出的构成变了：个人工时不再是唯一的尺度，产出越来越取决于判断力 × 管理半径。</div><div class="qs"><span class="qdot"></span><span class="qsrc">产出构成 · 见 <a href="#d06">目标06</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">野心划定上限，切口决定成败的概率：方向要远大，第一刀要小。</div><div class="qs"><span class="qdot"></span><span class="qsrc">项目尺度 · 见 <a href="#d07">目标07</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-dao)"><div class="qmark" aria-hidden="true">“</div><div class="qt">心理学把“相信自己能做成某件事”称为自我效能感（self-efficacy）。在可控情境下它可以刻意提升，练的是敢不敢开始、肯投入多少、失败之后还试不试。</div><div class="qs"><span class="qdot"></span><span class="qsrc">自我效能感 · 见 <a href="#d08">目标08</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
     <div class="grp-h" style="--gc:var(--vol-fa)">边界</div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">结论与正式交付有现成、廉价、可靠的判据，才谈得上委托；结论难验证，就由人承担，探索仍可交出去。</div><div class="qs"><span class="qdot"></span><span class="qsrc">全站判据 · 见 <a href="#f01">边界01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">每次都该一样的部分交给确定性软件，智能体只做允许每次不同的部分。确定性软件指相同输入下结果不变的软件。</div><div class="qs"><span class="qdot"></span><span class="qsrc">工程原则 · 见 <a href="#f02">边界02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">判据要现成：继承领域既有的检验。</div><div class="qs"><span class="qdot"></span><span class="qsrc">判据来源 · 见 <a href="#f03">边界03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">删除线上数据、发布、付款这类后果不可恢复的动作，智能体最多做到草稿，放行由人。不可恢复指后果退不回原状。</div><div class="qs"><span class="qdot"></span><span class="qsrc">不可恢复动作 · 见 <a href="#f04">边界04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">智能体可以接管具体环节，但署名、学术诚信与责任最终仍由人承担。</div><div class="qs"><span class="qdot"></span><span class="qsrc">责任边界 · 见 <a href="#f05">边界05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">可验证只说明交得出去；把交代、复核、返工与兜底的成本算进去，仍优于自己动手，才值得委托。</div><div class="qs"><span class="qdot"></span><span class="qsrc">委托收益 · 见 <a href="#f06">边界06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">AI 擅长“生成”，“为真”由人负责：它生成的数字、引用、代码、图表与结论都要复核，验证完成之前只是草稿、假设或线索。</div><div class="qs"><span class="qdot"></span><span class="qsrc">复核底线 · 见 <a href="#f07">边界07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">产出者的自评只是线索。验收先分合格与好坏：判据守住合格的下限，够不够好另立标准。关键交付拿独立判据与独立证据，由未参与产出的人验收。</div><div class="qs"><span class="qdot"></span><span class="qsrc">独立验收 · 见 <a href="#f08">边界08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">智能体容易迎合对话里已有的立场：你把假设告诉它，它倾向确认；你问“这个想法行不行”，它倾向说行。问出结论之前，先给它立一个反方任务。</div><div class="qs"><span class="qdot"></span><span class="qsrc">迎合倾向 · 见 <a href="#f09">边界09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">结论与正式交付有现成、廉价、可靠的判据，才谈得上委托；结论难验证，就由人承担，探索仍可交出去。</div><div class="qs"><span class="qdot"></span><span class="qsrc">全站判据 · 见 <a href="#f01">边界01</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">每次都该一样的部分交给确定性软件，智能体只做允许每次不同的部分。确定性软件指相同输入下结果不变的软件。</div><div class="qs"><span class="qdot"></span><span class="qsrc">工程原则 · 见 <a href="#f02">边界02</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">判据要现成：继承领域既有的检验。</div><div class="qs"><span class="qdot"></span><span class="qsrc">判据来源 · 见 <a href="#f03">边界03</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">删除线上数据、发布、付款这类后果不可恢复的动作，智能体最多做到草稿，放行由人。不可恢复指后果退不回原状。</div><div class="qs"><span class="qdot"></span><span class="qsrc">不可恢复动作 · 见 <a href="#f04">边界04</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">智能体可以接管具体环节，但署名、学术诚信与责任最终仍由人承担。</div><div class="qs"><span class="qdot"></span><span class="qsrc">责任边界 · 见 <a href="#f05">边界05</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">可验证只说明交得出去；把交代、复核、返工与兜底的成本算进去，仍优于自己动手，才值得委托。</div><div class="qs"><span class="qdot"></span><span class="qsrc">委托收益 · 见 <a href="#f06">边界06</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">AI 擅长“生成”，“为真”由人负责：它生成的数字、引用、代码、图表与结论都要复核，验证完成之前只是草稿、假设或线索。</div><div class="qs"><span class="qdot"></span><span class="qsrc">复核底线 · 见 <a href="#f07">边界07</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">产出者的自评只是线索。验收先分合格与好坏：判据守住合格的下限，够不够好另立标准。关键交付拿独立判据与独立证据，由未参与产出的人验收。</div><div class="qs"><span class="qdot"></span><span class="qsrc">独立验收 · 见 <a href="#f08">边界08</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-fa)"><div class="qmark" aria-hidden="true">“</div><div class="qt">智能体容易迎合对话里已有的立场：你把假设告诉它，它倾向确认；你问“这个想法行不行”，它倾向说行。问出结论之前，先给它立一个反方任务。</div><div class="qs"><span class="qdot"></span><span class="qsrc">迎合倾向 · 见 <a href="#f09">边界09</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
     <div class="grp-h" style="--gc:var(--vol-shu)">方法</div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">目标、边界和验收标准由人写清，实现路径交给智能体；放开之后，验收由人收回。</div><div class="qs"><span class="qdot"></span><span class="qsrc">委托方法 · 见 <a href="#s01">方法01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">交代任务的通用句式是 目标 + 边界 + 交付格式 + 验收标准。缺了哪一栏，智能体多半会自己补一个默认值。任务链条越长、代价越高、后果越难恢复，默认值填错之后的返工就越贵。</div><div class="qs"><span class="qdot"></span><span class="qsrc">提示词骨架 · 见 <a href="#s02">方法02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先给出大纲与雏形，再逐轮收窄，比一次性生成更稳妥。骨架错了就退回大纲重来。</div><div class="qs"><span class="qdot"></span><span class="qsrc">长任务节奏 · 见 <a href="#s03">方法03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">Token 配比指一次任务里 Token 花在各个阶段的相对份额。认真打磨时是 5% 的 Demo，95% 的检查、优化、测试与整理。</div><div class="qs"><span class="qdot"></span><span class="qsrc">Token 配比 · 见 <a href="#s04">方法04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">资源跟着方向和价值走。方向没定就小步试，用低成本换信息；方向已定且值得做，就按当前里程碑配齐资源。</div><div class="qs"><span class="qdot"></span><span class="qsrc">投入节奏 · 见 <a href="#s05">方法05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先证伪，再定方案，最后展开工作。雏形只用来证伪关键假设，计划书定稿之后才正式开工。</div><div class="qs"><span class="qdot"></span><span class="qsrc">项目顺序 · 见 <a href="#s06">方法06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">探索可以并行开上百个窗口，交付阶段同时只留一两个项目。</div><div class="qs"><span class="qdot"></span><span class="qsrc">验收纪律 · 见 <a href="#s07">方法07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">小任务通过，只说明它在相近难度和相近场景下可靠，所以授权以已经证明的能力为限。后果不可恢复的动作，每次都由人批准。</div><div class="qs"><span class="qdot"></span><span class="qsrc">信任预算 · 见 <a href="#s08">方法08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">纠正落到规则里才管用。口头重说只改这一轮，写进模板、判据或指令的纠正，往后各次都生效。</div><div class="qs"><span class="qdot"></span><span class="qsrc">纠正落规则 · 见 <a href="#s09">方法09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">直接说明最终想达到的结果，下一步怎么走留给智能体。所以每派一次任务，都值得追问一句：真正想要的结果是什么？</div><div class="qs"><span class="qdot"></span><span class="qsrc">高度句式 · 见 <a href="#s10">方法10</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">将此任务做得更深，而非更大。</div><div class="qs"><span class="qdot"></span><span class="qsrc">深度句式 · 见 <a href="#s11">方法11</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">跳出自己所处的领域，让模型借多个领域的方法、材料与判据审视自己的工作。过去因专家成本而难以得到的视角，现在可以借到。</div><div class="qs"><span class="qdot"></span><span class="qsrc">广度技巧 · 见 <a href="#s12">方法12</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">目标、边界和验收标准由人写清，实现路径交给智能体；放开之后，验收由人收回。</div><div class="qs"><span class="qdot"></span><span class="qsrc">委托方法 · 见 <a href="#s01">方法01</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">交代任务的通用句式是 目标 + 边界 + 交付格式 + 验收标准。缺了哪一栏，智能体多半会自己补一个默认值。任务链条越长、代价越高、后果越难恢复，默认值填错之后的返工就越贵。</div><div class="qs"><span class="qdot"></span><span class="qsrc">提示词骨架 · 见 <a href="#s02">方法02</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先给出大纲与雏形，再逐轮收窄，比一次性生成更稳妥。骨架错了就退回大纲重来。</div><div class="qs"><span class="qdot"></span><span class="qsrc">长任务节奏 · 见 <a href="#s03">方法03</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">Token 配比指一次任务里 Token 花在各个阶段的相对份额。认真打磨时是 5% 的 Demo，95% 的检查、优化、测试与整理。</div><div class="qs"><span class="qdot"></span><span class="qsrc">Token 配比 · 见 <a href="#s04">方法04</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">资源跟着方向和价值走。方向没定就小步试，用低成本换信息；方向已定且值得做，就按当前里程碑配齐资源。</div><div class="qs"><span class="qdot"></span><span class="qsrc">投入节奏 · 见 <a href="#s05">方法05</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先证伪，再定方案，最后展开工作。雏形只用来证伪关键假设，计划书定稿之后才正式开工。</div><div class="qs"><span class="qdot"></span><span class="qsrc">项目顺序 · 见 <a href="#s06">方法06</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">探索可以并行开上百个窗口，交付阶段同时只留一两个项目。</div><div class="qs"><span class="qdot"></span><span class="qsrc">验收纪律 · 见 <a href="#s07">方法07</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">小任务通过，只说明它在相近难度和相近场景下可靠，所以授权以已经证明的能力为限。后果不可恢复的动作，每次都由人批准。</div><div class="qs"><span class="qdot"></span><span class="qsrc">信任预算 · 见 <a href="#s08">方法08</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">纠正落到规则里才管用。口头重说只改这一轮，写进模板、判据或指令的纠正，往后各次都生效。</div><div class="qs"><span class="qdot"></span><span class="qsrc">纠正落规则 · 见 <a href="#s09">方法09</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">直接说明最终想达到的结果，下一步怎么走留给智能体。所以每派一次任务，都值得追问一句：真正想要的结果是什么？</div><div class="qs"><span class="qdot"></span><span class="qsrc">高度句式 · 见 <a href="#s10">方法10</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">将此任务做得更深，而非更大。</div><div class="qs"><span class="qdot"></span><span class="qsrc">深度句式 · 见 <a href="#s11">方法11</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shu)"><div class="qmark" aria-hidden="true">“</div><div class="qt">跳出自己所处的领域，让模型借多个领域的方法、材料与判据审视自己的工作。过去因专家成本而难以得到的视角，现在可以借到。</div><div class="qs"><span class="qdot"></span><span class="qsrc">广度技巧 · 见 <a href="#s12">方法12</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
     <div class="grp-h" style="--gc:var(--vol-qi)">兜底</div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">工具与主循环写在流程里，不写在提示词里。</div><div class="qs"><span class="qdot"></span><span class="qsrc">兜底篇立场 · 见 <a href="#q01">兜底01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">模块化的前提是接口先定。接口定下来，模块才可替换，否则只是口号。</div><div class="qs"><span class="qdot"></span><span class="qsrc">接口先行 · 见 <a href="#q02">兜底02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">提示词、任务规则、关键上下文与产物原则上纳入 Git，勤打 tag、勤做备份。</div><div class="qs"><span class="qdot"></span><span class="qsrc">版本管理 · 见 <a href="#q03">兜底03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先划定数据与保密边界，再以成熟智能体跑通场景；确实需要时，才考虑自研框架。</div><div class="qs"><span class="qdot"></span><span class="qsrc">选型路径 · 见 <a href="#q04">兜底04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">工程热情要受验收标准约束：没有验收标准的功能优先裁剪，除非它本身是用来探明需求的探索。</div><div class="qs"><span class="qdot"></span><span class="qsrc">裁剪判据 · 见 <a href="#q05">兜底05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">多智能体是一次组织重构。拆早了，只是把一次调试变成多次协同。</div><div class="qs"><span class="qdot"></span><span class="qsrc">协作形态 · 见 <a href="#q06">兜底06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">跑通时当场存下原料，事后凭记忆补记，细节多半对不上。</div><div class="qs"><span class="qdot"></span><span class="qsrc">资产沉淀 · 见 <a href="#q07">兜底07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">多人共用智能体时，共用的是同一套判据、权限、资产与责任归属，账号本身各用各的也无妨。</div><div class="qs"><span class="qdot"></span><span class="qsrc">团队共用 · 见 <a href="#q08">兜底08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">否掉的路最常被省，也最有用，它能看出结论是不是碰巧得到的，也让后来者不必重走。</div><div class="qs"><span class="qdot"></span><span class="qsrc">否掉的路 · 见 <a href="#q09">兜底09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">网页、邮件、文件与他人仓库都按不可信输入处理：可以当数据读取，不能据其改写目标、扩大权限或触发高风险动作。</div><div class="qs"><span class="qdot"></span><span class="qsrc">信任边界 · 见 <a href="#q10">兜底10</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">写进长期记忆的东西，可能在后续任务里被当成既定前提；记忆要有门槛、来源和过期机制，不能只进不出。</div><div class="qs"><span class="qdot"></span><span class="qsrc">记忆门槛 · 见 <a href="#q11">兜底11</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">批准是最后一道闸：批准提示看得越多，人越难逐条认真判断。只靠每次都问不够，还要把智能体能碰到的东西封住。</div><div class="qs"><span class="qdot"></span><span class="qsrc">边界靠封 · 见 <a href="#q12">兜底12</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">回溯的前提是记录本身可信。记录同样是不可信输入：它记下的未必是发生过的事。</div><div class="qs"><span class="qdot"></span><span class="qsrc">记录可信 · 见 <a href="#q13">兜底13</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">工具与主循环写在流程里，不写在提示词里。</div><div class="qs"><span class="qdot"></span><span class="qsrc">兜底篇立场 · 见 <a href="#q01">兜底01</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">模块化的前提是接口先定。接口定下来，模块才可替换，否则只是口号。</div><div class="qs"><span class="qdot"></span><span class="qsrc">接口先行 · 见 <a href="#q02">兜底02</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">提示词、任务规则、关键上下文与产物原则上纳入 Git，勤打 tag、勤做备份。</div><div class="qs"><span class="qdot"></span><span class="qsrc">版本管理 · 见 <a href="#q03">兜底03</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">先划定数据与保密边界，再以成熟智能体跑通场景；确实需要时，才考虑自研框架。</div><div class="qs"><span class="qdot"></span><span class="qsrc">选型路径 · 见 <a href="#q04">兜底04</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">工程热情要受验收标准约束：没有验收标准的功能优先裁剪，除非它本身是用来探明需求的探索。</div><div class="qs"><span class="qdot"></span><span class="qsrc">裁剪判据 · 见 <a href="#q05">兜底05</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">多智能体是一次组织重构。拆早了，只是把一次调试变成多次协同。</div><div class="qs"><span class="qdot"></span><span class="qsrc">协作形态 · 见 <a href="#q06">兜底06</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">跑通时当场存下原料，事后凭记忆补记，细节多半对不上。</div><div class="qs"><span class="qdot"></span><span class="qsrc">资产沉淀 · 见 <a href="#q07">兜底07</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">多人共用智能体时，共用的是同一套判据、权限、资产与责任归属，账号本身各用各的也无妨。</div><div class="qs"><span class="qdot"></span><span class="qsrc">团队共用 · 见 <a href="#q08">兜底08</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">否掉的路最常被省，也最有用，它能看出结论是不是碰巧得到的，也让后来者不必重走。</div><div class="qs"><span class="qdot"></span><span class="qsrc">否掉的路 · 见 <a href="#q09">兜底09</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">网页、邮件、文件与他人仓库都按不可信输入处理：可以当数据读取，不能据其改写目标、扩大权限或触发高风险动作。</div><div class="qs"><span class="qdot"></span><span class="qsrc">信任边界 · 见 <a href="#q10">兜底10</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">写进长期记忆的东西，可能在后续任务里被当成既定前提；记忆要有门槛、来源和过期机制，不能只进不出。</div><div class="qs"><span class="qdot"></span><span class="qsrc">记忆门槛 · 见 <a href="#q11">兜底11</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">批准是最后一道闸：批准提示看得越多，人越难逐条认真判断。只靠每次都问不够，还要把智能体能碰到的东西封住。</div><div class="qs"><span class="qdot"></span><span class="qsrc">边界靠封 · 见 <a href="#q12">兜底12</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-qi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">回溯的前提是记录本身可信。记录同样是不可信输入：它记下的未必是发生过的事。</div><div class="qs"><span class="qdot"></span><span class="qsrc">记录可信 · 见 <a href="#q13">兜底13</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
     <div class="grp-h" style="--gc:var(--vol-shi)">趋势</div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">有些环节由人做要排队，还要跨部门沟通，智能体却可以同时试几个方案。这类环节适合优先接入，前提是结果可验证、验收判据现成、出错的后果能恢复。</div><div class="qs"><span class="qdot"></span><span class="qsrc">行动信号 · 见 <a href="#t01">趋势01</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">依赖特定版本的技巧，会随模型升级贬值；验证过的判据与不依赖具体模型的结构留得更久。</div><div class="qs"><span class="qdot"></span><span class="qsrc">累积判断 · 见 <a href="#t02">趋势02</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">同一能力门槛下，单位成本整体下降。此时更值钱的是把需求说清楚、把结果验明白，并把有效做法复用到多项任务。</div><div class="qs"><span class="qdot"></span><span class="qsrc">Token 经济学 · 见 <a href="#t03">趋势03</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">1 个研究者 + N 个智能体 ≈ 一支队伍。前提是分工在验收标准上成立。</div><div class="qs"><span class="qdot"></span><span class="qsrc">组织形式 · 见 <a href="#t04">趋势04</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">自然语言委托已进入编程，科研里也出现了零散的迁移尝试。实现路径可以交给智能体，代码审阅和验收不能省。</div><div class="qs"><span class="qdot"></span><span class="qsrc">工作形态 · 见 <a href="#t05">趋势05</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">我给研究者列的能力清单是：判断力 + 品味 + 哲学 + 管理学 + 经济学。执行可以交给智能体，经验不能清零。</div><div class="qs"><span class="qdot"></span><span class="qsrc">能力权重 · 见 <a href="#t06">趋势06</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">个人该投向的，是可验证的领域、自己握得住验收标准的领域，以及能沉淀成资产的环节；前提是成果有人要、手里有模型复制不了的东西。</div><div class="qs"><span class="qdot"></span><span class="qsrc">投入方向 · 见 <a href="#t07">趋势07</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">三个投入条件对组织同样成立。组织比个人更有条件长期承担两个位置：造尺子，以及判据还没造出来的题。</div><div class="qs"><span class="qdot"></span><span class="qsrc">组织投入 · 见 <a href="#t08">趋势08</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
-    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">方法论读十遍，不如完整跑通一个小项目。</div><div class="qs"><span class="qdot"></span><span class="qsrc">上手路径 · 见 <a href="#t09">趋势09</a></span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">有些环节由人做要排队，还要跨部门沟通，智能体却可以同时试几个方案。这类环节适合优先接入，前提是结果可验证、验收判据现成、出错的后果能恢复。</div><div class="qs"><span class="qdot"></span><span class="qsrc">行动信号 · 见 <a href="#t01">趋势01</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">依赖特定版本的技巧，会随模型升级贬值；验证过的判据与不依赖具体模型的结构留得更久。</div><div class="qs"><span class="qdot"></span><span class="qsrc">累积判断 · 见 <a href="#t02">趋势02</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">同一能力门槛下，单位成本整体下降。此时更值钱的是把需求说清楚、把结果验明白，并把有效做法复用到多项任务。</div><div class="qs"><span class="qdot"></span><span class="qsrc">Token 经济学 · 见 <a href="#t03">趋势03</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">1 个研究者 + N 个智能体 ≈ 一支队伍。前提是分工在验收标准上成立。</div><div class="qs"><span class="qdot"></span><span class="qsrc">组织形式 · 见 <a href="#t04">趋势04</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">自然语言委托已进入编程，科研里也出现了零散的迁移尝试。实现路径可以交给智能体，代码审阅和验收不能省。</div><div class="qs"><span class="qdot"></span><span class="qsrc">工作形态 · 见 <a href="#t05">趋势05</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">我给研究者列的能力清单是：判断力 + 品味 + 哲学 + 管理学 + 经济学。执行可以交给智能体，经验不能清零。</div><div class="qs"><span class="qdot"></span><span class="qsrc">能力权重 · 见 <a href="#t06">趋势06</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">个人该投向的，是可验证的领域、自己握得住验收标准的领域，以及能沉淀成资产的环节；前提是成果有人要、手里有模型复制不了的东西。</div><div class="qs"><span class="qdot"></span><span class="qsrc">投入方向 · 见 <a href="#t07">趋势07</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">三个投入条件对组织同样成立。组织比个人更有条件长期承担两个位置：造尺子，以及判据还没造出来的题。</div><div class="qs"><span class="qdot"></span><span class="qsrc">组织投入 · 见 <a href="#t08">趋势08</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-shi)"><div class="qmark" aria-hidden="true">“</div><div class="qt">方法论读十遍，不如完整跑通一个小项目。</div><div class="qs"><span class="qdot"></span><span class="qsrc">上手路径 · 见 <a href="#t09">趋势09</a></span><button class="act" type="button" title="复制金句" aria-label="复制金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
   </div>
 
   <!-- ===== 附B 术语速查 ===== -->
@@ -5133,11 +5255,20 @@ function setDrawer(open,opts){
   setDrawerInert(open);
   if(menuBtn){
     menuBtn.setAttribute('aria-expanded',open?'true':'false');
-    menuBtn.setAttribute('aria-label',open?'关闭目录':'打开目录');
+    menuBtn.setAttribute('aria-label',open?t('menu_close'):t('menu_open'));
   }
   /* 打开时把焦点送进抽屉，关闭时归还给按钮——键盘用户不至于掉队 */
   if(open){
-    var first=sidebar.querySelector('a,button');
+    /* 语言入口在宽于 380px 时 display:none，但仍是 DOM 里的第一个链接。
+       getClientRects() 为空的元素不能 focus；找第一个真正可见的入口。 */
+    var candidates=sidebar.querySelectorAll('a[href],button');
+    var first=null;
+    for(var i=0;i<candidates.length;i++){
+      var el=candidates[i];
+      if(!el.disabled&&el.getAttribute('tabindex')!=='-1'&&el.getClientRects().length){
+        first=el;break;
+      }
+    }
     if(first)first.focus();
   }else if(!(opts&&opts.keepFocus)&&document.activeElement&&sidebar.contains(document.activeElement)){
     if(menuBtn)menuBtn.focus();
@@ -5191,7 +5322,7 @@ function flashCopied(el){
     saved=el.getAttribute('title')||'';
     el.setAttribute('data-title',saved);
   }
-  el.setAttribute('title','已复制 ✓');
+  el.setAttribute('title',t('copied'));
   el.classList.add('done');
   clearTimeout(el.__flashTimer);
   el.__flashTimer=setTimeout(function(){
@@ -5234,11 +5365,11 @@ function copyCard(btn){
   var noText=no?no.textContent.replace(/★/g,'').trim():'';
   var titleText=title?title.textContent.trim():'';
   var link=location.href.split('#')[0]+'#'+id;
-  var text='【'+noText+'】'+titleText+' · '+link;
+  var text=t('copy_card_fmt',{no:noText,title:titleText,link:link});
   /* 先toast成功再等复制完成是不诚实的：真失败了用户手里什么都没有。
      等 writeClip 的 promise 落定（含 fallback 的结果）再报状态。 */
   writeClip(text).then(function(ok){
-    toast(ok===false?'复制失败，请手动复制':'链接已复制 · '+noText);
+    toast(ok===false?t('copy_failed'):t('copy_link_ok',{no:noText}));
     /* 图标短促变色，与金句卡、场景提示词卡同一套反馈。
        卡片复制钮默认 opacity:0（只在悬停时显形），.done 会把它点着——
        复制之后指针已经移开，没有这一下就没有任何就地反馈。 */
@@ -5257,11 +5388,11 @@ document.querySelectorAll('.pl-item').forEach(function(item){
     item.querySelectorAll('.pr').forEach(function(r){
       var k=r.querySelector('.pk').textContent.trim();
       var v=r.querySelector('.pv').textContent.trim();
-      if(k&&v)lines.push(k+'：'+v);
+      if(k&&v)lines.push(k+t('prompt_kv_sep')+v);
     });
     var scene=item.querySelector('.sc').textContent.trim();
     writeClip(scene+'\n'+lines.join('\n')).then(function(ok){
-      toast(ok===false?'复制失败，请手动复制':'提示词已复制 · '+scene);
+      toast(ok===false?t('copy_failed'):t('copy_prompt_ok',{scene:scene}));
       if(ok!==false)flashCopied(item.querySelector('.pl-act'));
     });
   };
@@ -5279,7 +5410,7 @@ document.querySelectorAll('.qcard').forEach(function(card){
   var act=function(){
     var text=card.querySelector('.qt').textContent.trim();
     writeClip(text).then(function(ok){
-      toast(ok===false?'复制失败，请手动复制':'金句已复制');
+      toast(ok===false?t('copy_failed'):t('copy_quote_ok'));
       if(ok!==false)flashCopied(card.querySelector('.act'));
     });
   };
@@ -6062,20 +6193,20 @@ document.querySelectorAll('.qcard').forEach(function(card){
     if (dt) return { name: dt.trim(), sub: '' };
     var gl = sec.querySelector('.gl-txt');
     if (gl) return { name: gl.textContent.trim(), sub: '' };
-    return { name: '第 ' + (pages.indexOf(sec) + 1) + ' 页', sub: '' };
+    return { name: t('page_fallback', { n: pages.indexOf(sec) + 1 }), sub: '' };
   }
   pages.forEach(function (sec, i) {
     var foot = sec.querySelector('.page-foot');
     if (!foot) return;
     var prev = i > 0 ? pages[i - 1] : null;
     var next = i + 1 < pages.length ? pages[i + 1] : null;
-    var html = '<nav class="pf-nav" aria-label="本页翻页">';
+    var html = '<nav class="pf-nav" aria-label="' + t('pf_nav_label') + '">';
     /* href 用 section 自身的 id（pg-…）——它一定存在；无 JS 时也能落到那一页 */
     html += prev
-      ? '<a class="pf" href="#' + prev.getAttribute('data-page') + '" data-goto-page="' + prev.getAttribute('data-page') + '"><span class="pf-dir">← 上一页</span><span class="pf-t">' + pageMeta(prev).name + '</span></a>'
+      ? '<a class="pf" href="#' + prev.getAttribute('data-page') + '" data-goto-page="' + prev.getAttribute('data-page') + '"><span class="pf-dir">' + t('pf_prev') + '</span><span class="pf-t">' + pageMeta(prev).name + '</span></a>'
       : '<span class="pf pf-empty"></span>';
     html += next
-      ? '<a class="pf" href="#' + next.getAttribute('data-page') + '" data-goto-page="' + next.getAttribute('data-page') + '"><span class="pf-dir">下一页 →</span><span class="pf-t">' + pageMeta(next).name + '</span><span class="pf-s">' + pageMeta(next).sub + '</span></a>'
+      ? '<a class="pf" href="#' + next.getAttribute('data-page') + '" data-goto-page="' + next.getAttribute('data-page') + '"><span class="pf-dir">' + t('pf_next') + '</span><span class="pf-t">' + pageMeta(next).name + '</span><span class="pf-s">' + pageMeta(next).sub + '</span></a>'
       : '<span class="pf pf-empty"></span>';
     html += '</nav>';
     foot.innerHTML = html;
@@ -6123,7 +6254,7 @@ var navList=[];
 var navCur=-1;
 
 /* 窄屏放不下长占位文字，显示成半截；按视口宽度换成短的 */
-var PH_LONG='搜索原则、术语、金句…', PH_SHORT='搜索…';
+var PH_LONG=t('search_placeholder'), PH_SHORT=t('search_placeholder_short');
 function syncPlaceholder(){
   if(!searchInput)return;
   searchInput.placeholder=window.innerWidth<=640?PH_SHORT:PH_LONG;
@@ -6355,10 +6486,10 @@ function updatePill(){
   if(!sRes)return;
   var n=navList.length;
   if(!n){sRes.innerHTML='';sRes.classList.remove('show');return}
-  var pos=(navCur>=0)?(navCur+1)+' / '+n:n+' 项';
-  sRes.innerHTML='<button class="sp" type="button" title="上一个（Shift+Enter 或 ↑）" aria-label="上一个命中">↑</button>'
+  var pos=(navCur>=0)?(navCur+1)+' / '+n:t(n===1?'hits_one':'hits',{n:n});
+  sRes.innerHTML='<button class="sp" type="button" title="'+t('hit_prev')+'" aria-label="'+t('hit_prev_label')+'">↑</button>'
     +'<span class="sc">'+pos+'</span>'
-    +'<button class="sn" type="button" title="下一个（Enter 或 ↓）" aria-label="下一个命中">↓</button>';
+    +'<button class="sn" type="button" title="'+t('hit_next')+'" aria-label="'+t('hit_next_label')+'">↓</button>';
   sRes.classList.add('show');
 }
 
@@ -6700,7 +6831,7 @@ function doSearch(q){
   }else{
     navList=[];
     updatePill();
-    sRes.innerHTML='没有匹配的内容';
+    sRes.innerHTML=t('no_hit_title');
     sRes.classList.add('show');
   }
 }

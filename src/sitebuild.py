@@ -25,6 +25,7 @@ setup()
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
+import i18n
 from derive import EXPECTED_VOL_ORDER, hero_stats, write_atomic
 from render.blocks import md_inline, render_block
 from render.content import load_all_principles, load_yaml, read
@@ -38,19 +39,17 @@ TPL_DIR = os.path.join(ROOT, 'src', 'templates')
 CSS_ORDER = [
     'tokens.css', 'base.css', 'topbar.css', 'layout.css', 'hero.css',
     'volume.css', 'cards.css', 'blocks.css', 'appendix.css', 'index.css',
-    'search.css', 'pager.css', 'responsive.css', 'print.css',
+    'search.css', 'pager.css', 'responsive.css', 'i18n.css', 'print.css',
 ]
 JS_ORDER = [
-    'theme.js', 'motion.js', 'progress.js', 'nav.js', 'toast.js', 'clipboard.js',
-    'sidebar.js', 'pager.js', 'search.js',
+    'i18n.js', 'theme.js', 'motion.js', 'progress.js', 'nav.js', 'toast.js',
+    'clipboard.js', 'sidebar.js', 'pager.js', 'search.js',
 ]
-# 主题初始化必须在首帧之前跑（否则存过亮色的用户首载会闪黑屏），置入
-# <head> 且排在 <style> 之后——applyTheme 现读 --bg 改写 theme-color meta，
-# 样式表未解析时取不到计算值，改写会静默跳过；其余脚本操作 DOM，放 body 末尾。
-THEME_JS = 'theme.js'
-
-# 卷序的中文序号（目标/边界/方法/兜底/趋势 = 第一问…第五问）
-CN_ORD = {1: '一', 2: '二', 3: '三', 4: '四', 5: '五'}
+# 首帧之前要在 <head> 里跑的两件：界面文案函数 t()（theme.js 绑按钮时要用）
+# 与主题初始化（否则存过亮色的用户首载会闪黑屏）。排在 <style> 之后——
+# applyTheme 现读 --bg 改写 theme-color meta，样式表未解析时取不到计算值，
+# 改写会静默跳过；其余脚本操作 DOM，放 body 末尾。
+HEAD_JS = ('i18n.js', 'theme.js')
 
 # 卡片两层的划分：主张层（默认可见）与论证层（.detail，常显）。
 # 过去论证层默认 hidden、由折叠按钮展开（VISIBLE_BLOCKS 决定归属）；
@@ -91,12 +90,16 @@ def _copy_atomic(src, dst):
         raise
 
 
-def sync_dist(html):
+def sync_dist(html, lang=i18n.DEFAULT_LANG):
     """把页面和它引用的本地图片收拢到 dist/，供整目录上传。
 
     dist/ 是唯一的构建产物目录，也是本地预览与验证的站点根；根目录
     不再保留 index.html 副本。只写 HTML 会让 favicon 与 og.png 在线上
     404，因此缺任一资产都应让构建失败，而不是生成不完整的发布目录。
+
+    中文页是 dist/index.html，资产与它同级；英文页是 dist/en/index.html，
+    图标按 ../icon.jpg 引用根目录那一份，分享图用绝对地址，所以英文页
+    不复制资产——上传整个 dist/ 时两边都在。
     """
     dist = os.path.join(ROOT, 'dist')
     assets = os.path.join(ROOT, 'src', 'assets')
@@ -105,21 +108,35 @@ def sync_dist(html):
         src = os.path.join(assets, name)
         if not os.path.isfile(src):
             raise FileNotFoundError('发布缺少资产：%s' % src)
-    write_atomic(os.path.join(dist, 'index.html'), html)
+    en_og = os.path.join(assets, 'og-en.png')
+    if lang == 'en' and not os.path.isfile(en_og):
+        raise FileNotFoundError('英文发布缺少分享图：%s' % en_og)
+    write_atomic(os.path.join(ROOT, i18n.config(lang)['out']), html)
+    # 图标由两版共用；只构建英文时也要补上根目录这一份，否则 ../icon.jpg 404。
     for name in names:
         _copy_atomic(os.path.join(assets, name), os.path.join(dist, name))
-    print('dist/  发布目录已更新：index.html + icon.jpg + og.png')
+    if lang == i18n.DEFAULT_LANG:
+        print('dist/  发布目录已更新：index.html + icon.jpg + og.png')
+    else:
+        # 英文页有自己的分享图；HTML 里用绝对地址 /en/og.png。
+        _copy_atomic(en_og, os.path.join(dist, 'en', 'og.png'))
+        print('dist/en/  发布目录已更新：index.html + og.png（根目录图标已同步）')
 
 
-def content_revised():
-    """「内容校订」日期：content/ 最后一次改动的那天，不是构建那天。
+def content_revised(paths='content'):
+    """「内容校订」日期：该版内容最后一次改动的那天，不是构建那天。
 
     用构建时刻当校订日期有个漏洞：内容一个字没动，只是重新构建或重新
     发布一次，页脚与 JSON-LD 的 dateModified 就跟着往前走，页面等于
-    谎报了一次校订。这里取 content/ 最近一次提交的日期；工作区里
-    content/ 还有没提交的改动（正在改稿）时取当天；拿不到 git（导出的
-    源码包、没装 git）时退回当天。
+    谎报了一次校订。这里取该版内容路径最近一次提交的日期；工作区里它
+    还有没提交的改动（正在改稿）时取当天；拿不到 git（导出的源码包、
+    没装 git）时退回当天。
+
+    paths 可以是单个路径或路径规格列表。中文页必须排除 content/en/：
+    否则只改英文稿，中文页的校订日期也会跟着走。
     """
+    if isinstance(paths, str):
+        paths = [paths]
     today = datetime.date.today()
 
     def git(*args):
@@ -129,9 +146,9 @@ def content_revised():
 
     try:
         # 有未提交改动（含新加的卡）：这次构建就是校订
-        if git('status', '--porcelain', '--', 'content').stdout.strip():
+        if git('status', '--porcelain', '--', *paths).stdout.strip():
             return today
-        out = git('log', '-1', '--format=%cs', '--', 'content').stdout.strip()
+        out = git('log', '-1', '--format=%cs', '--', *paths).stdout.strip()
         if out:
             return datetime.date.fromisoformat(out.splitlines()[0])
     except (OSError, subprocess.SubprocessError, ValueError):
@@ -165,11 +182,28 @@ def _similar(a, b):
     return lcs >= 0.8 * min(la, lb)
 
 
-def build():
+def build(lang=i18n.DEFAULT_LANG):
+    """渲染一版页面：中文（缺省）→ dist/index.html，英文 → dist/en/index.html。
+
+    两版走同一条管线，内容目录与语言口径由 i18n 决定：中文 content/，
+    英文 content/en/；界面文案取自 content/ui.yaml。
+    """
+    cfg = i18n.config(lang)
+    ui = i18n.ui_strings(lang)
+    cdir = cfg['content']
+
+    def unit_text(n, key):
+        """计数单位的单复数：英文 1 item / 2 items；中文两种同形。"""
+        try:
+            singular = int(n) == 1
+        except (TypeError, ValueError):
+            singular = False
+        return (ui.get(key + '_one') if singular else None) or ui[key]
+
     # 名称表在剥号之前装好：原则是 short / 完整 title，附B 是术语名。
     # 内容层用「完整名称」显式标记路标；构建与校验共用同一份注册表。
-    raw_principles = load_all_principles()
-    raw_appendix = load_yaml('content/appendix.yaml')
+    raw_principles = load_all_principles(i18n.principles_dir(lang))
+    raw_appendix = load_yaml(cdir + '/appendix.yaml')
     name2id, name_conflicts = reflinks.build_name_index(
         raw_principles, raw_appendix.get('terms') or [])
     if name_conflicts:
@@ -179,29 +213,30 @@ def build():
     # 正文里的编号引用在显示层剥掉：读者记不住「方法07」，
     # 括号里只剩编号的整段消失，只剩文字的只留文字。
     # content/ 里的原文不动——check.py 仍按原文校验「编号指得到东西」。
-    site = strip_refs(load_yaml('content/site.yaml'))
-    volumes = strip_refs(load_yaml('content/volumes.yaml'))
-    appendix = strip_refs(raw_appendix)
-    principles = strip_refs(raw_principles)
+    site = strip_refs(load_yaml(cdir + '/site.yaml'), lang)
+    volumes = strip_refs(load_yaml(cdir + '/volumes.yaml'), lang)
+    appendix = strip_refs(raw_appendix, lang)
+    principles = strip_refs(raw_principles, lang)
 
     by_id = {p['id']: p for p in principles}
 
     # 裸编号 → 站内链接（reflinks）：括号剥不掉的散文编号（「那是方法01
     # 所说的“放”」）转成可点的路标。装入编号映射后 md_inline 才会生效。
-    reflinks.init_refs({p['no']: p['id'] for p in principles}, name2id)
+    reflinks.init_refs({p['no']: p['id'] for p in principles}, name2id, lang)
 
-    # 每卷的中文序号（第几问）——侧栏与五卷地图共用
+    # 每卷的序号（第几问）——侧栏与五卷地图共用
     for v in volumes:
-        v['cn'] = CN_ORD.get(v.get('ord'), '')
+        v['cn'] = cfg['ordinals'].get(v.get('ord'), '')
         # 卷描述以「**第N问：本卷的问题**。…」开头（内容层以此自检），
         # 但卷头的「—— 问题」已经说过一遍——渲染时剥掉这个前缀，
         # 否则同一句话在 40px 内出现两次。
         # 用「相似度」而非全等来判定：卷导语里那句问题常与 q 有几个字的
         # 出入（趋势篇的导语写「个人该投向什么」，q 写「我该投向什么」），
         # 全等匹配会漏剥，同一句话仍在卷头出现两次。
+        # 英文卷描述不带这个前缀，不走这一段。
         desc = v.get('desc') or ''
         q = v.get('q') or ''
-        m = re.match(r'^\*\*(第[一二三四五]问：.{2,40}?)\*\*', desc)
+        m = re.match(r'^\*\*(第[一二三四五]问：.{2,40}?)\*\*', desc) if lang == 'zh' else None
         if m:
             stated = m.group(1).split('：', 1)[-1]
             if q and _similar(stated, q):
@@ -310,7 +345,7 @@ def build():
             'title': v['short'],
             'en': v.get('en', ''),
             'ord': v.get('ord'),
-            'cn': CN_ORD.get(v.get('ord'), ''),
+            'cn': cfg['ordinals'].get(v.get('ord'), ''),
             'q': v.get('q', ''),
             'desc': v.get('chain_desc', ''),
             'count': vol_count.get(v['id'], 0),
@@ -337,12 +372,12 @@ def build():
 
     # ---- 侧栏 ----
     # 序 + 五卷 + 附录，每卷一条页链接；子项是卷内各组的锚点（页内跳转）。
-    CN_GRP = {1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七'}
+    CN_GRP = cfg['group_ordinals']
     sidebar = []
-    sidebar.append({'href': '#hero', 'text': '核心主张', 'nc': None,
+    sidebar.append({'href': '#hero', 'text': ui['core_claim'], 'nc': None,
                     'page': 'pg-hero', 'total': total})
     # 总表是序页内的一节
-    sidebar.append({'href': '#index', 'text': '原则总表', 'nc': None,
+    sidebar.append({'href': '#index', 'text': ui['index_title'], 'nc': None,
                     'page': 'pg-hero'})
     for v in volumes:
         if v['id'] == 'apx':
@@ -362,32 +397,34 @@ def build():
             'group': True,
             'id': v['id'],
             'glyph': v['glyph'],
-            'ord': CN_ORD.get(v.get('ord'), ''),
+            'ord': cfg['ordinals'].get(v.get('ord'), ''),
             'name': v['glyph'],
             'title': v['short'],
             'q': v.get('q', ''),
             'count': vol_count.get(v['id'], 0),
-            'unit': '条',
+            'unit': unit_text(vol_count.get(v['id'], 0), 'unit_items'),
             'page': pg_id,
             # 卷首锚点：一级标题用它跳转（点卷名回到该卷开头）
             'head_href': '#vol-%s' % v['id'],
             'items': items,
         })
     apx_items = site.get('appendix', {}).get('groups') or []
+    # 侧栏的编号格只有 24px 宽：中文写「附A」，英文的 Appendix A 放不下，只放字母
+    apx_no = (lambda s: s[-1]) if lang == 'en' else (lambda s: s)
     apx_counts = {s['href']: s['num'] for s in site['hero']['stats'] if s.get('href')}
     sidebar.append({
         'group': True,
         'id': 'apx',
-        'glyph': '附',
+        'glyph': cfg['apx_glyph'],
         'ord': '',
-        'name': '附录',
-        'title': '附录速查',
-        'q': '金句、术语、提示词与依据',
+        'name': ui['apx_name'],
+        'title': ui['apx_title'],
+        'q': ui['apx_q'],
         'count': len(apx_items),
-        'unit': '组',
+        'unit': unit_text(len(apx_items), 'unit_groups'),
         'page': 'pg-apx',
         'head_href': '#vol-apx',
-        'items': [{'href': g['href'], 'no': g['no'], 'text': g['text'],
+        'items': [{'href': g['href'], 'no': apx_no(g['no']), 'text': g['text'],
                    'count': apx_counts.get(g['href'], ''), 'page': 'pg-apx'}
                   for g in apx_items],
     })
@@ -462,14 +499,28 @@ def build():
 
     # ---- 组装渲染上下文 ----
     # 「内容校订」年月 = 内容层最后一次改动的时间（模板里的 {revised} 占位符）。
-    today = content_revised()
-    revised = '%d 年 %d 月' % (today.year, today.month)
+    # ui.yaml 同时含两种语言，不计入任一版的「内容校订」日期；
+    # 否则只改英文界面文案也会刷新中文页脚，反之亦然。
+    revised_paths = (['content/en', ':(exclude)content/ui.yaml'] if lang == 'en'
+                     else ['content', ':(exclude)content/en',
+                           ':(exclude)content/ui.yaml'])
+    today = content_revised(revised_paths)
+    revised = cfg['revised'](today)
     # JSON-LD 的 dateModified 要 ISO 形状（schema.org 校验器与搜索引擎都按它解析）
     revised_iso = today.isoformat()
     ctx = {
         'revised': revised,
         'revised_iso': revised_iso,
         'icon': _icon_uri(),
+        # 语言相关：界面文案、语言口径、另一版的入口与地址
+        'ui': ui,
+        'L': cfg,
+        'alt': cfg['alt'],
+        'asset_base': cfg['asset_base'],
+        'ui_json': Markup(i18n.ui_json(lang)),
+        'about': ui['jsonld_about'].replace('{total}', str(total)),
+        'hreflang': [('zh-CN', i18n.SITE_URLS['zh']),
+                     ('en', i18n.SITE_URLS['en'])],
         'site': site,
         'volumes': volumes,
         'by_id': by_id,
@@ -486,8 +537,9 @@ def build():
         'css': Markup('\n'.join(read('src/styles/' + f).rstrip('\n')
                                 for f in CSS_ORDER)),
         'js': Markup('\n'.join(read('src/scripts/' + f).rstrip('\n')
-                               for f in JS_ORDER if f != THEME_JS)),
-        'theme_js': Markup(read('src/scripts/' + THEME_JS).rstrip('\n')),
+                               for f in JS_ORDER if f not in HEAD_JS)),
+        'theme_js': Markup('\n'.join(read('src/scripts/' + f).rstrip('\n')
+                                     for f in HEAD_JS)),
     }
 
     env = Environment(
@@ -504,18 +556,21 @@ def build():
     env.filters['reflink'] = lambda s: Markup(
         reflinks.link_refs(str(escape(s or ''))))
     env.filters['reflink_html'] = lambda s: Markup(reflinks.link_refs(s or ''))
+    # 放进 title 属性等纯文本位置的路标：去掉 [[ ]]，只留名称（中文的「」原样保留）
+    env.filters['plain'] = lambda s: re.sub(r'\[\[([^\[\]\n]{1,80})\]\]', r'\1', s or '')
     env.globals['render_block'] = lambda b: Markup(render_block(b))
+    env.globals['unit'] = unit_text
 
     tpl = env.get_template('page.html.j2')
     html = tpl.render(**ctx)
 
     # dist/ 是唯一产物目录：原子写 HTML，并复制 favicon 与分享图，
     # 避免只上传 HTML、漏传图片。
-    sync_dist(html)
+    sync_dist(html, lang)
 
-    print('dist/index.html  %d 行  %d KB'
-          % (html.count('\n') + 1, len(html.encode('utf-8')) // 1024))
+    print('%s  %d 行  %d KB'
+          % (cfg['out'], html.count('\n') + 1, len(html.encode('utf-8')) // 1024))
 
 
 if __name__ == '__main__':
-    build()
+    build('en' if '--en' in sys.argv else i18n.DEFAULT_LANG)

@@ -1,12 +1,12 @@
 {% set apx_v = volumes | selectattr('id', 'equalto', 'apx') | first %}
 <!-- ==================== 附录（一页四节） ==================== -->
-<section class="page" id="pg-apx" data-page="pg-apx" data-page-title="附录 · 速查" style="--vc:var(--vol-apx);--vcb:var(--volbg-apx)">
+<section class="page" id="pg-apx" data-page="pg-apx" data-page-title="{{ ui.apx_page_title }}" style="--vc:var(--vol-apx);--vcb:var(--volbg-apx)">
   <div class="volume" id="vol-apx">
     <div class="vol-head">
       <div class="vh-top">
-        <div class="glyph">附</div>
+        <div class="glyph">{{ L.apx_glyph }}</div>
         <div class="vol-head-main">
-          <h2>附录 — 速查<span class="en">APPENDIX · QUICK REFERENCE</span></h2>
+          <h2>{{ apx_v.title }}<span class="en">{{ apx_v.en }}</span></h2>
         </div>
       </div>
     </div>
@@ -17,7 +17,7 @@
 
 {% if site.appendix.labels['apx-quote'] %}
   <!-- ===== 附A 金句卡集 ===== -->
-  <div class="group-label" id="apx-quote"><h3 class="gl-txt">{{ site.appendix.labels['apx-quote'].text }}</h3><span class="gl-n">{{ appendix.quotes | length }} 张</span><span class="gl-line"></span></div>
+  <div class="group-label" id="apx-quote"><h3 class="gl-txt">{{ site.appendix.labels['apx-quote'].text }}</h3><span class="gl-n">{{ appendix.quotes | length }} {{ unit(appendix.quotes | length, 'unit_cards') }}</span><span class="gl-line"></span></div>
   <div class="quotes">
 {% set qn = namespace(prev='') %}
 {% for q in appendix.quotes %}
@@ -25,14 +25,14 @@
 {% set qn.prev = q.vol %}
     <div class="grp-h" style="--gc:var(--vol-{{ q.vol }})">{{ vol_meta[q.vol].chain_name }}</div>
 {% endif %}
-    <div class="qcard" style="--qc:var(--vol-{{ q.vol }})"><div class="qmark" aria-hidden="true">“</div><div class="qt">{{ q.text }}</div><div class="qs"><span class="qdot"></span><span class="qsrc">{{ q.label }} · 见 {% for r in q.ref_links %}{% if r.href %}<a href="{{ r.href }}">{{ r.no }}</a>{% else %}{{ r.no }}{% endif %}{% if not loop.last %}、{% endif %}{% endfor %}</span><button class="act" type="button" title="复制金句" aria-label="复制这张金句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
+    <div class="qcard" style="--qc:var(--vol-{{ q.vol }})"><div class="qmark" aria-hidden="true">“</div><div class="qt">{{ q.text }}</div><div class="qs"><span class="qdot"></span><span class="qsrc">{{ q.label }} · {{ ui.see }} {% for r in q.ref_links %}{% if r.href %}<a href="{{ r.href }}">{{ r.no }}</a>{% else %}{{ r.no }}{% endif %}{% if not loop.last %}{{ ui.list_sep }}{% endif %}{% endfor %}</span><button class="act" type="button" title="{{ ui.copy_quote }}" aria-label="{{ ui.copy_quote }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div></div>
 {% endfor %}
   </div>
 {% endif %}
 
 {% if site.appendix.labels['apx-term'] %}
   <!-- ===== 附B 术语速查 ===== -->
-  <div class="group-label" id="apx-term"><h3 class="gl-txt">{{ site.appendix.labels['apx-term'].text }}</h3><span class="gl-n">{{ appendix.terms | length }} 条</span><span class="gl-line"></span></div>
+  <div class="group-label" id="apx-term"><h3 class="gl-txt">{{ site.appendix.labels['apx-term'].text }}</h3><span class="gl-n">{{ appendix.terms | length }} {{ unit(appendix.terms | length, 'unit_items') }}</span><span class="gl-line"></span></div>
   <div class="terms">
 {% set tn = namespace(prev='') %}
 {% for t in appendix.terms %}
@@ -40,7 +40,7 @@
 {% set tn.prev = t.vol %}
 {# 卷名与卷色由 volumes.yaml 派生；misc 不是卷（案例背景），走中性色。 #}
 {% set tv = vol_meta.get(t.vol) %}
-    <div class="grp-h" style="--gc:{{ ('var(--vol-' ~ t.vol ~ ')') if tv else 'var(--ink-3)' }}">{{ tv.chain_name if tv else '案例背景' }}</div>
+    <div class="grp-h" style="--gc:{{ ('var(--vol-' ~ t.vol ~ ')') if tv else 'var(--ink-3)' }}">{{ tv.chain_name if tv else ui.case_bg }}</div>
 {% endif %}
     <div class="term" id="{{ t.id }}"><div class="th"><b>{{ t.name }}</b>{% if t.refs %}<span class="tref">{% for r in t.refs %}<span class="tref-item"><a class="ref" href="{{ r.href }}">{{ r.no }} ↗</a>{% if not loop.last %}<span class="tref-sep">·</span>{% endif %}</span>{% endfor %}</span>{% endif %}</div><div class="td">{{ t.desc | reflink }}</div></div>
 {% endfor %}
@@ -49,11 +49,11 @@
 
 {% if site.appendix.labels['apx-prompt'] %}
   <!-- ===== 附C 场景提示词 ===== -->
-  <div class="group-label" id="apx-prompt"><h3 class="gl-txt">{{ site.appendix.labels['apx-prompt'].text }}</h3><span class="gl-n">{{ appendix.prompts | length }} 条</span><span class="gl-line"></span></div>
+  <div class="group-label" id="apx-prompt"><h3 class="gl-txt">{{ site.appendix.labels['apx-prompt'].text }}</h3><span class="gl-n">{{ appendix.prompts | length }} {{ unit(appendix.prompts | length, 'unit_items') }}</span><span class="gl-line"></span></div>
   <div class="prompts">
 {% for p in appendix.prompts %}
     <div class="pl-item">
-      <div class="pl-head"><span class="sc">{{ p.scene }}</span><button class="pl-act" type="button" title="复制场景提示词" aria-label="复制「{{ p.scene }}」场景提示词"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+      <div class="pl-head"><span class="sc">{{ p.scene }}</span><button class="pl-act" type="button" title="{{ ui.copy_prompt }}" aria-label="{{ ui.copy_prompt_aria | replace('{scene}', p.scene) }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
       <div class="pl-rows">
 {% for r in p.rows %}
         <div class="pr"><span class="pk">{{ r.k }}</span><span class="pv">{{ r.v }}</span></div>
@@ -66,7 +66,7 @@
 
 {% if site.appendix.labels['apx-src'] %}
   <!-- ===== 附D 依据与出处 ===== -->
-  <div class="group-label" id="apx-src"><h3 class="gl-txt">{{ site.appendix.labels['apx-src'].text }}</h3><span class="gl-n">{{ appendix.refs | length }} 条</span><span class="gl-line"></span></div>
+  <div class="group-label" id="apx-src"><h3 class="gl-txt">{{ site.appendix.labels['apx-src'].text }}</h3><span class="gl-n">{{ appendix.refs | length }} {{ unit(appendix.refs | length, 'unit_items') }}</span><span class="gl-line"></span></div>
   <div class="banner">{{ site.appendix.banner_md | md }}</div>
   <div class="refs">
 {% for r in appendix.refs %}
@@ -74,10 +74,10 @@
       <div class="rh">
         <b>{{ r.title }}</b>
 {% if r.kind %}<span class="kind">{{ r.kind }}</span>{% endif %}
-{% if r.tag_links %}<span class="tag">{% for t in r.tag_links %}{% if t.href %}<a href="{{ t.href }}" title="回到这条出处所支撑的原则卡">{{ t.no }}</a>{% else %}{{ t.no }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
+{% if r.tag_links %}<span class="tag">{% for t in r.tag_links %}{% if t.href %}<a href="{{ t.href }}" title="{{ ui.back_to_card }}">{{ t.no }}</a>{% else %}{{ t.no }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
       </div>
       <div class="rb">{{ r.body_html | reflink_html }}</div>
-{% if r.as_of %}<div class="as-of">状态截至 {{ r.as_of }}</div>{% endif %}
+{% if r.as_of %}<div class="as-of">{{ ui.as_of }} {{ r.as_of }}</div>{% endif %}
       <div class="ru">{{ r.ru_html | safe }}</div>
     </div>
 {% endfor %}
@@ -93,25 +93,25 @@
 
   <footer class="footer">
     <div>
-      <b>智能体管理原则与实践</b> · Agent Harness · {{ site.meta.author }} ·
+      <b>{{ ui.site_title }}</b> · {{ ui.site_name_en }} · {{ site.meta.author }} ·
       <a href="https://www.guanjihuan.com" target="_blank" rel="noopener">www.guanjihuan.com</a>
       <br/>
       <span class="kbd-line" style="font-size:var(--fs-sub)">
-        快捷键：<b>←</b>/<b>→</b> 翻页 · <b>Home</b>/<b>End</b> 首末页 · <b>/</b> 搜索 · <b>T</b> 切换深浅主题 · <b>Esc</b> 清除搜索
+        {{ ui.foot_keys | safe }}
       </span>
     </div>
     <div>
-      目标 · 边界 · 方法 · 兜底 · 趋势 — 与智能体共事的管理学
+      {{ ui.foot_line }}
       <br/>
       <span style="font-size:var(--fs-sub)">
-        野心四维度参考 Felix Rieseberg（Anthropic）《How to be more ambitious》（<a href="https://www.jedixai.com/pages/more-ambitious-with-models-zh" target="_blank" rel="noopener" style="color:var(--ink-3);font-weight:600">中译</a>），版权原作者所有。全站可外部验证的事实主张及其出处，逐条列于<b>附D — 依据与出处</b>；学术文献版权归原作者所有。内容校订：{{ revised }}。
+        {{ ui.foot_ambition_1 }}<a href="https://www.jedixai.com/pages/more-ambitious-with-models-zh" target="_blank" rel="noopener" style="color:var(--ink-3);font-weight:600">{{ ui.foot_ambition_link }}</a>{{ ui.foot_ambition_2 }}<b>{{ ui.foot_sources }}</b>{{ ui.foot_2 }}{{ revised }}{{ ui.foot_end }}
       </span>
     </div>
-    <nav class="foot-nav" aria-label="页脚快捷导航">
-      <a href="#hero">核心主张</a><span class="fn-sep">·</span>
+    <nav class="foot-nav" aria-label="{{ ui.foot_nav_label }}">
+      <a href="#hero">{{ ui.core_claim }}</a><span class="fn-sep">·</span>
       <a href="#volmap">{{ site.volmap.nav }}</a><span class="fn-sep">·</span>
       <a href="#howto">{{ site.howto.nav }}</a><span class="fn-sep">·</span>
-      <a href="#index">原则总表</a><span class="fn-sep">·</span>
+      <a href="#index">{{ ui.index_title }}</a><span class="fn-sep">·</span>
 {% for v in volumes if v.id != 'apx' %}
       <a href="#vol-{{ v.id }}">{{ v.short }}</a><span class="fn-sep">·</span>
 {% endfor %}

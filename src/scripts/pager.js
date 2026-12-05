@@ -654,20 +654,20 @@
     if (dt) return { name: dt.trim(), sub: '' };
     var gl = sec.querySelector('.gl-txt');
     if (gl) return { name: gl.textContent.trim(), sub: '' };
-    return { name: '第 ' + (pages.indexOf(sec) + 1) + ' 页', sub: '' };
+    return { name: t('page_fallback', { n: pages.indexOf(sec) + 1 }), sub: '' };
   }
   pages.forEach(function (sec, i) {
     var foot = sec.querySelector('.page-foot');
     if (!foot) return;
     var prev = i > 0 ? pages[i - 1] : null;
     var next = i + 1 < pages.length ? pages[i + 1] : null;
-    var html = '<nav class="pf-nav" aria-label="本页翻页">';
+    var html = '<nav class="pf-nav" aria-label="' + t('pf_nav_label') + '">';
     /* href 用 section 自身的 id（pg-…）——它一定存在；无 JS 时也能落到那一页 */
     html += prev
-      ? '<a class="pf" href="#' + prev.getAttribute('data-page') + '" data-goto-page="' + prev.getAttribute('data-page') + '"><span class="pf-dir">← 上一页</span><span class="pf-t">' + pageMeta(prev).name + '</span></a>'
+      ? '<a class="pf" href="#' + prev.getAttribute('data-page') + '" data-goto-page="' + prev.getAttribute('data-page') + '"><span class="pf-dir">' + t('pf_prev') + '</span><span class="pf-t">' + pageMeta(prev).name + '</span></a>'
       : '<span class="pf pf-empty"></span>';
     html += next
-      ? '<a class="pf" href="#' + next.getAttribute('data-page') + '" data-goto-page="' + next.getAttribute('data-page') + '"><span class="pf-dir">下一页 →</span><span class="pf-t">' + pageMeta(next).name + '</span><span class="pf-s">' + pageMeta(next).sub + '</span></a>'
+      ? '<a class="pf" href="#' + next.getAttribute('data-page') + '" data-goto-page="' + next.getAttribute('data-page') + '"><span class="pf-dir">' + t('pf_next') + '</span><span class="pf-t">' + pageMeta(next).name + '</span><span class="pf-s">' + pageMeta(next).sub + '</span></a>'
       : '<span class="pf pf-empty"></span>';
     html += '</nav>';
     foot.innerHTML = html;

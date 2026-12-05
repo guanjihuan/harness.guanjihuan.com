@@ -1,0 +1,60 @@
+/* ============ 中英两版的排版差异 ============ */
+/* 只放「换了语言就要改」的规则；版式、配色、间距仍由各文件按类名决定。 */
+
+/* 英文正文按拉丁字体排：中文栈里的「微软雅黑」在 Windows 上把 “ ” ‘ ’ 排成
+   全角（引号前多出一个字宽、逗号前多一个空格）。英文版把拉丁字体排到中文
+   回退之前；没装 Inter 的机器落到 Segoe UI / SF / Roboto。 */
+html[lang="en"] body{
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+
+/* 英文的计数单位是独立的词（51 items），数字与单位之间要有间距；
+   中文的量词（51 条）贴着数字。 */
+html[lang="en"] .hero-stats .stat .sv small,
+html[lang="en"] .nav-volhead .vord small{margin-left:.32em}
+
+/* 英文站名四十多个字母，窄屏放不下：换成短名 Agent Harness，按主名的
+   字号显示。中文站名十个字，窄屏照旧完整显示。 */
+@media (max-width:700px){
+  html[lang="en"] .topbar .t1{display:none}
+  html[lang="en"] .topbar .t2{
+    display:block;
+    font-size:var(--fs-brand);font-weight:800;color:var(--primary);letter-spacing:.02em;
+  }
+}
+
+/* 中间宽度（主栏 480–720px）中文的五词大标题排成 3+2。英文的词长得多，
+   三列 max-content 放不下（1024 视口实测溢出 170px），这一段英文仍按
+   flex 自然断行，排成 2+2+1。 */
+@container main (min-width:480px) and (max-width:720px){
+  html[lang="en"] .hero h1{display:flex}
+}
+
+/* 主栏 ≤900px 的统计行是三列（≤480px 两列）：英文的「数字 + 单位」比中文
+   宽（51 items），标签只剩几十像素，principles / references 这些词放不下
+   （561px 视口实测溢出 9px）。这一段英文把标签放到数字下面，独占整列。 */
+@container main (max-width:900px){
+  html[lang="en"] .hero-stats .stat{flex-direction:column;align-items:flex-start;gap:2px}
+}
+
+/* 中文组说明较短，桌面端保持 flex-shrink:0；英文长句不肯缩会把计数和
+   分隔线一起顶出版心（边界卷在 1440 视口实测溢出 44px）。英文版允许
+   说明在标题行内收缩换行；窄屏仍由 responsive.css 让它独占一整行。 */
+html[lang="en"] .group-label .gl-desc{
+  flex-shrink:1;min-width:0;overflow-wrap:anywhere;
+}
+
+/* 顶栏在 380px 以下放不下第三个操作钮（见 responsive.css 的顶栏预算）：
+   语言切换改放进目录抽屉，顶栏那一枚藏起来。380px 以上只显示顶栏那枚。 */
+.lang-drawer{
+  display:none;align-items:center;
+  margin-top:var(--sp-2);padding:9px 12px;
+  border:1px solid var(--line);border-radius:9px;
+  font-size:var(--fs-meta);font-weight:700;color:var(--ink-2);text-decoration:none;
+}
+.lang-drawer:hover{background:var(--bg-soft);color:var(--ink)}
+.lang-drawer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:380px){
+  .topbar .lang-toggle{display:none}
+  .sidebar .lang-drawer{display:flex}
+}

@@ -1,0 +1,250 @@
+# 英文版卷定义。结构与 content/volumes.yaml 一一对应（字段的含义与取舍见那份的注释），
+# 名称取自 content/en/glossary.yaml。中文版改过之后这里要同步，src/check_en.py 会报落后。
+- id: dao
+  glyph: 1
+  title: Goals — Treat the agent as an employee first, then divide the work
+  short: Goals
+  en: GOALS · WHY
+  ord: 1
+  q: How should we see agents?
+  tag: Why
+  chain_name: Goals
+  chain_desc: Manage the agent as an employee, with goals, judgment and responsibility kept by the person; ambition sets the ceiling, and belief can be practiced.
+  desc: This volume explains what an agent is, what a person must hold on to, how value and roles change, and what sets the ceiling on results.
+  logic_md: '**First establish the stance**: what an agent is and what a person holds on to. **Then look at the change**: where value moves and how the human role shifts. **Finally judge the ceiling**: what limits ambition and whether belief can be practiced.'
+  handoff_md: '**What goes to Boundaries**: goals, judgment and responsibility stay with the person. The next volume discusses which work can be handed to the agent and which stays with you.'
+  groups:
+  - id: g-dao-1
+    name: Stance
+    desc: What an agent is, what a person must hold on to, and where the division of labor starts
+    container: cards
+    cards:
+    - d01
+    - d02
+    - d03
+    banner_md: ''
+  - id: g-dao-2
+    name: Change
+    desc: Where value moves, where the difficulty lands, and how the human role changes
+    container: cards
+    cards:
+    - d04
+    - d05
+    - d06
+    banner_md: ''
+  - id: g-dao-3
+    name: Ceiling
+    desc: What sets the ceiling, and whether belief can be practiced
+    container: cards
+    cards:
+    - d07
+    - d08
+    banner_md: ''
+- id: fa
+  glyph: 2
+  title: Boundaries — The line between what to delegate and what to keep
+  short: Boundaries
+  en: BOUNDARIES · WHAT TO DELEGATE
+  ord: 2
+  q: What goes to the agent, and what stays with you?
+  tag: What to hand over
+  chain_name: Boundaries
+  chain_desc: Deliverables that state conclusions must be verifiable; authorship and final sign-off always stay with the person.
+  desc: 'This volume discusses the three gates of delegation: criteria, cost and review. If the boundary is drawn incorrectly, the more diligently you work afterward, the faster errors spread.'
+  logic_md: '**First the criteria**, to judge whether it can be handed over → **then the cost**, to judge whether you dare to hand it over and whether it is worth it → **finally the review**, to judge how to receive it back.'
+  handoff_md: '**What goes to Methods**: the three gates of criteria, cost and review. The next volume covers how to brief a task and how to accept the result.'
+  groups:
+  - id: g-fa-1
+    name: Criteria
+    desc: 'Can it be handed over: whether the result can be verified, whether it should come out the same every time, and where the criteria come from'
+    container: cards
+    cards:
+    - f01
+    - f02
+    - f03
+    banner_md: ''
+  - id: g-fa-2
+    name: Cost
+    desc: 'Whether you dare to hand it over and whether it is worth doing: whether the consequences can be undone, who bears the responsibility, and whether the cost is worthwhile'
+    container: cards
+    cards:
+    - f04
+    - f05
+    - f06
+    banner_md: ''
+  - id: g-fa-3
+    name: Review
+    desc: 'How to receive the work back: generated content must be checked, acceptance must be independent, and when seeking advice you must guard against sycophancy'
+    container: cards
+    cards:
+    - f07
+    - f08
+    - f09
+    banner_md: ''
+- id: shu
+  glyph: 3
+  title: Methods — Five moves for handing over work
+  short: Methods
+  en: METHODS · DAILY PRACTICE
+  ord: 3
+  q: How does daily work move forward?
+  tag: How
+  chain_name: Methods
+  chain_desc: Brief the task, allocate resources, run the project, manage the relationship, raise ambition.
+  desc: '**A note on reading**: the cards carry three kinds of labels. “Practice” marks operational advice or the author''s own experience, not a finding from external research. “Further” marks related reading or a deeper treatment. “Limits” marks the conditions under which the principle applies.'
+  logic_md: '**Brief the task → allocate resources → run the project → manage the relationship → raise ambition**. The first four steps follow the order of daily work; the last step re-examines whether the goal can be larger and the approach deeper and wider.'
+  handoff_md: '**What goes to Harness**: a set of actions you can carry out. These actions will fail, and the output will drift from what was expected; engineering is needed to catch them.'
+  groups:
+  - id: g-shu-1
+    name: Briefing
+    desc: When to loosen or tighten, general-purpose prompt wording, and pacing for long tasks
+    container: cards
+    cards:
+    - s01
+    - s02
+    - s03
+    banner_md: ''
+  - id: g-shu-2
+    name: Allocating resources
+    desc: How tokens and other inputs are allocated
+    container: cards
+    cards:
+    - s04
+    - s05
+    banner_md: ''
+  - id: g-shu-3
+    name: Running the project
+    desc: Order and discipline
+    container: cards
+    cards:
+    - s06
+    - s07
+    banner_md: ''
+  - id: g-shu-4
+    name: Managing the relationship
+    desc: How to grant trust, how to reserve your attention for key judgments, and how to turn corrections into rules
+    container: cards
+    cards:
+    - s08
+    - s09
+    banner_md: ''
+  - id: g-shu-5
+    name: Raising ambition
+    desc: 'Altitude · Depth · Range (the last three of the [[Four dimensions of ambition]])'
+    container: cards
+    cards:
+    - s10
+    - s11
+    - s12
+    banner_md: 'Ambition has four dimensions: **speed**, **altitude**, **depth** and **range**. This group covers the last three. Raising speed alone is not enough; altitude, depth and range change the result just as much. For the cost of speed, see [[Token economics]].'
+- id: qi
+  glyph: 4
+  title: Harness — Engineering that catches randomness
+  short: Harness
+  en: HARNESS · ENGINEERING GUARDRAILS
+  ord: 4
+  q: What catches the uncertainty?
+  tag: How to catch it
+  chain_name: Harness
+  chain_desc: Engineering that catches random output and constrains permissions and external input.
+  desc: 'In English this set of engineering measures is called an **agent harness**: a workbench, tools and rules built for this AI employee. It turns three premises into mechanisms: [[Delegate only what can be verified]], authorship and final sign-off staying with the person, and a process that can be traced. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.'
+  logic_md: '**System design** → **process management** → **codify and share** → **trust boundaries** → **the harness itself**. The mechanisms set up in the first four steps can fail too, so the last step checks whether the harness itself can be trusted.'
+  handoff_md: '**What goes to Trends**: a workbench that constrains output and permissions, and assets you can take with you and a team can pick up. With these safeguards in place, you can judge whether it is worth starting now.'
+  groups:
+  - id: g-qi-1
+    name: System design
+    desc: What the workbench is made of, how modules are split, and how the structure grows
+    container: cards
+    cards:
+    - q01
+    - q02
+    banner_md: ''
+  - id: g-qi-2
+    name: Process management
+    desc: Rollback · selection · gates · splitting
+    container: cards
+    cards:
+    - q03
+    - q04
+    - q05
+    - q06
+    banner_md: ''
+  - id: g-qi-3
+    name: Codify and share
+    desc: Preserve past work, make it something the team can take over, and make deliverables retraceable
+    container: cards
+    cards:
+    - q07
+    - q08
+    - q09
+    banner_md: ''
+  - id: g-qi-4
+    name: Trust boundaries
+    desc: External content is only data; what is written into memory must be removable
+    container: cards
+    cards:
+    - q10
+    - q11
+    banner_md: ''
+  - id: g-qi-5
+    name: The harness itself
+    desc: Approval fatigue is real; permission boundaries must be enforced through engineering, and records can be forged too
+    container: cards
+    cards:
+    - q12
+    - q13
+    banner_md: 'The previous group covers external material and long-term memory. This one checks approval, permissions and records: the harness itself can fail too.'
+- id: shi
+  glyph: 5
+  title: Trends — Where the wave is, and where to invest
+  short: Trends
+  en: TRENDS · WHERE THE WAVE GOES
+  ord: 5
+  q: Where the wave takes us, and where should individuals and organizations invest?
+  tag: Where to
+  chain_name: Trends
+  chain_desc: Why it is worth doing now, and where individuals and organizations should invest their capabilities and resources.
+  desc: 'The first four volumes cover what to do now. This one judges when to start and where to invest. Timing follows the trend line; cost follows the numbers.'
+  logic_md: '**First judge the timing**: why now, and where first-mover advantage accumulates → **then costs and forms**: the token bill, and how organizations and work are changing → **then capabilities and investment directions**: what capabilities people should build, and where individuals and organizations should invest → **finally action**: a 30-day checklist.'
+  handoff_md: '**What goes back to the reader**: a 30-day starting checklist that puts the actions of the first four volumes in order.'
+  groups:
+  - id: g-shi-1
+    name: Timing
+    desc: Why now; where first-mover advantage accumulates
+    container: cards
+    cards:
+    - t01
+    - t02
+    banner_md: ''
+  - id: g-shi-2
+    name: Costs and forms
+    desc: Cost calculations, organizational forms and forms of work
+    container: cards
+    cards:
+    - t03
+    - t04
+    - t05
+    banner_md: ''
+  - id: g-shi-3
+    name: Capabilities and investment directions
+    desc: The capability list and where to invest
+    container: cards
+    cards:
+    - t06
+    - t07
+    - t08
+    banner_md: ''
+  - id: g-shi-4
+    name: Action
+    desc: Turning judgment into a plan
+    container: cards
+    cards:
+    - t09
+    banner_md: ''
+- id: apx
+  glyph: A
+  title: Appendix — Quick reference
+  short: Appendix
+  en: APPENDIX · QUICK REFERENCE
+  desc: 'Four ready-to-use quick-reference collections: **quote cards**, a **glossary**, **scenario prompts**, and **sources and references**. The quotes, terms and sources all link back to the main text.'
+  groups: []

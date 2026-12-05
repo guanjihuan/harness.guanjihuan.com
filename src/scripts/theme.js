@@ -40,7 +40,7 @@ function bindThemeControls(){
      现在是什么主题、按下去会变成什么。 */
   function syncLabel(){
     var dark=document.documentElement.getAttribute('data-theme')==='dark';
-    var label=dark?'切换到亮色主题':'切换到暗色主题';
+    var label=dark?t('theme_to_light'):t('theme_to_dark');
     btn.setAttribute('aria-label',label);
     btn.setAttribute('title',label+' (T)');
   }
