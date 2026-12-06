@@ -121,18 +121,22 @@ def lang_next(current):
     切换只有一个按钮，点一下到下一档；按钮上写的是「点下去是哪一版」，
     用对方的语言写（中文 / 中文/EN / EN）。地址按当前页所在目录算：中文
     页在根目录，另两版各在子目录里。
+
+    short 是窄屏用的短称：顶栏在 440px 以下放不下「中文/EN」这个全称，
+    缩成「中英」（即「中英对照」的前两字；其余两档本来就只有两个字，
+    短称与全称相同）。
     """
     pages = {
-        # 标签, 相对地址, 标签的语言, 目标页的语言（对照页两种都有，不写）
-        'zh': ('中文', 'index.html', 'zh-CN', 'zh-CN'),
-        'both': ('中文/EN', 'zh-en/index.html', 'zh-CN', ''),
-        'en': ('EN', 'en/index.html', 'en', 'en'),
+        # 全称, 窄屏短称, 相对地址, 标签的语言, 目标页的语言（对照页两种都有，不写）
+        'zh': ('中文', '中文', 'index.html', 'zh-CN', 'zh-CN'),
+        'both': ('中文/EN', '中英', 'zh-en/index.html', 'zh-CN', ''),
+        'en': ('EN', 'EN', 'en/index.html', 'en', 'en'),
     }
     key = CYCLE[(CYCLE.index(current) + 1) % len(CYCLE)]
-    label, href, lang, hreflang = pages[key]
+    label, short, href, lang, hreflang = pages[key]
     base = '' if current == 'zh' else '../'
-    return {'key': key, 'label': label, 'href': base + href, 'lang': lang,
-            'hreflang': hreflang}
+    return {'key': key, 'label': label, 'short': short, 'href': base + href,
+            'lang': lang, 'hreflang': hreflang}
 
 
 def ui_strings(lang):

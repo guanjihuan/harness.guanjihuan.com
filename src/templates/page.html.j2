@@ -124,8 +124,9 @@ window.UI={{ ui_json | safe }};
       </div>
     </div>
     <!-- 语言切换：一个按钮循环切换（中文 → 中文/EN → EN → 中文），按钮上写的是
-         下一档；i18n.js 把当前锚点与 ?view=all 带到下一档 -->
-    <a class="icon-btn lang-toggle" id="langToggle" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}"{% if alt.hreflang %} hreflang="{{ alt.hreflang }}"{% endif %} title="{{ ui['lang_to_' ~ alt.key] }}" aria-label="{{ ui['lang_to_' ~ alt.key] }}">{{ alt.label }}</a>
+         下一档；i18n.js 把当前锚点与 ?view=all 带到下一档。窄屏放不下全称，
+         全称换成短称（CSS 切换），title / aria-label 始终是完整说法。 -->
+    <a class="icon-btn lang-toggle" id="langToggle" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}"{% if alt.hreflang %} hreflang="{{ alt.hreflang }}"{% endif %} title="{{ ui['lang_to_' ~ alt.key] }}" aria-label="{{ ui['lang_to_' ~ alt.key] }}"><span class="lg-full">{{ alt.label }}</span><span class="lg-short">{{ alt.short }}</span></a>
     <button class="icon-btn" id="themeBtn" title="{{ ui.theme_title }}" aria-label="{{ ui.theme_label }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
     </button>
@@ -137,8 +138,6 @@ window.UI={{ ui_json | safe }};
 <!-- ============ 侧栏 ============ -->
 <nav class="sidebar" id="sidebar" aria-label="{{ ui.toc }}">
   <div class="nav-title" aria-hidden="true"><span>{{ ui.toc }}</span>{% if ui.toc_en %}<small>{{ ui.toc_en }}</small>{% endif %}</div>
-  <!-- 窄屏顶栏放不下语言钮：那一档由抽屉里的这一枚承担 -->
-  <a class="lang-drawer" href="{{ alt.href }}" data-base="{{ alt.href }}" data-lang-link lang="{{ alt.lang }}"{% if alt.hreflang %} hreflang="{{ alt.hreflang }}"{% endif %}>{{ ui['lang_to_' ~ alt.key] }}</a>
   <div class="nav-group nav-intro">
     <a class="nav-volhead" href="#hero" data-page="pg-hero" title="{{ ui.brand_home }}"><span class="chip" style="background:var(--seqbg)">{{ ui.intro_chip }}</span><span class="nv-title">{{ bi_ui.intro_name }}</span><span class="vord">{{ total }}<small>{{ unit(total, 'unit_items') }}</small></span></a>
     <ul>

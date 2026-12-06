@@ -132,14 +132,18 @@
   /* 附A–D 单列后窄屏无需再退列（原 quotes/terms 1fr 与
      prompts/refs columns:auto 两条已随单列化删除） */
 }
+/* 窄屏顶栏让出品牌图标：要同时放下站名、搜索、语言钮和主题钮，28px
+   图标是其中最不担「我在哪」职责的一项，先让位；英文主名也少这 36px
+   才在更窄处保持两行，而不是挤成三行把顶栏撑高。 */
+@media (max-width:440px){
+  .logo-mark{display:none}
+}
 /* 320px 档：中文站名增至十字后，品牌区 + 搜索图标 + 主题钮
    刚好挤掉右侧内边距。只在这一档收紧顶栏 gap 与左右 padding，
-   不缩站名、不藏搜索图标；同时让出品牌图标——英文主名少这 36px
-   才能在 320px 也保持两行，而不是挤成三行把顶栏撑高。 */
+   不缩站名、不藏搜索图标。 */
 @media (max-width:340px){
   .topbar{padding:0 10px;gap:6px}
   .search-panel{left:10px;right:10px}
-  .logo-mark{display:none}
 }
 /* 300px 等更窄窗口：中文站名和两个操作钮都不能再压缩，只再收紧一点内边距。 */
 @media (max-width:310px){

@@ -2090,14 +2090,18 @@ body.paged .page.entering{animation:page-in .22s ease-out}
   /* 附A–D 单列后窄屏无需再退列（原 quotes/terms 1fr 与
      prompts/refs columns:auto 两条已随单列化删除） */
 }
+/* 窄屏顶栏让出品牌图标：要同时放下站名、搜索、语言钮和主题钮，28px
+   图标是其中最不担「我在哪」职责的一项，先让位；英文主名也少这 36px
+   才在更窄处保持两行，而不是挤成三行把顶栏撑高。 */
+@media (max-width:440px){
+  .logo-mark{display:none}
+}
 /* 320px 档：中文站名增至十字后，品牌区 + 搜索图标 + 主题钮
    刚好挤掉右侧内边距。只在这一档收紧顶栏 gap 与左右 padding，
-   不缩站名、不藏搜索图标；同时让出品牌图标——英文主名少这 36px
-   才能在 320px 也保持两行，而不是挤成三行把顶栏撑高。 */
+   不缩站名、不藏搜索图标。 */
 @media (max-width:340px){
   .topbar{padding:0 10px;gap:6px}
   .search-panel{left:10px;right:10px}
-  .logo-mark{display:none}
 }
 /* 300px 等更窄窗口：中文站名和两个操作钮都不能再压缩，只再收紧一点内边距。 */
 @media (max-width:310px){
@@ -2194,20 +2198,21 @@ html[lang="en"] .group-label .gl-desc,
   flex-shrink:1;min-width:0;overflow-wrap:anywhere;
 }
 
-/* 顶栏在 440px 以下放不下语言钮（「中文/EN」比原先的 EN 宽约 30px，
-   390 实测会把主题钮挤出屏幕）：语言切换改放进目录抽屉，顶栏那一枚
-   藏起来。440px 以上只显示顶栏那枚。 */
-.lang-drawer{
-  display:none;align-items:center;
-  margin-top:var(--sp-2);padding:9px 12px;
-  border:1px solid var(--line);border-radius:9px;
-  font-size:var(--fs-meta);font-weight:700;color:var(--ink-2);text-decoration:none;
-}
-.lang-drawer:hover{background:var(--bg-soft);color:var(--ink)}
-.lang-drawer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 语言钮的可见文字分全称与短称两枚，共用同一个链接：顶栏放得下时写
+   全称（中文 / 中文/EN / EN），440px 以下「中文/EN」比「EN」宽约 30px
+   会把主题钮挤出屏幕（390 实测），这一档把全称换成短称「中英」。
+   title / aria-label 始终是 ui.yaml 的完整说法，短称只是窄屏的可见文字。 */
+.lang-toggle .lg-short{display:none}
 @media (max-width:440px){
-  .topbar .lang-toggle{display:none}
-  .sidebar .lang-drawer{display:flex}
+  .lang-toggle .lg-full{display:none}
+  .lang-toggle .lg-short{display:inline}
+  /* 短称仍比两个 34px 图标按钮宽，内边距从 9px 收到 6px 再省一点 */
+  .icon-btn.lang-toggle{padding:0 6px}
+}
+@media (max-width:340px){
+  /* 320px 档：短称「中英」仍比 34px 图标按钮宽，再收字号与内边距，
+     否则语言钮会把主题钮顶进右侧内边距。 */
+  .icon-btn.lang-toggle{padding:0 4px;font-size:13px}
 }
 
 /* ============ 中英对照页 ============ */
@@ -2549,8 +2554,9 @@ if(document.readyState==='loading'){
       </div>
     </div>
     <!-- 语言切换：一个按钮循环切换（中文 → 中文/EN → EN → 中文），按钮上写的是
-         下一档；i18n.js 把当前锚点与 ?view=all 带到下一档 -->
-    <a class="icon-btn lang-toggle" id="langToggle" href="../index.html" data-base="../index.html" data-lang-link lang="zh-CN" hreflang="zh-CN" title="Switch to the Chinese version" aria-label="Switch to the Chinese version">中文</a>
+         下一档；i18n.js 把当前锚点与 ?view=all 带到下一档。窄屏放不下全称，
+         全称换成短称（CSS 切换），title / aria-label 始终是完整说法。 -->
+    <a class="icon-btn lang-toggle" id="langToggle" href="../index.html" data-base="../index.html" data-lang-link lang="zh-CN" hreflang="zh-CN" title="Switch to the Chinese version" aria-label="Switch to the Chinese version"><span class="lg-full">中文</span><span class="lg-short">中文</span></a>
     <button class="icon-btn" id="themeBtn" title="Switch theme (T)" aria-label="Switch between dark and light">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
     </button>
@@ -2562,8 +2568,6 @@ if(document.readyState==='loading'){
 <!-- ============ 侧栏 ============ -->
 <nav class="sidebar" id="sidebar" aria-label="Contents">
   <div class="nav-title" aria-hidden="true"><span>Contents</span></div>
-  <!-- 窄屏顶栏放不下语言钮：那一档由抽屉里的这一枚承担 -->
-  <a class="lang-drawer" href="../index.html" data-base="../index.html" data-lang-link lang="zh-CN" hreflang="zh-CN">Switch to the Chinese version</a>
   <div class="nav-group nav-intro">
     <a class="nav-volhead" href="#hero" data-page="pg-hero" title="Back to the preface · Core claim"><span class="chip" style="background:var(--seqbg)">P</span><span class="nv-title">Start here</span><span class="vord">51<small>items</small></span></a>
     <ul>
@@ -5373,8 +5377,8 @@ function setDrawer(open,opts){
   }
   /* 打开时把焦点送进抽屉，关闭时归还给按钮——键盘用户不至于掉队 */
   if(open){
-    /* 语言入口在宽于 380px 时 display:none，但仍是 DOM 里的第一个链接。
-       getClientRects() 为空的元素不能 focus；找第一个真正可见的入口。 */
+    /* 侧栏里排在前面的是目录条目；getClientRects() 为空的元素不能 focus，
+       找第一个真正可见的入口。 */
     var candidates=sidebar.querySelectorAll('a[href],button');
     var first=null;
     for(var i=0;i<candidates.length;i++){

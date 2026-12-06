@@ -57,20 +57,21 @@ html[lang="en"] .group-label .gl-desc,
   flex-shrink:1;min-width:0;overflow-wrap:anywhere;
 }
 
-/* 顶栏在 440px 以下放不下语言钮（「中文/EN」比原先的 EN 宽约 30px，
-   390 实测会把主题钮挤出屏幕）：语言切换改放进目录抽屉，顶栏那一枚
-   藏起来。440px 以上只显示顶栏那枚。 */
-.lang-drawer{
-  display:none;align-items:center;
-  margin-top:var(--sp-2);padding:9px 12px;
-  border:1px solid var(--line);border-radius:9px;
-  font-size:var(--fs-meta);font-weight:700;color:var(--ink-2);text-decoration:none;
-}
-.lang-drawer:hover{background:var(--bg-soft);color:var(--ink)}
-.lang-drawer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 语言钮的可见文字分全称与短称两枚，共用同一个链接：顶栏放得下时写
+   全称（中文 / 中文/EN / EN），440px 以下「中文/EN」比「EN」宽约 30px
+   会把主题钮挤出屏幕（390 实测），这一档把全称换成短称「中英」。
+   title / aria-label 始终是 ui.yaml 的完整说法，短称只是窄屏的可见文字。 */
+.lang-toggle .lg-short{display:none}
 @media (max-width:440px){
-  .topbar .lang-toggle{display:none}
-  .sidebar .lang-drawer{display:flex}
+  .lang-toggle .lg-full{display:none}
+  .lang-toggle .lg-short{display:inline}
+  /* 短称仍比两个 34px 图标按钮宽，内边距从 9px 收到 6px 再省一点 */
+  .icon-btn.lang-toggle{padding:0 6px}
+}
+@media (max-width:340px){
+  /* 320px 档：短称「中英」仍比 34px 图标按钮宽，再收字号与内边距，
+     否则语言钮会把主题钮顶进右侧内边距。 */
+  .icon-btn.lang-toggle{padding:0 4px;font-size:13px}
 }
 
 /* ============ 中英对照页 ============ */

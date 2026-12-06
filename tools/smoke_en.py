@@ -96,7 +96,8 @@ async def run(base):
         # 一个语言钮循环切换：英文页的下一档是中文页
         toggle = await pg.evaluate("""() => {
           const a = document.getElementById('langToggle');
-          return {text: a.textContent.trim(), href: a.getAttribute('href')};
+          return {text: a.querySelector('.lg-full').textContent.trim(),
+                  href: a.getAttribute('href')};
         }""")
         check('顶栏显示中文入口', toggle['text'] == '中文'
               and toggle['href'] == '../index.html', toggle)
@@ -176,7 +177,7 @@ async def run(base):
           sw: document.documentElement.scrollWidth, iw: window.innerWidth})""")
         check('1024px 无横向溢出', overflow['sw'] <= overflow['iw'] + 1, overflow)
 
-        # 390：语言钮已移进抽屉；打开抽屉后焦点落在第一个可见链接上
+        # 390：语言钮留在顶栏（不再进抽屉）；打开抽屉后焦点落在第一个可见链接上
         await pg.set_viewport_size({'width': 390, 'height': 844})
         await pg.goto(base + '/en/index.html#hero', wait_until='load')
         await pg.wait_for_timeout(300)
@@ -185,29 +186,29 @@ async def run(base):
         focused = await pg.evaluate("""() => {
           const a = document.activeElement;
           return {inSidebar: !!a.closest && !!a.closest('#sidebar'),
-                  langLink: a.classList && a.classList.contains('lang-drawer'),
+                  isLink: !!a.closest && !!a.closest('a[href]'),
                   visible: !!(a.getClientRects && a.getClientRects().length)};
         }""")
         check('抽屉焦点进入可见导航', focused['inSidebar'] and focused['visible']
-              and focused['langLink'], focused)
+              and focused['isLink'], focused)
         await pg.click('#menuBtn')
         await pg.wait_for_timeout(300)
 
-        # 375：顶栏已经拥挤，语言钮移到目录抽屉，仍带当前锚点
+        # 375：顶栏放不下全称，语言钮换成短称留在顶栏，仍带当前锚点
         await pg.set_viewport_size({'width': 375, 'height': 780})
         await pg.goto(base + '/en/index.html#q05', wait_until='load')
         await pg.wait_for_timeout(500)
         mobile = await pg.evaluate("""() => {
           const top = document.getElementById('langToggle');
-          const drawer = document.querySelector('.lang-drawer');
+          const short = top.querySelector('.lg-short');
           return {top: getComputedStyle(top).display,
-                  drawer: getComputedStyle(drawer).display,
-                  href: drawer.getAttribute('href'),
+                  shortShown: getComputedStyle(short).display !== 'none',
+                  href: top.getAttribute('href'),
                   sw: document.documentElement.scrollWidth,
                   iw: window.innerWidth};
         }""")
-        check('375px 语言入口移到抽屉',
-              mobile['top'] == 'none' and mobile['drawer'] == 'flex'
+        check('375px 语言钮留在顶栏、显示短称',
+              mobile['top'] == 'grid' and mobile['shortShown']
               and mobile['href'] == '../index.html#q05', mobile)
         check('375px 无横向溢出', mobile['sw'] <= mobile['iw'] + 1, mobile)
 

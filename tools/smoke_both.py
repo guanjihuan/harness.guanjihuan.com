@@ -93,7 +93,8 @@ async def run(base):
         async def lang_btn():
             return await pg.evaluate("""() => {
               const a = document.getElementById('langToggle');
-              return {text: a.textContent.trim(), href: a.getAttribute('href')};
+              return {text: a.querySelector('.lg-full').textContent.trim(),
+                      href: a.getAttribute('href')};
             }""")
 
         both_btn = await lang_btn()

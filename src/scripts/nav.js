@@ -29,8 +29,8 @@ function setDrawer(open,opts){
   }
   /* 打开时把焦点送进抽屉，关闭时归还给按钮——键盘用户不至于掉队 */
   if(open){
-    /* 语言入口在宽于 380px 时 display:none，但仍是 DOM 里的第一个链接。
-       getClientRects() 为空的元素不能 focus；找第一个真正可见的入口。 */
+    /* 侧栏里排在前面的是目录条目；getClientRects() 为空的元素不能 focus，
+       找第一个真正可见的入口。 */
     var candidates=sidebar.querySelectorAll('a[href],button');
     var first=null;
     for(var i=0;i<candidates.length;i++){
