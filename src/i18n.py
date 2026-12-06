@@ -127,10 +127,11 @@ def lang_next(current):
     短称与全称相同）。
     """
     pages = {
-        # 全称, 窄屏短称, 相对地址, 标签的语言, 目标页的语言（对照页两种都有，不写）
-        'zh': ('中文', '中文', 'index.html', 'zh-CN', 'zh-CN'),
-        'both': ('中文/EN', '中英', 'zh-en/index.html', 'zh-CN', ''),
-        'en': ('EN', 'EN', 'en/index.html', 'en', 'en'),
+        # 全称, 窄屏短称, 相对目录, 标签的语言, 目标页的语言（对照页两种都有，不写）
+        # 线上地址不显示 index.html；file:// 双击打开时由 i18n.js 补回文件名。
+        'zh': ('中文', '中文', '', 'zh-CN', 'zh-CN'),
+        'both': ('中文/EN', '中英', 'zh-en/', 'zh-CN', ''),
+        'en': ('EN', 'EN', 'en/', 'en', 'en'),
     }
     key = CYCLE[(CYCLE.index(current) + 1) % len(CYCLE)]
     label, short, href, lang, hreflang = pages[key]

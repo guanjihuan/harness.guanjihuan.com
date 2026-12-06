@@ -68,10 +68,11 @@ def check_nav_anchors(html):
 
 
 def check_local_refs(html, path):
-    """相对路径指向的页面、图标和图片必须存在。
+    """相对路径指向的页面、目录首页、图标和图片必须存在。
 
     子目录版本最容易漏算前缀：中英对照页的 favicon 若写成 icon.jpg，
-    HTML 结构和页内锚点都仍然合法，只有浏览器会收到 404。
+    HTML 结构和页内锚点都仍然合法，只有浏览器会收到 404。语言切换使用
+    en/、zh-en/ 这样的目录地址；目录下有 index.html 才算有效目标。
     """
     problems = []
     tag_re = re.compile(r'<(?:a|link|img|script)\b[^>]*>', re.I)
@@ -85,7 +86,10 @@ def check_local_refs(html, path):
                     or not parsed.path or parsed.path.startswith('/')):
                 continue
             target = os.path.normpath(os.path.join(base, unquote(parsed.path)))
-            if not os.path.isfile(target):
+            target_exists = os.path.isfile(target) or (
+                os.path.isdir(target)
+                and os.path.isfile(os.path.join(target, 'index.html')))
+            if not target_exists:
                 line = html[:tag.start()].count('\n') + 1
                 problems.append('第 %d 行：本地资源 %s 不存在（%s）'
                                 % (line, value, os.path.relpath(target, base)))

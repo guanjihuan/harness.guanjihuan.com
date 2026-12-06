@@ -94,20 +94,24 @@ async def run(base):
             return await pg.evaluate("""() => {
               const a = document.getElementById('langToggle');
               return {text: a.querySelector('.lg-full').textContent.trim(),
-                      href: a.getAttribute('href')};
+                      href: a.getAttribute('href'), path: location.pathname};
             }""")
 
         both_btn = await lang_btn()
         check('对照页的下一档是 EN',
-              both_btn['text'] == 'EN' and both_btn['href'] == '../en/index.html', both_btn)
+              both_btn['text'] == 'EN' and both_btn['href'] == '../en/', both_btn)
+        check('对照页地址不显示 index.html', both_btn['path'] == '/zh-en/',
+              both_btn['path'])
         await pg.goto(base + '/index.html', wait_until='load')
         zh_btn = await lang_btn()
         check('中文页的下一档是「中文/EN」',
-              zh_btn['text'] == '中文/EN' and zh_btn['href'] == 'zh-en/index.html', zh_btn)
+              zh_btn['text'] == '中文/EN' and zh_btn['href'] == 'zh-en/', zh_btn)
+        check('中文默认地址不显示 index.html', zh_btn['path'] == '/', zh_btn['path'])
         await pg.goto(base + '/en/index.html', wait_until='load')
         en_btn = await lang_btn()
         check('英文页的下一档是「中文」（循环回起点）',
-              en_btn['text'] == '中文' and en_btn['href'] == '../index.html', en_btn)
+              en_btn['text'] == '中文' and en_btn['href'] == '../', en_btn)
+        check('英文页地址不显示 index.html', en_btn['path'] == '/en/', en_btn['path'])
         await pg.goto(base + '/zh-en/index.html', wait_until='load')
 
         # ---- 两行文字 ----
@@ -213,7 +217,7 @@ async def run(base):
         await pg.goto(base + '/zh-en/index.html#d03', wait_until='load')
         await pg.wait_for_timeout(600)
         href = await pg.get_attribute(LANG_BTN, 'href')
-        check('语言切换保留当前锚点', href == '../en/index.html#d03', href)
+        check('语言切换保留当前锚点', href == '../en/#d03', href)
         await pg.click(LANG_BTN)
         await pg.wait_for_load_state('load')
         await pg.wait_for_timeout(600)
@@ -224,13 +228,13 @@ async def run(base):
                   vh: window.innerHeight};
         }""")
         check('切到英文页并落在同一原则',
-              landed['url'].endswith('/en/index.html#d03')
+              landed['url'].endswith('/en/#d03')
               and landed['top'] is not None and landed['top'] < landed['vh'], landed)
         await pg.click(LANG_BTN)
         await pg.wait_for_load_state('load')
         await pg.wait_for_timeout(600)
         check('再点一下循环回中文页，锚点仍在',
-              pg.url.endswith('/index.html#d03'), pg.url)
+              pg.url.endswith(base + '/#d03'), pg.url)
         await pg.goto(base + '/index.html#q05', wait_until='load')
         await pg.wait_for_timeout(500)
         await pg.click(LANG_BTN)
@@ -243,7 +247,7 @@ async def run(base):
                   vh: window.innerHeight};
         }""")
         check('从中文页切到对照页并落在同一原则',
-              landed['url'].endswith('/zh-en/index.html#q05')
+              landed['url'].endswith('/zh-en/#q05')
               and landed['top'] is not None and landed['top'] < landed['vh'], landed)
 
         # ---- 翻页：页脚页名只取中文那一行 ----

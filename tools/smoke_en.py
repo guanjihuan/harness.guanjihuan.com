@@ -100,7 +100,7 @@ async def run(base):
                   href: a.getAttribute('href')};
         }""")
         check('顶栏显示中文入口', toggle['text'] == '中文'
-              and toggle['href'] == '../index.html', toggle)
+              and toggle['href'] == '../', toggle)
 
         await pg.fill('#searchInput', 'criteria')
         await pg.wait_for_timeout(350)
@@ -121,11 +121,11 @@ async def run(base):
         await pg.evaluate("location.hash = '#d03'")
         await pg.wait_for_timeout(600)
         href = await pg.get_attribute(ZH_LINK, 'href')
-        check('语言切换保留当前锚点', href == '../index.html#d03', href)
+        check('语言切换保留当前锚点', href == '../#d03', href)
         await pg.click(ZH_LINK)
         await pg.wait_for_load_state('load')
         await pg.wait_for_timeout(600)
-        check('切回中文并落在同一原则', pg.url.endswith('/index.html#d03'), pg.url)
+        check('切回中文并落在同一原则', pg.url.endswith(base + '/#d03'), pg.url)
         check('中文页恢复', await pg.evaluate('document.documentElement.lang') == 'zh-CN')
 
         # 连续视图也要跟着走：README 写明切换时保留当前锚点与 ?view=all。
@@ -134,7 +134,7 @@ async def run(base):
         await pg.wait_for_timeout(600)
         href = await pg.get_attribute(ZH_LINK, 'href')
         check('语言切换保留 ?view=all 与锚点',
-              href == '../index.html?view=all#d03', href)
+              href == '../?view=all#d03', href)
         await pg.click(ZH_LINK)
         await pg.wait_for_load_state('load')
         await pg.wait_for_timeout(600)
@@ -142,7 +142,7 @@ async def run(base):
             "() => [...document.querySelectorAll('.page[data-page]')]"
             ".filter(s => !s.hidden).length")
         check('切回中文后仍是连续视图',
-              pg.url.endswith('/index.html?view=all#d03') and visible > 1,
+              pg.url.endswith(base + '/?view=all#d03') and visible > 1,
               {'url': pg.url, 'visiblePages': visible})
 
         # 英文页脚翻页由 pager.js 生成，文案必须来自 ui.yaml
@@ -158,7 +158,7 @@ async def run(base):
         await pg.wait_for_load_state('load')
         await pg.wait_for_timeout(500)
         check('翻页后语言切换使用当前 hash',
-              pg.url.endswith('/index.html#pg-vol-dao'), pg.url)
+              pg.url.endswith(base + '/#pg-vol-dao'), pg.url)
         await pg.goto(base + '/en/index.html', wait_until='load')
         await pg.wait_for_timeout(300)
         foot = await pg.evaluate("""() => {
@@ -209,7 +209,7 @@ async def run(base):
         }""")
         check('375px 语言钮留在顶栏、显示短称',
               mobile['top'] == 'grid' and mobile['shortShown']
-              and mobile['href'] == '../index.html#q05', mobile)
+              and mobile['href'] == '../#q05', mobile)
         check('375px 无横向溢出', mobile['sw'] <= mobile['iw'] + 1, mobile)
 
         # 375：英文主名与副名 Agent Harness 都要显示全，不退回短名、

@@ -20,7 +20,10 @@
   display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);
   padding:0 var(--sp-2) var(--sp-2);border-bottom:1px solid var(--line);
   color:var(--primary);font-size:var(--fs-meta);font-weight:800;letter-spacing:.08em;
+  text-decoration:none;border-radius:var(--radius-s);transition:opacity .15s;
 }
+.nav-title:hover{opacity:.78}
+.nav-title:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .nav-title small{
   color:var(--ink-3);font-size:var(--fs-micro);font-weight:700;
   letter-spacing:.14em;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;

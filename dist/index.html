@@ -549,7 +549,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);
   padding:0 var(--sp-2) var(--sp-2);border-bottom:1px solid var(--line);
   color:var(--primary);font-size:var(--fs-meta);font-weight:800;letter-spacing:.08em;
+  text-decoration:none;border-radius:var(--radius-s);transition:opacity .15s;
 }
+.nav-title:hover{opacity:.78}
+.nav-title:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .nav-title small{
   color:var(--ink-3);font-size:var(--fs-micro);font-weight:700;
   letter-spacing:.14em;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
@@ -2406,17 +2409,28 @@ function zhText(el){
   var z=el.querySelector('.bi-zh');
   return (z||el).textContent.trim();
 }
+/* 线上统一用目录地址：直接打开 /index.html 时，地址栏也收成 /。
+   replaceState 不重新加载页面，查询串与锚点原样保留。file:// 不改：
+   本地目录不会自动打开 index.html，语言切换也要显式带上文件名。 */
+(function cleanIndexUrl(){
+  if(!/^https?:$/.test(location.protocol))return;
+  if(!/\/index\.html$/.test(location.pathname))return;
+  history.replaceState(null,'',location.pathname.replace(/index\.html$/,'')
+    +location.search+location.hash);
+})();
+
 /* 语言切换：下一档的入口带上当前的查询串与锚点，读者落在同一条原则上。
    三版的锚点同名（#d03、#vol-fa、#apx-src……），hash 原样带过去即可。
    不用改写 history：点下去就是一次普通跳转。 */
 function bindLangToggle(){
-  /* 两处入口：顶栏的三档与窄屏抽屉里的那一组（[data-lang-link]） */
   var links=document.querySelectorAll('[data-lang-link]');
   if(!links.length)return;
+  var http=/^https?:$/.test(location.protocol);
   function sync(){
     var tail=location.search+location.hash;
     for(var i=0;i<links.length;i++){
-      links[i].href=links[i].getAttribute('data-base')+tail;
+      var base=links[i].getAttribute('data-base');
+      links[i].href=base+(http?'':'index.html')+tail;
     }
   }
   sync();
@@ -2556,7 +2570,7 @@ if(document.readyState==='loading'){
     <!-- 语言切换：一个按钮循环切换（中文 → 中文/EN → EN → 中文），按钮上写的是
          下一档；i18n.js 把当前锚点与 ?view=all 带到下一档。窄屏放不下全称，
          全称换成短称（CSS 切换），title / aria-label 始终是完整说法。 -->
-    <a class="icon-btn lang-toggle" id="langToggle" href="zh-en/index.html" data-base="zh-en/index.html" data-lang-link lang="zh-CN" title="切换到中英对照版" aria-label="切换到中英对照版"><span class="lg-full">中文/EN</span><span class="lg-short">中英</span></a>
+    <a class="icon-btn lang-toggle" id="langToggle" href="zh-en/" data-base="zh-en/" data-lang-link lang="zh-CN" title="切换到中英对照版" aria-label="切换到中英对照版"><span class="lg-full">中文/EN</span><span class="lg-short">中英</span></a>
     <button class="icon-btn" id="themeBtn" title="切换主题 (T)" aria-label="切换深浅主题">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
     </button>
@@ -2567,7 +2581,7 @@ if(document.readyState==='loading'){
 
 <!-- ============ 侧栏 ============ -->
 <nav class="sidebar" id="sidebar" aria-label="阅读目录">
-  <div class="nav-title" aria-hidden="true"><span>阅读目录</span><small>CONTENTS</small></div>
+  <a class="nav-title" href="" title="回到序 · 核心主张"><span>阅读目录</span><small>CONTENTS</small></a>
   <div class="nav-group nav-intro">
     <a class="nav-volhead" href="#hero" data-page="pg-hero" title="回到序 · 核心主张"><span class="chip" style="background:var(--seqbg)">序</span><span class="nv-title">从这里开始</span><span class="vord">51<small>条</small></span></a>
     <ul>

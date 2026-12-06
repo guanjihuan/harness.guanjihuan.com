@@ -137,7 +137,7 @@ window.UI={{ ui_json | safe }};
 
 <!-- ============ 侧栏 ============ -->
 <nav class="sidebar" id="sidebar" aria-label="{{ ui.toc }}">
-  <div class="nav-title" aria-hidden="true"><span>{{ ui.toc }}</span>{% if ui.toc_en %}<small>{{ ui.toc_en }}</small>{% endif %}</div>
+  <a class="nav-title" href="" title="{{ ui.brand_home }}"><span>{{ ui.toc }}</span>{% if ui.toc_en %}<small>{{ ui.toc_en }}</small>{% endif %}</a>
   <div class="nav-group nav-intro">
     <a class="nav-volhead" href="#hero" data-page="pg-hero" title="{{ ui.brand_home }}"><span class="chip" style="background:var(--seqbg)">{{ ui.intro_chip }}</span><span class="nv-title">{{ bi_ui.intro_name }}</span><span class="vord">{{ total }}<small>{{ unit(total, 'unit_items') }}</small></span></a>
     <ul>

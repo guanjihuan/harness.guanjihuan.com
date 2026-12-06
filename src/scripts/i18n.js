@@ -15,17 +15,28 @@ function zhText(el){
   var z=el.querySelector('.bi-zh');
   return (z||el).textContent.trim();
 }
+/* 线上统一用目录地址：直接打开 /index.html 时，地址栏也收成 /。
+   replaceState 不重新加载页面，查询串与锚点原样保留。file:// 不改：
+   本地目录不会自动打开 index.html，语言切换也要显式带上文件名。 */
+(function cleanIndexUrl(){
+  if(!/^https?:$/.test(location.protocol))return;
+  if(!/\/index\.html$/.test(location.pathname))return;
+  history.replaceState(null,'',location.pathname.replace(/index\.html$/,'')
+    +location.search+location.hash);
+})();
+
 /* 语言切换：下一档的入口带上当前的查询串与锚点，读者落在同一条原则上。
    三版的锚点同名（#d03、#vol-fa、#apx-src……），hash 原样带过去即可。
    不用改写 history：点下去就是一次普通跳转。 */
 function bindLangToggle(){
-  /* 两处入口：顶栏的三档与窄屏抽屉里的那一组（[data-lang-link]） */
   var links=document.querySelectorAll('[data-lang-link]');
   if(!links.length)return;
+  var http=/^https?:$/.test(location.protocol);
   function sync(){
     var tail=location.search+location.hash;
     for(var i=0;i<links.length;i++){
-      links[i].href=links[i].getAttribute('data-base')+tail;
+      var base=links[i].getAttribute('data-base');
+      links[i].href=base+(http?'':'index.html')+tail;
     }
   }
   sync();
