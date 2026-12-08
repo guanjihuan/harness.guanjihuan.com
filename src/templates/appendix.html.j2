@@ -94,34 +94,8 @@
   </div>
 {% endif %}
 
-  <footer class="footer">
-    <div>
-      <b>{{ ui.site_title }}</b> · {{ ui.site_name_en }} · {{ site.meta.author }} ·
-      <a href="https://www.guanjihuan.com" target="_blank" rel="noopener">www.guanjihuan.com</a>
-      <br/>
-      <span class="kbd-line" style="font-size:var(--fs-sub)">
-        {{ ui.foot_keys | safe }}
-      </span>
-    </div>
-    <div>
-      {{ ui.foot_line }}
-      <br/>
-      <span style="font-size:var(--fs-sub)">
-        {{ ui.foot_ambition_1 }}<a href="https://www.jedixai.com/pages/more-ambitious-with-models-zh" target="_blank" rel="noopener" style="color:var(--ink-3);font-weight:600">{{ ui.foot_ambition_link }}</a>{{ ui.foot_ambition_2 }}<b>{{ ui.foot_sources }}</b>{{ ui.foot_2 }}{{ revised }}{{ ui.foot_end }}
-      </span>
-    </div>
-    {# 页脚是页面外壳，不做中英两行：卷名等正文里的字用 | plain 收成
-       「中文 / English」一行。 #}
-    <nav class="foot-nav" aria-label="{{ ui.foot_nav_label }}">
-      <a href="#hero">{{ ui.core_claim }}</a><span class="fn-sep">·</span>
-      <a href="#volmap">{{ site.volmap.nav | plain }}</a><span class="fn-sep">·</span>
-      <a href="#howto">{{ site.howto.nav | plain }}</a><span class="fn-sep">·</span>
-      <a href="#index">{{ ui.index_title }}</a><span class="fn-sep">·</span>
-{% for v in volumes if v.id != 'apx' %}
-      <a href="#vol-{{ v.id }}">{{ v.short | plain }}</a><span class="fn-sep">·</span>
-{% endfor %}
-      <a href="#vol-apx">{{ vol_meta['apx'].short | plain }}</a>
-    </nav>
-  </footer>
+  {# 页脚搬到末页（关于我）：它本来印在附录页末尾，末页换成「关于我」
+     之后，页脚就该落在全书最后。 #}
   <div class="page-foot" data-pf="pg-apx"></div>
 </section>
+

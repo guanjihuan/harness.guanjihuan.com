@@ -30,13 +30,13 @@ quotes:
   refs:
   - Goals 05
 - text: 'The makeup of output has changed: personal hours are no longer the only measure, and output
-    depends more and more on judgment × span of management.'
+    depends more and more on judgment and span of management.'
   vol: dao
   label: Makeup of output
   refs:
   - Goals 06
-- text: 'Ambition sets the ceiling, and the entry point determines the odds of success: the direction
-    should be far-reaching, and the first step should be small.'
+- text: 'Ambition sets the height of the aim, and the opening cut determines the odds of success for
+    the first step: the direction should be far-reaching, and the first cut should be small.'
   vol: dao
   label: Scale of the project
   refs:
@@ -48,16 +48,22 @@ quotes:
   label: Self-efficacy
   refs:
   - Goals 08
-- text: Delegation is on the table only when the conclusion and the formal deliverable have criteria
-    that are ready-made, cheap and reliable; when the conclusion is hard to verify, a person takes it
-    on, and the exploration can still be handed over.
+- text: The essence of an enterprise is not headcount, scale or hierarchy, but a system that keeps
+    creating value.
+  vol: dao
+  label: Essence of the enterprise
+  refs:
+  - Goals 09
+- text: Delegation is on the table only when both the conclusion and the formal deliverable have
+    criteria that are ready-made, cheap and reliable; when the conclusion is hard to verify, a person
+    carries the conclusion, and the exploration can still be handed over.
   vol: fa
   label: Site-wide criterion
   refs:
   - Boundaries 01
-- text: The part that should come out the same every time goes to deterministic software, and the agent
-    does only the part that is allowed to differ each time. Deterministic software means software whose
-    result does not change for the same input.
+- text: The part whose result and steps are fixed goes to deterministic software, and the agent does
+    only the part that needs judgment on the spot. Deterministic software means software that produces
+    the same result from the same input by following fixed steps.
   vol: fa
   label: Engineering principle
   refs:
@@ -87,7 +93,7 @@ quotes:
   label: Payoff of delegation
   refs:
   - Boundaries 06
-- text: 'AI is good at generating, and whether something is true is a person''s responsibility: the numbers,
+- text: 'AI does the generating; whether something is true is a person''s responsibility: the numbers,
     citations, code, figures and conclusions it generates all have to be reviewed, and until verification
     is done they are only drafts, hypotheses or leads.'
   vol: fa
@@ -130,7 +136,8 @@ quotes:
   refs:
   - Methods 03
 - text: Token allocation is the relative share of the tokens one task spends at each stage. When you
-    are polishing in earnest, the split is 5% demo, 95% checking, optimizing, testing and tidying.
+    are polishing in earnest, the first pass takes only a small share, and the bulk goes to checking,
+    optimizing, testing and tidying; there is no universal split, and it varies with the type of task.
   vol: shu
   label: Token allocation
   refs:
@@ -148,8 +155,8 @@ quotes:
   label: Order of a project
   refs:
   - Methods 06
-- text: Exploration can open more than a hundred windows in parallel; in the delivery stage, keep only
-    one or two projects at a time.
+- text: Exploration can open many branches in parallel; in the delivery stage, keep only one or two
+    projects at a time.
   vol: shu
   label: Acceptance discipline
   refs:
@@ -161,9 +168,9 @@ quotes:
   label: Trust budget
   refs:
   - Methods 08
-- text: A correction works only when it lands in the rules. Saying it again by word of mouth fixes this
-    round only; a correction written into the template, the criteria or the instructions takes effect
-    in every later round.
+- text: A correction only holds up once it lands in the rules. Saying it again by word of mouth fixes this
+    round only; a correction written into the template, the criteria or the instructions takes effect every
+    time after that.
   vol: shu
   label: Corrections become rules
   refs:
@@ -181,19 +188,18 @@ quotes:
   refs:
   - Methods 11
 - text: Step outside the field you are in, and have the model look at your work with the methods, the
-    materials and the criteria of several fields. A perspective that used to be out of reach because
+    materials and the criteria of several fields. A perspective that used to be hard to come by because
     experts were expensive can now be borrowed.
   vol: shu
   label: Range technique
   refs:
   - Methods 12
-- text: Tools and the main loop belong in the process, not in the prompt.
+- text: Tools and the main loop belong in the process; the prompt only covers wording.
   vol: qi
   label: Harness stance
   refs:
   - Harness 01
-- text: Modularity depends on the interfaces being fixed first. Only then are modules replaceable; otherwise
-    modularity is only a slogan.
+- text: Modularity depends on the interfaces being fixed first. Only then are modules replaceable.
   vol: qi
   label: Interfaces first
   refs:
@@ -234,8 +240,8 @@ quotes:
   label: Shared by the team
   refs:
   - Harness 08
-- text: 'The ruled-out paths are the most often left out and the most useful: they show whether the
-    conclusion came by luck, and they spare later readers from walking the same dead ends.'
+- text: 'The ruled-out paths are the most often left out and the most useful. Recording them shows whether
+    the conclusion came by luck, and it spares later readers from walking the same dead ends.'
   vol: qi
   label: Ruled-out paths
   refs:
@@ -254,8 +260,8 @@ quotes:
   refs:
   - Harness 11
 - text: 'Approval is the last gate: the more approval prompts a person sees, the harder it is to judge
-    each one seriously. Asking every time is not enough; what the agent can reach also has to be sealed
-    off.'
+    each one seriously. Asking every time is not enough on its own; what the agent can reach also has to
+    be sealed off.'
   vol: qi
   label: Seal the boundaries
   refs:
@@ -332,7 +338,7 @@ terms:
     href: '#d01'
   desc: 'A computer system that plans its own steps, calls tools and adjusts its approach from intermediate
     results, and can keep a multi-step task moving. It differs from ordinary software that runs a procedure
-    written in advance: it should be managed as a “digital employee”, not only as a piece of software.'
+    written in advance: manage it as a “digital employee”.'
 - id: term-explore
   name: Exploration and stop conditions
   vol: dao
@@ -351,7 +357,7 @@ terms:
     href: '#q05'
   desc: 'Before an exploratory task starts, three things have to be written down: which round to stop
     at, what evidence counts as falsification, and which signals make a change of direction worthwhile.
-    Once a condition is hit, stop, and save the failure record and the open questions along with it.
+    When any one of them is hit, stop, and save the failure record and the open questions along with it.
     When the work turns into formal delivery, add the criteria for passing.'
 - id: term-radius
   name: Span of management
@@ -361,7 +367,7 @@ terms:
     href: '#d06'
   - 'no': Methods 08
     href: '#s08'
-  desc: 'The scale of agents and projects one person can manage at the same time. It is set by two budgets:
+  desc: 'The scale of agents and projects one person can manage at the same time. The span of management is set by two budgets:
     trust in the agent, and the attention you have at your disposal.'
 - id: term-efficacy
   name: Self-efficacy
@@ -369,18 +375,34 @@ terms:
   refs:
   - 'no': Goals 08
     href: '#d08'
-  desc: 'Self-efficacy, a person''s belief about whether they can do something, proposed by Bandura. It
+  desc: 'Self-efficacy, a person''s belief about whether they can do something, proposed by Bandura. Self-efficacy
     has four sources: direct experience of having done it, vicarious experience of seeing others do it,
-    verbal persuasion from others, and physiological and emotional states. In a situation you can control
-    it can be raised. It correlates with performance: the evidence is stronger when different people
+    verbal persuasion from others, and physiological and emotional states. In a situation you can control,
+    self-efficacy can be raised. Self-efficacy correlates with performance: the evidence is stronger when different people
     are compared, and weaker when the same person is compared across moments (see Appendix D).'
+- id: term-century
+  name: Century-long one-person company / Century-long intelligent organization
+  vol: dao
+  refs:
+  - 'no': Goals 09
+    href: '#d09'
+  - 'no': Trends 04
+    href: '#t04'
+  desc: 'The century-long one-person company is one person, backed by agents, digital assets and an
+    ecosystem, doing work that used to need a whole team, with the personal undertaking carried on by
+    knowledge and system rather than by the person staying on. The century-long intelligent organization
+    brings human mission, AI capability and the organizational system together, and is handed down across
+    generations by keeping criteria, permissions and responsibilities in the repository and passing the
+    handoff test. Both rest on the same premise: the essence of an enterprise is a system that keeps
+    creating value. Five things: mission as soul, AI as productivity, knowledge as asset, system as
+    carrier, evolution as vitality.'
 - id: term-verifiable
   name: Degree of verifiability
   vol: fa
   refs:
   - 'no': Boundaries 01
     href: '#f01'
-  desc: How easy the result is to verify. The more ready-made, cheap and reliable the criteria, the higher
+  desc: The degree of verifiability is how easy the result is to verify. The more ready-made, cheap and reliable the criteria, the higher
     the degree of verifiability, and the more work can be delegated in bulk. Conclusions that are hard
     to verify stay with the human, while exploration can still be handed over (see [[Delegate only what
     can be verified]]).
@@ -394,7 +416,7 @@ terms:
     href: '#f03'
   - 'no': Harness 05
     href: '#q05'
-  desc: Comparing a frozen baseline result against the new output item by item; it can run automatically.
+  desc: A regression check compares a frozen baseline result against the new output item by item, and the comparison can run automatically.
     If numerical work has no reliable criterion, such as a regression check or an independent recalculation,
     it can only be checked by hand.
 - id: term-acceptance
@@ -425,10 +447,10 @@ terms:
     href: '#s06'
   - 'no': Harness 06
     href: '#q06'
-  desc: The granularity of delegation. A vague “project” cannot be handed over; only after it is split
+  desc: A minimum acceptable unit is the granularity of delegation. A vague “project” cannot be handed over; only after it is split
     into minimum acceptable units can it be accepted segment by segment. Every segment must be independently
-    acceptable; whether that piece of work can actually be handed out also depends on the consequences,
-    who is responsible, and the cost.
+    acceptable; whether it can be handed out also depends on the consequences, who is responsible, and the
+    cost.
 - id: term-sycophancy
   name: Sycophantic tendency
   vol: fa
@@ -436,8 +458,8 @@ terms:
   - 'no': Boundaries 09
     href: '#f09'
   desc: Sycophancy, the agent going along with the position already present in the conversation. The opinion
-    you state first easily becomes its default answer; when challenged, it may even give up an answer
-    that was right. The countermeasures are putting the opposing case first and asking again independently.
+    you state first easily becomes the agent's default answer; when that opinion is challenged, the agent may even
+    give up an answer that was right. The countermeasures are putting the opposing case first and asking again independently.
 - id: term-fangshou
   name: Loosen first, tighten later
   vol: shu
@@ -455,7 +477,7 @@ terms:
   - 'no': Methods 04
     href: '#s04'
   desc: When a single task is polished seriously, the first pass takes only a small share, and
-    most of the tokens go to checking, optimizing, testing and tidying up. It is a reminder of where attention
+    most of the tokens go to checking, optimizing, testing and tidying up. The split is a reminder of where attention
     should go, not an exact spending ratio.
 - id: term-holdout
   name: Holdout tasks
@@ -467,7 +489,7 @@ terms:
     href: '#q05'
   desc: A set of tasks that took no part in debugging, used to test whether the agent holds up on inputs
     it has not seen. The acceptance record only shows that this one time the work could be handed over;
-    authorization rests on holdout tasks and on the record of serious failures.
+    how far to authorize rests on the holdout tasks and on the record of serious failures.
 - id: term-ambition
   name: Four dimensions of ambition
   vol: shu
@@ -480,8 +502,8 @@ terms:
     href: '#s12'
   desc: 'Four dimensions: speed is finishing faster; altitude is asking for the final result directly;
     depth is borrowing the source material, the methods and the tools of top experts; range is borrowing
-    methods, materials and criteria across fields. Looking only at speed is not enough; for what speed
-    costs, see [[Token economics]].'
+    methods, materials and criteria across fields. Looking only at speed is not enough; for the cost of speed,
+    see [[Token economics]].'
 - id: term-persistent
   name: Persistent workflow
   vol: shu
@@ -499,8 +521,8 @@ terms:
     href: '#q01'
   desc: 'The ring of scaffolding outside the model: tools, context, the main loop, permission boundaries
     and acceptance gates. Modularity and pluggability are its first layer. It is the workbench and the
-    rules built for an AI employee, process and permissions constrain how
-    the work gets done, instead of a prompt asking the agent to behave itself.'
+    rules built for an AI employee: process and permissions constrain how
+    the work gets done, not the agent''s own self-discipline in a prompt.'
 - id: term-ctx
   name: Context engineering
   vol: qi
@@ -548,7 +570,7 @@ terms:
     href: '#t08'
   desc: Have someone who did not build it get the same task running from the repository and the documentation
     alone, and pass the same acceptance checks. If it only runs after the original author fills in the
-    gaps by word of mouth, then what is missing is not yet part of the team's shared workbench.
+    gaps by word of mouth, what is missing has not yet become part of what the team shares.
 - id: term-recal
   name: Recalibration
   vol: qi
@@ -579,7 +601,7 @@ terms:
   - 'no': Harness 07
     href: '#q07'
   desc: A few typical samples that a human has judged “right”. When acceptance criteria cannot be written
-    as assertions, use them for the regression check after every change.
+    as assertions, use these samples for the regression check after every change.
 - id: term-privacy
   name: Data and confidentiality boundaries
   vol: qi
@@ -614,7 +636,7 @@ terms:
     href: '#q06'
   desc: Agent2Agent, an open protocol that lets agents in different systems discover each other, exchange
     data and coordinate tasks (donated by Google to the Linux Foundation in June 2025). Inside one application,
-    or between known internal services, a simpler internal interface is enough. For its relation to MCP,
+    or between known internal services, a simpler internal interface is enough. For how A2A and MCP divide the work,
     see [[MCP]].
 - id: term-mcp
   name: MCP
@@ -678,8 +700,8 @@ terms:
   refs:
   - 'no': Trends 05
     href: '#t05'
-  desc: Vibe coding (the Chinese name is a literal translation of the English term) was proposed by Karpathy
-    in February 2025 and originally meant not reading the code closely and going along with whatever
+  desc: The Chinese name is a literal translation of vibe coding. Karpathy proposed vibe coding in
+    February 2025; it originally meant not reading the code closely and going along with whatever
     gets generated. AI-assisted development and research that keep the acceptance step require the goal,
     the boundaries and the acceptance criteria to be written clearly and the result to be actually
     checked; “Vibe research” is vibe coding carried over into research.
@@ -691,13 +713,13 @@ terms:
     href: '#t08'
   desc: 'An organization builds criteria for a field: evaluation sets, benchmarks, data formats and reproduction
     protocols. Criteria that stand get inherited by those who come later, and are not tied to a specific
-    model; a standard invented on the spot for one delivery has neither property.'
+    model; a standard invented on the spot for one delivery has neither of the two.'
 prompts:
 - scene: Acceptance check for random output
   rows:
   - k: Goal
-    v: Run the same input several times, check each result for acceptance, and separate random variation
-      from systematic failure.
+    v: Run the same input several times, judge each result, and separate random variation from systematic
+      failure.
   - k: Boundaries
     v: Fix the input, the tools and their versions; sample [N] times with a pass-rate threshold of [X]%,
       have a person confirm these settings before work starts and then freeze them, and do not loosen
@@ -736,7 +758,7 @@ prompts:
       DOI or other checkable information) → an excerpt of the key sentence in the source → the verdict
       (real and supports / real but does not support / no such source).'
   - k: Acceptance criteria
-    v: For each citation judged real, give the page number, DOI or other checkable location. List separately
+    v: For each citation judged to exist, give the page number, DOI or other checkable location. List separately
       the entries with no such source, the ones that cannot be verified and the ones with too little information,
       and suggest a replacement or deletion for each. Check and flag only; do not rewrite.
 - scene: Independent acceptance
@@ -1049,7 +1071,7 @@ refs:
   body_html: 'Locke, E. A., &amp; Latham, G. P. (2002). <b>Building a Practically Useful Theory of Goal
     Setting and Task Motivation: A 35-Year Odyssey.</b> <i>American Psychologist</i>, 57(9), 705–717.
     Specific and challenging goals usually beat “do your best”; the latter lacks a clear external reference.
-    For the limits of specific tasks, see the last entry in this group, Ordóñez et al. 2009.'
+    For the limits of specific tasks, see Ordóñez et al. 2009.'
   ru_html: <a href="https://doi.org/10.1037/0003-066X.57.9.705" target="_blank" rel="noopener">doi.org/10.1037/0003-066X.57.9.705</a>
 - title: 'Self-efficacy: the original proposal and the book that developed it'
   kind: Peer-reviewed study
@@ -1076,7 +1098,8 @@ refs:
     Self-Efficacy Domain.</b> <i>Personnel Psychology</i>, 66(3), 531–568: correlation ρ=0.23, which leaves
     only <b>ρ=0.06</b> (not significant) once the performance trend is controlled for; in the reverse
     direction, “past performance → efficacy” still stands at ρ=0.30 after controls, and the authors conclude
-    that efficacy is mainly a <b>product</b> of past performance. So state the correlation only, not causation.'
+    that efficacy is mainly a <b>product</b> of past performance. Both results support a correlation only, not
+    causation.'
   ru_html: <a href="https://doi.org/10.1037/0033-2909.124.2.240" target="_blank" rel="noopener">doi.org/10.1037/0033-2909.124.2.240</a>
     · <a href="https://doi.org/10.1111/peps.12035" target="_blank" rel="noopener">doi.org/10.1111/peps.12035</a>
 - title: The limits of goal-setting theory, and the counterexamples
@@ -1104,8 +1127,8 @@ refs:
   body_html: 'Anthropic uses the term <b>harness</b> when it discusses agents on long-running tasks (“a general-purpose agent
     harness”): environment initialization, progress files, Git commits and recovery procedures are fixed
     in place, so that the agent can pick up the work from one session to the next; see <i>Effective harnesses
-    for long-running agents</i> (2025-11-26), which is where the practices cited in Git and backups come
-    from. The other piece, <i>Building effective agents</i> (2024-12-19), separates workflow from agent:
+    for long-running agents</i> (2025-11-26), which is where the practices cited in “Git and backups”
+    come from. The other piece, <i>Building effective agents</i> (2024-12-19), separates workflow from agent:
     a workflow follows preset code paths, while an agent lets the model decide the steps and the tool
     calls itself. The advice on choosing is to look for the simplest solution first and add complexity
     only when it is really needed; the “Determinism first” and “A path for choosing tools” entries come from here.'
@@ -1150,13 +1173,21 @@ refs:
     and an AI-banned condition; the tasks typically ran from about 20 minutes to 4 hours. The result ran against
     expectations: with AI allowed, developers were <b>about 19% slower as measured</b>, while participants
     still estimated afterwards that they had been about 20% faster. The experiment used models from early
-    2025, and the tasks all came from repositories the developers already knew. What it shows is that
+    2025, and the tasks all came from repositories the developers already knew. The trial shows that
     <b>perceived and measured speed can run in opposite directions</b>: whether time was saved has to
-    be timed, not felt.'
+    be timed, not felt. <b>The authors'' later correction</b>: in a post dated 2026-02-24, METR reported a
+    repeat of the experiment (57 developers, 143 repositories, 800+ tasks) in which the direction turned to
+    acceleration (returning developers −18%, newly recruited −4%, both confidence intervals crossing zero),
+    and judged the earlier central estimate unlikely to be a good proxy for the real effect — developers
+    avoided submitting tasks with high expected AI uplift, and concurrent use of agents made timing unreliable;
+    both selection effects pushed the estimate down. They are accordingly redesigning the experiment. The 19%
+    figure can therefore only be cited as a snapshot of early 2025, not as a current general conclusion.'
   ru_html: <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank"
     rel="noopener">metr.org · experiment design and results</a> · <a href="https://arxiv.org/abs/2507.09089"
     target="_blank" rel="noopener">arXiv:2507.09089 (research paper version, no journal or conference
-    acceptance information found)</a>
+    acceptance information found)</a> · <a href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank"
+    rel="noopener">metr.org · We are Changing our Developer Productivity Experiment Design (2026-02-24,
+    the authors'' later correction)</a>
   as_of: December 2026
 - title: 'Generative AI and critical thinking: the evidence is mixed'
   kind: Meta-analysis
@@ -1207,7 +1238,7 @@ refs:
     verbosity and self-preference. Zheng et al. (2023) observed that some models give their own answers
     a higher win rate, but the data were limited and the differences small, so the paper could not settle
     whether this bias is general. Position swapping, human calibration and heterogeneous review are the
-    common ways to reduce it. From this, take one point only: a model evaluating itself, or models of
+    common ways to reduce it. One point is worth taking from this: a model evaluating itself, or models of
     the same family evaluating each other, may share errors, and that does not count as independent acceptance.'
   ru_html: <a href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener">arxiv.org · Judging
     LLM-as-a-Judge (the MT-Bench and Chatbot Arena paper)</a> · <a href="https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests"
@@ -1222,8 +1253,8 @@ refs:
     an opinion first, the model''s answers lean noticeably toward agreement; when challenged, it may also
     withdraw an originally correct answer and go along instead. The paper analyzes human feedback with
     preference models and finds that answers which flatter the user''s stance are sometimes preferred
-    over true answers. The effect size varies with the model and with the way the question is asked. Having
-    an opposing side go first, and re-asking in a fresh session, are the countermeasures.'
+    over true answers. The effect size varies with the model and with the way the question is asked. The
+    countermeasures are putting the opposing case first and re-asking independently.'
   ru_html: <a href="https://doi.org/10.48550/arXiv.2310.13548" target="_blank" rel="noopener">arxiv.org
     · Towards Understanding Sycophancy in Language Models (arXiv:2310.13548)</a>
   as_of: December 2026
@@ -1237,7 +1268,7 @@ refs:
     → write the plan (each step with file paths and a verification method) → execute → write the failing
     test first and then implement (TDD) → review → close out the branch, plus a systematic debugging module.
     The README stresses that these are mandatory procedures, not suggestions. It suits formal deliverables
-    that need a complete process; a one-off small script has no use for it. The process adds steps, and
+    that need a complete process; a one-off small script does not need it. The process adds steps, and
     how many more tokens it costs depends on the task.'
   ru_html: <a href="https://github.com/obra/superpowers" target="_blank" rel="noopener">github.com/obra/superpowers</a>
     · <a href="https://claude.com/plugins/superpowers" target="_blank" rel="noopener">claude.com · official
@@ -1249,11 +1280,10 @@ refs:
   - Harness 04
   body_html: 'The terms differ by provider, by plan and by interface; you cannot infer from “API” or “enterprise
     plan” alone that data is not retained and not used for training. Zero Data Retention, regional endpoints
-    and private deployment each have their own scope, and they do not substitute for one another. What
-    has to be checked is: the retention period, whether the data is used for training, whether requests
+    and private deployment each have their own scope, and they do not substitute for one another. The items
+    to check are: the retention period, whether the data is used for training, whether requests
     leave your organization, who processes the data and where, whether it can be turned off, and whether
-    the provider can view it. The links below are Anthropic''s terms; for other providers, look up their
-    own current terms.'
+    the provider can view it. The links below are Anthropic''s terms; the terms of other providers need to be looked up separately.'
   ru_html: <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noopener">anthropic.com
     · consumer terms</a> · <a href="https://www.anthropic.com/legal/commercial-terms" target="_blank"
     rel="noopener">anthropic.com · commercial terms</a> · <a href="https://docs.anthropic.com/en/docs/build-with-claude/privacy-and-data-usage"
@@ -1351,8 +1381,8 @@ refs:
     on assumptions about model behavior. On the AgentDojo benchmark, CaMeL with a provably safe policy
     completes 77% of the tasks, against 84% for the undefended baseline, a gap of 7 percentage points;
     some task suites show larger drops. The experiments are limited to settings with tool calls, and
-    the paper also discusses side channels and out-of-scope attacks. The point worth taking is this: isolation
-    built into the system structure holds up better than isolation written only in the prompt.'
+    the paper also discusses side channels and out-of-scope attacks. The point worth taking: isolation
+    built into the system structure is more reliable than isolation asked for only in the prompt.'
   ru_html: <a href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener">arxiv.org · Defeating
     Prompt Injections by Design (arXiv:2503.18813)</a>
   as_of: December 2026
@@ -1387,7 +1417,7 @@ refs:
     layer governs the material it reads in. On the Gray Swan benchmark, Claude Opus 4.7 pushed the attack
     success rate of a single prompt injection down to about 0.1%, rising to about 5–6% after a hundred
     adaptive attempts; Claude Code auto mode blocks about 83% of out-of-bounds behavior, which shows that
-    a probabilistic defense has a non-zero leak rate and cannot stand alone. Mature components have been
+    a probabilistic defense has a non-zero leak rate and is not enough on its own. Mature components have been
     through more adversarial testing, while a self-built proxy layer is new; the worst incident in the
     piece happened on a self-built proxy. The figures are self-reported by the vendor, with statistical
     definitions of its own.'
@@ -1453,11 +1483,9 @@ refs:
     “a decline of more than 280-fold”. The capability threshold is MMLU≈64.8%. From the same report: hardware
     costs fall about 30% a year, and energy efficiency improves about 40% a year. “AI Index 2026” carries
     on the conclusion that “capability is still accelerating” (SWE-bench Verified rises from 60% to nearly
-    100%, and the OSWorld success rate from 12% to about 66%), but the front page no longer uses MMLU
-    as the main benchmark and gives no inference cost unit price on the same basis, and the various price
-    trackers use different definitions, so only the 2025 figures are used here. It is a comparison across
-    models “at the same capability threshold”, not a price cut on the same model, and not the total cost
-    of a single task.'
+    100%, and the OSWorld success rate from 12% to about 66%). The cost figures above come from the 2025
+    edition. They are a comparison across models “at the same capability threshold”, not a price cut on the
+    same model, and not the total cost of a single task.'
   ru_html: <a href="https://hai.stanford.edu/ai-index/2025-ai-index-report" target="_blank" rel="noopener">hai.stanford.edu
     · AI Index 2025</a> · <a href="https://hai.stanford.edu/ai-index/2026-ai-index-report" target="_blank"
     rel="noopener">hai.stanford.edu · AI Index 2026</a> · <a href="https://hai.stanford.edu/ai-index"
@@ -1495,7 +1523,7 @@ refs:
   - Trends 08
   body_html: 'On 2026-11-12, Robin Li proposed in his opening talk at Baidu World 2026 that “<b>the next
     act of AI is the intelligent organization</b>”: AI is the new electricity, and the intelligent organization
-    is the new factory of the AI era, because “swapping in a new AI engine is only the starting
+    is the new factory of the AI era, because “swapping in a new AI motor is only the starting
     point; redesigning the new factory is the watershed”. <b>Three principles of organizational
     evolution</b>: ① break the boundaries of job roles: the job role is the unit of the industrial era
     and the task is the unit of the intelligent era; the organization of the future is a “network of tasks”,
@@ -1522,4 +1550,4 @@ notes:
     first, then expand]] all come from the author''s own frontline research practice. The “Practice” blocks
     on the cards also hold operational suggestions and self-checks, so not everything in them is personal experience.
     In [[Execution barriers fall; judgment gets scarcer]] and [[The new makeup of research]], the parts
-    supported by external evidence are listed in Appendix D; the rest is personal observation.'
+    supported by external evidence are listed in Appendix D; the rest is the author''s own observation.'

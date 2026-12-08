@@ -3,7 +3,7 @@
 meta:
   lang: en
   title: Principles and Practice of Agent Management · Agent Harness
-  description: 'Manage agents as AI employees: hand over execution that can be verified, take exploration that is hard to verify in small steps, and keep goals, judgment and final sign-off with people. The site has five volumes — Goals, Boundaries, Methods, Harness, Trends — with sources and references.'
+  description: 'Manage agents as AI employees: hand over execution that can be verified, try exploration that is hard to verify in small steps, and keep goals, judgment, responsibility and final sign-off with people. The site has five volumes — Goals, Boundaries, Methods, Harness, Trends — with sources and references.'
   author: 关济寰
   og_title: Principles and Practice of Agent Management · Agent Harness
   og_description: 'A set of principles: five volumes in one causal chain — Goals · Boundaries · Methods · Harness · Trends.'
@@ -16,7 +16,7 @@ meta:
 hero:
   h1: Goals · Boundaries · Methods · Harness · Trends
   sub_md: Principles and Practice of Agent Management · Agent Harness
-  thesis_md: 'Manage agents as **AI employees**: hand over execution that can be verified, and take exploration that is hard to verify in small steps; goals, judgment, responsibility and final sign-off stay with people.'
+  thesis_md: 'Manage agents as **AI employees**: hand over execution that can be verified, try exploration that is hard to verify in small steps; goals, judgment, responsibility and final sign-off stay with people.'
   lead_md: ''
   stats:
   - unit: items
@@ -53,12 +53,12 @@ volmap:
     lead_md: ''
     items:
     - title: Delegate only what can be verified
-      text: A conclusion or a formal deliverable can be delegated only when there is a ready-made, cheap and reliable criterion for it. Conclusions that are hard to verify stay with the person; exploration can be handed over. For guidance on when to loosen or tighten, see [[Loosen first, tighten later]].
+      text: A conclusion or a formal deliverable can be delegated only when there is an existing, cheap and reliable criterion for checking it. Conclusions that are hard to verify stay with the person; exploration can be handed over. For guidance on when to loosen or tighten, see [[Loosen first, tighten later]] in Methods.
     - title: Authorship and final sign-off always stay with the person
-      text: Execution can be outsourced; authorship, academic integrity and final sign-off cannot. Whoever signs is responsible for judging when the work counts as done. Key deliverables are accepted independently by someone who did not produce them.
+      text: Execution can be outsourced; authorship, academic integrity and final sign-off cannot. Whoever signs is responsible for judging how far the work has to go before it counts as done. Key deliverables are accepted independently by someone who did not produce them.
     - title: The process must be traceable
-      text: 'There must be a record of what changed, why it changed and whether it can be rolled back. The records themselves must be trustworthy too: keep an independent copy of key records, or protect them against tampering. For how to do this, see [[Git and backups]] and [[Records can be forged too]].'
-    - title: Possibilities can be expanded
+      text: 'There must be a record of what changed, why it changed and whether it can be rolled back. The records themselves must be trustworthy too: keep an independent copy of key records, or protect them against tampering. See [[Git and backups]] and [[Records can be forged too]] for how to do this.'
+    - title: People can do more
       text: Whether a person dares to try something hard, and how long they persist, depends on self-efficacy. That belief can be practiced. See [[Self-efficacy can be practiced]].
 howto:
   label: Three ways to read
@@ -76,14 +76,14 @@ howto:
   - vol: fa
     'no': Path 2
     title: Look up by question
-    exp: Bring your question to the index and search by volume; each summary says what question its principle answers.
+    exp: Bring your question to the index and search by volume; each summary says which question the principle answers.
     go:
       text: Open the index and jump by number
       href: '#index'
   - vol: shu
     'no': Path 3
     title: Cite and share
-    exp: Every principle has a number and its own internal link; click a quote card to copy it; the full text can be printed or saved as a PDF.
+    exp: Every principle has a number and a link within this site; the copy button on a quote card copies that quote; the full text can be printed or saved as a PDF.
     go:
       text: Go to the quote cards
       href: '#apx-quote'
@@ -120,4 +120,17 @@ appendix:
       text: Appendix C — Scenario prompts
     apx-src:
       text: Appendix D — Sources and references
-  banner_md: This appendix lists the **external facts and sources** cited across the site. Personal experience is marked “Practice” on the cards.
+  banner_md: This section lists the **external facts and sources** cited across the site. Personal experience is marked “Practice” on the cards.
+
+# 关于我：末页。写作者是谁、怎么找到他；署名行由页脚那套字段拼出来
+# （ui.site_title / ui.site_name_en / site.meta.author），不在这里手写。
+about:
+  group_id: about-group
+  name: The author
+  cards:
+  - id: about-author
+    title: Ji-Huan Guan
+    role_md: PhD in condensed matter physics
+    bio_md: His research covers theoretical and computational condensed matter physics, machine learning, artificial intelligence, AI for Science, and agents and automation.
+    link_text: 'Full CV, papers and contact: '
+    url: https://www.guanjihuan.com/about

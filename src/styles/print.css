@@ -19,6 +19,7 @@
     --vol-qi:#356B48;--vol-shi:#6A4C95;--vol-apx:#5C6572;
     --volbg-dao:#3D5A80;--volbg-fa:#A3482C;--volbg-shu:#7E5F1A;
     --volbg-qi:#356B48;--volbg-shi:#6A4C95;--volbg-apx:#5C6572;
+    --vol-about:#4A4438;--volbg-about:#232936;
   }
   body,body.drawer-open{background:#fff;overflow:visible}
   /* 卷色底纹（比例条、光谱格）是内容的一部分：

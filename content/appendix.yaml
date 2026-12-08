@@ -46,12 +46,12 @@ quotes:
   label: 定义问题
   refs:
   - 目标05
-- text: 产出的构成变了：个人工时不再是唯一的尺度，产出越来越取决于判断力 × 管理半径。
+- text: 产出的构成变了：个人工时不再是唯一的尺度，产出越来越取决于判断力和管理半径。
   vol: dao
   label: 产出构成
   refs:
   - 目标06
-- text: 野心划定上限，切口决定成败的概率：方向要远大，第一刀要小。
+- text: 野心划定抱负的高度，切口决定第一步的成败概率：方向要远大，第一刀要小。
   vol: dao
   label: 项目尺度
   refs:
@@ -61,12 +61,17 @@ quotes:
   label: 自我效能感
   refs:
   - 目标08
-- text: 结论与正式交付有现成、廉价、可靠的判据，才谈得上委托；结论难验证，就由人承担，探索仍可交出去。
+- text: 企业的本质不是人力、规模和层级，而是持续创造价值的系统。
+  vol: dao
+  label: 企业本质
+  refs:
+  - 目标09
+- text: 结论与正式交付都要有现成、廉价、可靠的判据，才谈得上委托；结论难验证时，结论由人承担，探索仍可交出去。
   vol: fa
   label: 全站判据
   refs:
   - 边界01
-- text: 每次都该一样的部分交给确定性软件，智能体只做允许每次不同的部分。确定性软件指相同输入下结果不变的软件。
+- text: 结果与步骤都定得住的部分交给确定性软件，智能体只做需要临场判断的部分。确定性软件指相同输入下按既定步骤得出同一结果的软件。
   vol: fa
   label: 工程原则
   refs:
@@ -91,7 +96,7 @@ quotes:
   label: 委托收益
   refs:
   - 边界06
-- text: AI 擅长“生成”，“为真”由人负责：它生成的数字、引用、代码、图表与结论都要复核，验证完成之前只是草稿、假设或线索。
+- text: AI 负责生成，是否为真由人负责：它生成的数字、引用、代码、图表与结论都要复核，验证完成之前只是草稿、假设或线索。
   vol: fa
   label: 复核底线
   refs:
@@ -121,7 +126,7 @@ quotes:
   label: 长任务节奏
   refs:
   - 方法03
-- text: Token 配比指一次任务里 Token 花在各个阶段的相对份额。认真打磨时是 5% 的 Demo，95% 的检查、优化、测试与整理。
+- text: Token 配比指一次任务里 Token 花在各个阶段的相对份额。认真打磨时，首次生成只占小头，大头花在检查、优化、测试与整理上；这个配比没有通用数字，随任务类型变化。
   vol: shu
   label: Token 配比
   refs:
@@ -136,7 +141,7 @@ quotes:
   label: 项目顺序
   refs:
   - 方法06
-- text: 探索可以并行开上百个窗口，交付阶段同时只留一两个项目。
+- text: 探索可以并行开很多条分支，交付阶段同时只留一两个项目。
   vol: shu
   label: 验收纪律
   refs:
@@ -146,7 +151,7 @@ quotes:
   label: 信任预算
   refs:
   - 方法08
-- text: 纠正落到规则里才管用。口头重说只改这一轮，写进模板、判据或指令的纠正，往后各次都生效。
+- text: 纠正落到规则里才靠得住。口头重说只改这一轮，写进模板、判据或指令的纠正，往后各次都生效。
   vol: shu
   label: 纠正落规则
   refs:
@@ -166,12 +171,12 @@ quotes:
   label: 广度技巧
   refs:
   - 方法12
-- text: 工具与主循环写在流程里，不写在提示词里。
+- text: 工具与主循环写在流程里，提示词只管措辞。
   vol: qi
   label: 兜底篇立场
   refs:
   - 兜底01
-- text: 模块化的前提是接口先定。接口定下来，模块才可替换，否则只是口号。
+- text: 模块化的前提是接口先定。接口定下来，模块才可替换。
   vol: qi
   label: 接口先行
   refs:
@@ -206,7 +211,7 @@ quotes:
   label: 团队共用
   refs:
   - 兜底08
-- text: 否掉的路最常被省，也最有用，它能看出结论是不是碰巧得到的，也让后来者不必重走。
+- text: 否掉的路最常被省，也最有用。记下来能看出结论是不是碰巧得到的，也让后来者不必重走。
   vol: qi
   label: 否掉的路
   refs:
@@ -221,7 +226,7 @@ quotes:
   label: 记忆门槛
   refs:
   - 兜底11
-- text: 批准是最后一道闸：批准提示看得越多，人越难逐条认真判断。只靠每次都问不够，还要把智能体能碰到的东西封住。
+- text: 批准是最后一道闸：批准提示看得越多，人越难逐条认真判断。只靠每次都问不够；智能体能碰到的东西也要封住。
   vol: qi
   label: 边界靠封
   refs:
@@ -283,7 +288,7 @@ terms:
   refs:
   - no: 目标01
     href: '#d01'
-  desc: 能自主规划步骤、调用工具、根据中间结果调整做法的计算机系统，可以在多步任务里持续推进。它和按预设流程运行的普通软件不同：管理时应当把它当作“数字员工”，而不只是一件软件。
+  desc: 能自主规划步骤、调用工具、根据中间结果调整做法的计算机系统，可以在多步任务里持续推进。它和按预设流程运行的普通软件不同：管理时把它当作“数字员工”来带。
 - id: term-explore
   name: 探明与停止条件
   vol: dao
@@ -300,7 +305,7 @@ terms:
     href: '#s07'
   - no: 兜底05
     href: '#q05'
-  desc: 探索性任务开工前要写明三件事：试到哪一轮为止，什么证据算证伪，哪些信号出现就值得转向。条件一旦触及就停止，把失败记录和未决问题一并留下。转入正式交付时，再补上合格判据。
+  desc: 探索性任务开工前要写明三件事：试到哪一轮为止，什么证据算证伪，哪些信号出现就值得转向。其中一条触及就停下来，并把失败记录和未决问题一并留下。转入正式交付时，再补上合格判据。
 - id: term-radius
   name: 管理半径
   vol: dao
@@ -309,21 +314,30 @@ terms:
     href: '#d06'
   - no: 方法08
     href: '#s08'
-  desc: 一个人能同时管住的智能体和项目的规模。它由两项预算决定：对智能体的信任，和自己可支配的注意力。
+  desc: 一个人能同时管住的智能体和项目的规模。管理半径由两项预算决定：对智能体的信任，和自己可支配的注意力。
 - id: term-efficacy
   name: 自我效能感
   vol: dao
   refs:
   - no: 目标08
     href: '#d08'
-  desc: self-efficacy，个体对自己能否做成某件事的信念，由 Bandura 提出。它的来源有四种：做成过的直接经验、看见别人做成的替代经验、他人的言语说服，以及生理与情绪状态。在可控的情境下它可以提升。它与表现相关：人与人之间比较时证据较稳，同一个人身上较弱（见附D）。
+  desc: self-efficacy，个体对自己能否做成某件事的信念，由 Bandura 提出。自我效能感有四种来源：做成过的直接经验、看见别人做成的替代经验、他人的言语说服，以及生理与情绪状态。在可控的情境下，自我效能感可以提升。自我效能感与表现相关：人与人之间比较时证据较稳，同一个人身上较弱（见附D）。
+- id: term-century
+  name: 百年一人公司 / 百年智能组织
+  vol: dao
+  refs:
+  - no: 目标09
+    href: '#d09'
+  - no: 趋势04
+    href: '#t04'
+  desc: 百年一人公司指一个人借助智能体、数字资产与生态，做出过去要一支团队才做得成的事，个人事业靠知识与系统延续，不靠本人一直在场；百年智能组织指人类使命、AI 能力与组织系统合成一体，靠判据、权限与责任进仓库、过了交接测试来跨代传承。两者的前提相同：企业的本质是持续创造价值的系统。五件事：使命为灵魂、AI 为生产力、知识为资产、系统为载体、进化为生命力。
 - id: term-verifiable
   name: 可验证程度
   vol: fa
   refs:
   - no: 边界01
     href: '#f01'
-  desc: 结果是否容易验证。判据越现成、廉价、可靠，可验证程度越高，能批量委托的工作就越多。难验证的结论由人承担，探索仍然可以交出去（见「可验证才可委托」）。
+  desc: 可验证程度指结果有多容易验证。判据越现成、廉价、可靠，可验证程度越高，能批量委托的工作就越多。难验证的结论由人承担，探索仍然可以交出去（见「可验证才可委托」）。
 - id: term-regression
   name: 回归比对
   vol: fa
@@ -334,7 +348,7 @@ terms:
     href: '#f03'
   - no: 兜底05
     href: '#q05'
-  desc: 把固化的基准结果和新输出逐项对照，可以自动执行。数值计算如果没有回归比对或独立复算这类可靠判据，就只能靠人工检查。
+  desc: 回归比对是把固化的基准结果和新输出逐项对照，这一步可以自动执行。数值计算如果没有回归比对或独立复算这类可靠判据，就只能靠人工检查。
 - id: term-acceptance
   name: 验收标准 / 判据
   vol: fa
@@ -345,7 +359,7 @@ terms:
     href: '#f03'
   - no: 兜底05
     href: '#q05'
-  desc: 验收分两层。合格判据管对错和下限：能写成断言的就写成测试；写不成的，用黄金样本做回归比对；只能目视判断的，规定抽检比例和检查项。好坏标准管够不够好，需要另立标准，或者拿公认好的样例对照。检验方式沿用领域里既有的标准；本次的通过条件可以新写，但要在看到结果之前定下来。见「判据从哪来」「验收者与产出者分开」。
+  desc: 验收分两层。合格判据管对错和下限：能写成断言的就写成测试；写不成的，用黄金样本做回归比对；只能目视判断的，规定抽检比例和检查项。好坏标准管够不够好，需要另立标准，或者拿公认好的样例对照。检验方式沿用领域里既有的标准；本次的通过条件可以另写，但要在看到结果之前定下来。见「判据从哪来」「验收者与产出者分开」。
 - id: term-unit
   name: 最小可验收单元
   vol: fa
@@ -356,14 +370,14 @@ terms:
     href: '#s06'
   - no: 兜底06
     href: '#q06'
-  desc: 委托的粒度。笼统的“项目”无法交接，拆成最小可验收单元之后才能逐段验收。每一段都要能独立验收；至于这段工作实际上能不能交出去，还要看后果、责任和成本。
+  desc: 最小可验收单元是委托的粒度。笼统的“项目”无法交接，拆成最小可验收单元之后才能逐段验收。每一段都要能独立验收；能不能交出去，还要看后果、责任和成本。
 - id: term-sycophancy
   name: 迎合倾向
   vol: fa
   refs:
   - no: 边界09
     href: '#f09'
-  desc: sycophancy，指智能体顺着对话里已有的立场作答。你先亮出的观点容易成为它的默认答案；它被质疑时，甚至可能放弃原本正确的回答。对策是反方先行和独立重问。
+  desc: sycophancy，指智能体顺着对话里已有的立场作答。你先亮出的观点容易成为智能体的默认答案；这个观点被质疑时，智能体甚至可能放弃原本正确的回答。对策是反方先行和独立重问。
 - id: term-fangshou
   name: 先放再收
   vol: shu
@@ -377,7 +391,7 @@ terms:
   refs:
   - no: 方法04
     href: '#s04'
-  desc: 认真打磨的单次任务里，首次生成只占小头，大头花在检查、优化、测试和整理上。它提醒注意力该往哪里放，不是精确的花费比例。
+  desc: 认真打磨的单次任务里，首次生成只占小头，大头花在检查、优化、测试和整理上。这个配比用来提示注意力该往哪里放，不是精确的花费比例。
 - id: term-holdout
   name: 保留任务
   vol: shu
@@ -386,7 +400,7 @@ terms:
     href: '#s08'
   - no: 兜底05
     href: '#q05'
-  desc: 一组没有参与过调试的任务，用来检验智能体在没见过的输入上是否站得住。验收记录只说明这一次能交，授权要靠保留任务和严重失败记录。
+  desc: 一组没有参与过调试的任务，用来检验智能体在没见过的输入上是否站得住。验收记录只说明这一次能交出去；能授权到什么程度，要看保留任务的结果和严重失败记录。
 - id: term-ambition
   name: 野心四维度
   vol: shu
@@ -397,7 +411,7 @@ terms:
     href: '#s11'
   - no: 方法12
     href: '#s12'
-  desc: 四个维度：速度是更快完成；高度是直接要求最终结果；深度是借用顶尖专家的材料、方法和工具；广度是跨领域借用方法、材料和判据。只看速度不够，速度的成本依据见「Token 经济学」。
+  desc: 四个维度：速度是更快完成；高度是直接要求最终结果；深度是借用顶尖专家的材料、方法和工具；广度是跨领域借用方法、材料和判据。只看速度不够，速度的成本见「Token 经济学」。
 - id: term-persistent
   name: 持久工作流
   vol: shu
@@ -411,7 +425,7 @@ terms:
   refs:
   - no: 兜底01
     href: '#q01'
-  desc: 模型之外的那一圈脚手架：工具、上下文、主循环、权限边界和验收关卡。模块化 / 插件化是它的第一层。它是为 AI 员工搭的工作台和制度，靠流程和权限来约束工作怎样完成，而不是靠提示词要求智能体自觉。
+  desc: 模型之外的那一圈脚手架：工具、上下文、主循环、权限边界和验收关卡。模块化 / 插件化是它的第一层。它是为 AI 员工搭的工作台和制度，靠流程和权限约束工作怎样完成，不靠提示词里的自我要求。
 - id: term-ctx
   name: 上下文工程
   vol: qi
@@ -449,7 +463,7 @@ terms:
     href: '#q08'
   - no: 趋势08
     href: '#t08'
-  desc: 让没有参与搭建的人只凭仓库和文档跑通同一个任务，并完成同样的验收。如果要靠原作者口头补充才能跑通，缺的那一项就还不是团队共用的。
+  desc: 让没有参与搭建的人只凭仓库和文档跑通同一个任务，并完成同样的验收。如果跑通还要靠原作者口头补充，说明缺的那一项还没有变成团队共用的东西。
 - id: term-recal
   name: 重新标定
   vol: qi
@@ -475,7 +489,7 @@ terms:
     href: '#q05'
   - no: 兜底07
     href: '#q07'
-  desc: 少数经人工认定“对”的典型样本。验收标准写不成断言时，用它做每次改动之后的回归比对。
+  desc: 少数经人工认定“对”的典型样本。验收标准写不成断言时，用这些样本做每次改动之后的回归比对。
 - id: term-privacy
   name: 数据与保密边界
   vol: qi
@@ -502,7 +516,7 @@ terms:
     href: '#q04'
   - no: 兜底06
     href: '#q06'
-  desc: Agent2Agent，一套开放协议，让不同系统里的 agent 相互发现、交换数据、协调任务（2025 年 6 月由 Google 捐给 Linux Foundation）。同一个应用内部或已知的内部服务之间，用更简单的内部接口就够了。与 MCP 的关系见「MCP」。
+  desc: Agent2Agent，一套开放协议，让不同系统里的 agent 相互发现、交换数据、协调任务（2025 年 6 月由 Google 捐给 Linux Foundation）。同一个应用内部或已知的内部服务之间，用更简单的内部接口就够了。A2A 与 MCP 的分工见「MCP」。
 - id: term-mcp
   name: MCP
   vol: qi
@@ -553,19 +567,19 @@ terms:
   refs:
   - no: 趋势05
     href: '#t05'
-  desc: vibe coding 的直译，由 Karpathy 在 2025 年 2 月提出，原指不细读代码、跟着生成结果走。保留验收的 AI 辅助开发与科研，要求写清目标、边界和验收，并实际核查结果；「氛围科研」指氛围编程向科研领域的迁移。
+  desc: 氛围编程是 vibe coding 的直译。vibe coding 由 Karpathy 在 2025 年 2 月提出，原指不细读代码、跟着生成结果走。保留验收的 AI 辅助开发与科研，要求写清目标、边界和验收，并实际核查结果；「氛围科研」指氛围编程向科研领域的迁移。
 - id: term-criterion-maker
   name: 造尺子
   vol: shi
   refs:
   - no: 趋势08
     href: '#t08'
-  desc: 组织为领域建立评测集、基准、数据格式和复现协议等判据。立住的判据会被后来者继承，也不绑定具体模型；为一次交付临场编的标准没有这两条性质。
+  desc: 组织为领域建立评测集、基准、数据格式和复现协议等判据。立住的判据会被后来者继承，也不绑定具体模型；为一次交付临场编的标准这两条都占不上。
 prompts:
 - scene: 随机输出验收
   rows:
   - k: 目标
-    v: 验收同一输入下多次生成的结果，区分随机波动与系统性失败。
+    v: 对同一输入下多次生成的结果逐次判定，区分随机波动与系统性失败。
   - k: 边界
     v: 固定输入、工具与版本；采样 [N] 次、通过率阈值 [X]%，开工前经人确认后固定，不在看到结果后放宽。
   - k: 交付格式
@@ -591,7 +605,7 @@ prompts:
   - k: 交付格式
     v: 逐条表格：引用句 → 原文出处与定位（页码、DOI 或其他可核对的信息）→ 原文关键句摘录 → 判定（真实且支持 / 真实但不支持 / 查无此文）。
   - k: 验收标准
-    v: 判定真实存在的引用，逐条给出页码、DOI 或其他可核对的定位。查无此文、无法核实或信息不足的条目单独列出，给替换或删除建议。只核对与标记，不改写。
+    v: 对判定为真实存在的引用，逐条给出页码、DOI 或其他可核对的定位。查无此文、无法核实或信息不足的条目单独列出，给替换或删除建议。只核对与标记，不改写。
 - scene: 独立验收
   rows:
   - k: 目标
@@ -805,7 +819,7 @@ refs:
   kind: 综述与专著
   tags:
   - 目标08
-  body_html: 'Locke, E. A., &amp; Latham, G. P. (2002). <b>Building a Practically Useful Theory of Goal Setting and Task Motivation: A 35-Year Odyssey.</b> <i>American Psychologist</i>, 57(9), 705–717. 具体且有挑战性的目标通常优于“尽最大努力”；后者缺少明确的外部参照。具体任务的边界见本组最后一条，Ordóñez 等人 2009。'
+  body_html: 'Locke, E. A., &amp; Latham, G. P. (2002). <b>Building a Practically Useful Theory of Goal Setting and Task Motivation: A 35-Year Odyssey.</b> <i>American Psychologist</i>, 57(9), 705–717. 具体且有挑战性的目标通常优于“尽最大努力”；后者缺少明确的外部参照。具体任务的边界见 Ordóñez 等人 2009。'
   ru_html: <a href="https://doi.org/10.1037/0003-066X.57.9.705" target="_blank" rel="noopener">doi.org/10.1037/0003-066X.57.9.705</a>
 
 - title: 自我效能感的提出与理论专著
@@ -819,7 +833,7 @@ refs:
   kind: 元分析
   tags:
   - 目标08
-  body_html: '① 人与人之间比较（跨个体）：Stajković, A. D., &amp; Luthans, F. (1998). <b>Self-Efficacy and Work-Related Performance: A Meta-Analysis.</b> <i>Psychological Bulletin</i>, 124(2), 240–261：114 项研究的加权平均相关 <b>0.38</b>。② 同一个人身上（个体内）：Sitzmann, T., &amp; Yeo, G. (2013). <b>A Meta-Analytic Investigation of the Within-Person Self-Efficacy Domain.</b> <i>Personnel Psychology</i>, 66(3), 531–568：相关 ρ=0.23，控制绩效趋势后只剩 <b>ρ=0.06</b>（不显著）；反方向“既往绩效 → 效能感”控制后仍 ρ=0.30，作者结论是效能感主要是过去绩效的<b>产物</b>。所以只说相关，不说因果。'
+  body_html: '① 人与人之间比较（跨个体）：Stajković, A. D., &amp; Luthans, F. (1998). <b>Self-Efficacy and Work-Related Performance: A Meta-Analysis.</b> <i>Psychological Bulletin</i>, 124(2), 240–261：114 项研究的加权平均相关 <b>0.38</b>。② 同一个人身上（个体内）：Sitzmann, T., &amp; Yeo, G. (2013). <b>A Meta-Analytic Investigation of the Within-Person Self-Efficacy Domain.</b> <i>Personnel Psychology</i>, 66(3), 531–568：相关 ρ=0.23，控制绩效趋势后只剩 <b>ρ=0.06</b>（不显著）；反方向“既往绩效 → 效能感”控制后仍 ρ=0.30，作者结论是效能感主要是过去绩效的<b>产物</b>。两条结果都只支持相关，不支持因果。'
   ru_html: <a href="https://doi.org/10.1037/0033-2909.124.2.240" target="_blank" rel="noopener">doi.org/10.1037/0033-2909.124.2.240</a> · <a href="https://doi.org/10.1111/peps.12035" target="_blank" rel="noopener">doi.org/10.1111/peps.12035</a>
 
 - title: 目标设定理论的边界与反例
@@ -856,8 +870,8 @@ refs:
   tags:
   - 边界06
   - 趋势05
-  body_html: 'Becker, J., Rush, N., Barnes, E., &amp; Rein, D. (2025). <b>Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity.</b> METR 预注册随机对照实验：16 名有丰富开源仓库维护经验的开发者，在 246 个自己熟悉的真实 issue 上交叉处于允许或禁止使用 AI 的条件；任务通常约 20 分钟至 4 小时。结果与预期相反：允许 AI 时<b>实测慢约 19%</b>，而参与者事后仍自估快约 20%。实验用的是 2025 年初的模型，任务也都来自开发者自己熟悉的仓库。它说明的是<b>体感与实测可以反向</b>：省没省时间要计时，不能凭感觉。'
-  ru_html: <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener">metr.org · 实验设计与结果</a> · <a href="https://arxiv.org/abs/2507.09089" target="_blank" rel="noopener">arXiv:2507.09089（研究论文版，未见期刊或会议录用信息）</a>
+  body_html: 'Becker, J., Rush, N., Barnes, E., &amp; Rein, D. (2025). <b>Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity.</b> METR 预注册随机对照实验：16 名有丰富开源仓库维护经验的开发者，在 246 个自己熟悉的真实 issue 上交叉处于允许或禁止使用 AI 的条件；任务通常约 20 分钟至 4 小时。结果与预期相反：允许 AI 时<b>实测慢约 19%</b>，而参与者事后仍自估快约 20%。实验用的是 2025 年初的模型，任务也都来自开发者自己熟悉的仓库。该实验说明<b>体感与实测可以反向</b>：省没省时间要计时，不能凭感觉。<b>作者后续的修正</b>：METR 在 2026-02-24 另发说明，重做实验（57 名开发者、143 个仓库、800 余个任务）后方向转为加速（原班开发者 −18%、新开发者 −4%，置信区间均跨零），并判定此前的中心估计很可能不是真实效应的良好代理——开发者回避提交 AI 增益高的任务、并发使用智能体使计时失效，两项选择效应压低了估计；他们因此正在改实验设计。所以 19% 只能当作 2025 年初的历史快照引用，不宜当成现行的普遍结论。'
+  ru_html: <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener">metr.org · 实验设计与结果</a> · <a href="https://arxiv.org/abs/2507.09089" target="_blank" rel="noopener">arXiv:2507.09089（研究论文版，未见期刊或会议录用信息）</a> · <a href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener">metr.org · We are Changing our Developer Productivity Experiment Design（2026-02-24，作者后续修正）</a>
 
 - title: 生成式 AI 与批判性思考：证据是混合的
   kind: 元分析
@@ -883,7 +897,7 @@ refs:
   as_of: 2026 年 12 月
   tags:
   - 边界08
-  body_html: 'LLM-as-a-Judge 研究与评测文档讨论了位置、冗长和自我偏好等潜在偏差。Zheng 等（2023）观察到部分模型给自己的回答较高胜率，但数据有限、差异较小，论文没能确定这种偏差是否普遍。位置交换、人工校准和异构评审是常见的减损手段。据此只取一条：同一模型自评或同家族互评可能共享误差，不算独立验收。'
+  body_html: 'LLM-as-a-Judge 研究与评测文档讨论了位置、冗长和自我偏好等潜在偏差。Zheng 等（2023）观察到部分模型给自己的回答较高胜率，但数据有限、差异较小，论文没能确定这种偏差是否普遍。位置交换、人工校准和异构评审是常见的减损手段。其中可用的一点是：同一模型自评或同家族互评可能共享误差，不算独立验收。'
   ru_html: <a href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener">arxiv.org · Judging LLM-as-a-Judge（MT-Bench 与 Chatbot Arena 论文）</a> · <a href="https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests" target="_blank" rel="noopener">docs.anthropic.com · 评测与测试指南</a>
 
 - title: 迎合倾向：模型会顺着对话里的立场作答
@@ -907,7 +921,7 @@ refs:
   as_of: 2026 年 12 月
   tags:
   - 兜底04
-  body_html: '不同服务商、套餐和接口的条款不一样，光凭“API”或“企业版”不能推定数据不留存、不用于训练。Zero Data Retention、区域端点、私有部署各有适用范围，不能互相替代。要核对的是：留存期、是否用于训练、请求是否离开本机构、数据处理方与所在地区、能否关闭、供应商能否查看。下面链接是 Anthropic 的条款，其他服务商要查各自的现行条款。'
+  body_html: '不同服务商、套餐和接口的条款不一样，光凭“API”或“企业版”不能推定数据不留存、不用于训练。Zero Data Retention、区域端点、私有部署各有适用范围，不能互相替代。需要核对的项：留存期、是否用于训练、请求是否离开本机构、数据处理方与所在地区、能否关闭、供应商能否查看。下面链接是 Anthropic 的条款；其他服务商的条款需要另行查证。'
   ru_html: <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noopener">anthropic.com · 消费者条款</a> · <a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">anthropic.com · 商业条款</a> · <a href="https://docs.anthropic.com/en/docs/build-with-claude/privacy-and-data-usage" target="_blank" rel="noopener">docs.anthropic.com · 隐私与数据使用</a>
 
 - title: 框架生态的现状（选型时的常见陷阱）
@@ -958,7 +972,7 @@ refs:
   as_of: 2026 年 12 月
   tags:
   - 兜底10
-  body_html: 'Debenedetti, E., et al. (2025). <b>Defeating Prompt Injections by Design.</b> arXiv:2503.18813（Google、Google DeepMind 与 ETH Zurich 等）：CaMeL 把智能体系统拆成有权限的控制流与无权限的数据流，外部内容经标注的数据流传播，不能直接取得触发工具调用的控制权；作者给出不依赖模型行为假设的安全证明。在 AgentDojo 基准上，带可证明安全策略的 CaMeL 任务完成率为 77%，无防御基线为 84%，相差 7 个百分点；某些任务套件下降更明显。实验限于带工具调用的场景，论文也讨论了侧信道和范围外攻击。可取的是这一点：隔离写进系统结构，比只写在提示词里硬。'
+  body_html: 'Debenedetti, E., et al. (2025). <b>Defeating Prompt Injections by Design.</b> arXiv:2503.18813（Google、Google DeepMind 与 ETH Zurich 等）：CaMeL 把智能体系统拆成有权限的控制流与无权限的数据流，外部内容经标注的数据流传播，不能直接取得触发工具调用的控制权；作者给出不依赖模型行为假设的安全证明。在 AgentDojo 基准上，带可证明安全策略的 CaMeL 任务完成率为 77%，无防御基线为 84%，相差 7 个百分点；某些任务套件下降更明显。实验限于带工具调用的场景，论文也讨论了侧信道和范围外攻击。可取的一点是：隔离写进系统结构，比只写在提示词里要求更可靠。'
   ru_html: <a href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener">arxiv.org · Defeating Prompt Injections by Design（arXiv:2503.18813）</a>
 
 - title: 长期记忆：写入门槛、纠错与遗忘
@@ -974,7 +988,7 @@ refs:
   as_of: 2026 年 12 月
   tags:
   - 兜底12
-  body_html: 'Anthropic 遥测：用户<b>批准了约 93%</b> 的权限提示，提示看得越多，对每一条的注意越少。对策是封住<b>一次失误能波及的范围</b>：不限制模型的意图（概率性的，到不了 100%），而是限制它能碰到的东西：沙箱、虚拟机、文件系统边界、出网控制；凭据不进沙箱即无法外泄，内部用沙箱把权限提示减少约 <b>84%</b>。防线分三层：模型层改变它倾向做什么，环境层限制它能碰到的范围，外部内容层管读进来的材料。Gray Swan 基准上，Claude Opus 4.7 把单次提示注入的攻击成功率压到约 0.1%，一百次自适应尝试后升到约 5–6%；Claude Code auto mode 拦下约 83% 的越界行为，可见概率性防御有非零漏过率，不能单独成立。成熟组件经过更多对抗检验，自建代理层则是新东西；文中最严重的一次事故就出在自建代理上。数字为厂商自报，统计口径由其自定。'
+  body_html: 'Anthropic 遥测：用户<b>批准了约 93%</b> 的权限提示，提示看得越多，对每一条的注意越少。对策是封住<b>一次失误能波及的范围</b>：不限制模型的意图（概率性的，到不了 100%），而是限制它能碰到的东西：沙箱、虚拟机、文件系统边界、出网控制；凭据不进沙箱即无法外泄，内部用沙箱把权限提示减少约 <b>84%</b>。防线分三层：模型层改变它倾向做什么，环境层限制它能碰到的范围，外部内容层管读进来的材料。Gray Swan 基准上，Claude Opus 4.7 把单次提示注入的攻击成功率压到约 0.1%，一百次自适应尝试后升到约 5–6%；Claude Code auto mode 拦下约 83% 的越界行为，可见概率性防御有非零漏过率，单独用不够。成熟组件经过更多对抗检验，自建代理层则是新东西；文中最严重的一次事故就出在自建代理上。数字为厂商自报，统计口径由其自定。'
   ru_html: <a href="https://www.anthropic.com/research/how-we-contain-claude" target="_blank" rel="noopener">anthropic.com · research · How we contain Claude across products（波及范围与三层防线）</a> · <a href="https://www.anthropic.com/research/claude-code-auto-mode" target="_blank" rel="noopener">anthropic.com · research · Claude Code auto mode（批准疲劳与自动批准）</a> · <a href="https://www.anthropic.com/research/claude-code-sandboxing" target="_blank" rel="noopener">anthropic.com · research · Making Claude Code safer with sandboxing（沙箱与出网控制）</a>
 
 - title: 记录本身也可能被改：转录查看器与共享留言板
@@ -999,7 +1013,7 @@ refs:
   tags:
   - 趋势02
   - 趋势03
-  body_html: Stanford HAI《AI Index 2025》：达到 GPT-3.5 水平的系统，按报告的输入/输出价格加权口径，每百万 Token 推理成本在 2022 年 11 月至 2024 年 10 月间从约 20 美元降至 0.07 美元，约为原来的 1/286；报告概括为“下降超过 280 倍”。能力门槛为 MMLU≈64.8%。同报告：硬件成本每年约降 30%，能效每年约提升 40%。《AI Index 2026》延续了“能力仍在加速”的结论（SWE-bench Verified 从 60% 升至接近 100%，OSWorld 成功率从 12% 升至约 66%），但首页不再以 MMLU 为主要基准，也没给同口径的推理成本单价，各家价格追踪器的口径又不一样，所以只用 2025 版那组数字。它是“同一能力门槛下”的跨模型比较，不是同款模型降价，也不等于单个任务的总成本。
+  body_html: Stanford HAI《AI Index 2025》：达到 GPT-3.5 水平的系统，按报告的输入/输出价格加权口径，每百万 Token 推理成本在 2022 年 11 月至 2024 年 10 月间从约 20 美元降至 0.07 美元，约为原来的 1/286；报告概括为“下降超过 280 倍”。能力门槛为 MMLU≈64.8%。同报告：硬件成本每年约降 30%，能效每年约提升 40%。《AI Index 2026》延续了“能力仍在加速”的结论（SWE-bench Verified 从 60% 升至接近 100%，OSWorld 成功率从 12% 升至约 66%）。上面的成本数字取自 2025 版。它是“同一能力门槛下”的跨模型比较，不是同款模型降价，也不等于单个任务的总成本。
   ru_html: <a href="https://hai.stanford.edu/ai-index/2025-ai-index-report" target="_blank" rel="noopener">hai.stanford.edu · AI Index 2025</a> · <a href="https://hai.stanford.edu/ai-index/2026-ai-index-report" target="_blank" rel="noopener">hai.stanford.edu · AI Index 2026</a> · <a href="https://hai.stanford.edu/ai-index" target="_blank" rel="noopener">hai.stanford.edu · AI Index 历年入口</a>
 
 - title: “一人十亿美元公司”的 Altman 赌局
@@ -1027,4 +1041,4 @@ refs:
 
 notes:
 - title: 站内“经验条目”如何标注
-  text: 「Token 配比」「项目六步法」「先放再收」和「先验收，再扩张」，都来自作者本人的一线科研实践。卡片上的“实践”块里还有操作建议和自检，不都是个人经历。「执行门槛会降，判断力更稀缺」与「科研的新构成」中受外部证据支持的部分已列入附D，其余是个人观察。
+  text: 「Token 配比」「项目六步法」「先放再收」和「先验收，再扩张」都来自作者本人的一线科研实践。卡片上的“实践”块里还有操作建议和自检，不都是个人经历。「执行门槛会降，判断力更稀缺」与「科研的新构成」中受外部证据支持的部分列在附D，其余是作者的个人观察。

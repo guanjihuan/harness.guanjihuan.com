@@ -1,6 +1,6 @@
 """排版审计：把「看起来不对」的地方量出来，不靠肉眼。
 
-一次跑完五个断点 × 七个页面，输出可比较的数字：横向溢出、被裁掉的文字、
+一次跑完五个断点 × 各页，输出可比较的数字：横向溢出、被裁掉的文字、
 编号徽章宽度、卡片标题相对卡片的偏移（徽章列宽是否整齐）、
 同排卡片高度差（等高拉伸是否生效）。
 
@@ -20,20 +20,19 @@ from console import setup
 
 setup()
 
-from derive import write_atomic
+from derive import write_atomic, page_ids
 import serve
 
 ROOT = serve.ROOT
 BASE_JSON = os.path.join(ROOT, 'shots', 'audit-layout.json')
 
-# 页序列从 volumes.yaml 派生（与构建的 pages 同一来源）：加卷后这里自动跟上，
+# 页序列从 volumes.yaml 派生（与构建、校验同一来源）：加卷后这里自动跟上，
 # 不再手改工具。读法与内容加载器一致（FrontLoader：YAML 1.1 会把未加引号的
 # no: 解析成 False）。
 from render.content import load_yaml
 
 _volumes = load_yaml('content/volumes.yaml')
-PAGES = ['pg-hero'] + ['pg-vol-%s' % v['id'] for v in _volumes
-                       if v.get('id') and v['id'] != 'apx'] + ['pg-apx']
+PAGES = page_ids(_volumes)
 WIDTHS = [1920, 1440, 1024, 768, 390]
 
 # 同排卡高差的门槛：并排两卡高差超过它，矮的那张下方就空出一整块，

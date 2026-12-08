@@ -136,7 +136,7 @@ async def probe(page, url):
         "() => !document.getElementById('pg-hero').hidden")
 
     # 首载锚点落在当前页时也必须完成分页初始化。曾经只有跨页锚点会调用
-    # apply()，于是 /#index、/#hero 和无效 hash 打开后七页全部展开。
+    # apply()，于是 /#index、/#hero 和无效 hash 打开后各页全部展开。
     await page.evaluate("() => history.replaceState(null, '', '#index')")
     await page.reload(wait_until='load')
     await page.wait_for_selector('#d01', state='attached')
@@ -228,14 +228,18 @@ async def probe(page, url):
       }
       return bad;
     }""")
-    # 扫描把页面留在了最后一卷。← 只退一页，Home 才回第一页。
+    # 扫描把页面留在了最后一页。← 只退一页，Home 才回第一页。
     # （早先先 location.hash='#hero' 再按 ←：hash 一变就已经在首页，
     #   ← 什么都不做，那条断言永远为真——测不到任何东西。）
     await page.keyboard.press('ArrowLeft')
     await page.wait_for_timeout(200)
+    # 退的是哪一页，按页序现场算：扫描停在最后一页，← 只退一页。
+    # 页 id 写死在这里时，末页一换（加了「关于我」就换了）断言就得跟着改，
+    # 而改的人常常只改期望值、不改断言本身——这里直接从页序列算。
     out['paged_left_is_prev'] = await page.evaluate(
-        "() => !document.getElementById('pg-vol-shi').hidden"
-        " && document.getElementById('pg-apx').hidden")
+        "() => { const ps = [...document.querySelectorAll('.page[data-page]')];"
+        " const last = ps[ps.length - 1], prev = ps[ps.length - 2];"
+        " return !!(prev && !prev.hidden && last.hidden); }")
     await page.keyboard.press('Home')
     await page.wait_for_timeout(200)
     out['paged_back_is_hero'] = await page.evaluate(

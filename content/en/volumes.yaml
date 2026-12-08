@@ -9,9 +9,9 @@
   q: How should we see agents?
   tag: Why
   chain_name: Goals
-  chain_desc: Manage the agent as an employee, and keep goals, judgment and responsibility with the person; ambition sets the ceiling, and belief can be practiced.
-  desc: This volume explains what an agent is, what a person must hold on to, how value and roles change, and what sets the ceiling on results.
-  logic_md: '**First establish the stance**: what an agent is and what a person holds on to. **Then look at the change**: where value moves and how the human role shifts. **Finally judge the ceiling**: what limits ambition and whether belief can be practiced.'
+  chain_desc: Manage the agent as an employee, and keep goals, judgment and responsibility with the person; ambition sets the ceiling, and scale sets how long it lasts.
+  desc: This volume explains what an agent is, what a person must hold on to, how value and roles change, what sets the ceiling on results, and how long what an individual or an organization builds can last.
+  logic_md: '**First establish the stance**: what an agent is and what a person holds on to. **Then look at the change**: where value moves and how the human role shifts. **Then judge the ceiling**: what limits ambition and whether belief can be practiced. **Finally set the scale**: put what one person does and what one organization does on a timeline that spans generations.'
   handoff_md: '**What carries over to Boundaries**: goals, judgment and responsibility stay with the person. The next volume discusses which work can be handed to the agent and which stays with you.'
   groups:
   - id: g-dao-1
@@ -40,6 +40,13 @@
     - d07
     - d08
     banner_md: ''
+  - id: g-dao-4
+    name: Century
+    desc: Put the individual and the organization on a timeline that spans generations
+    container: cards
+    cards:
+    - d09
+    banner_md: ''
 - id: fa
   glyph: 2
   title: Boundaries — The line between what to delegate and what to keep
@@ -50,8 +57,8 @@
   tag: What to hand over
   chain_name: Boundaries
   chain_desc: Deliverables that state conclusions must be verifiable; authorship and final sign-off always stay with the person.
-  desc: 'This volume discusses the three gates of delegation: criteria, cost and review. If the boundary is drawn incorrectly, the more diligently you work afterward, the faster errors spread.'
-  logic_md: '**First the criteria**, to judge whether the work can be handed over → **then the cost**, to judge whether you dare to hand it over and whether it is worth it → **finally the review**, to judge how to receive it back.'
+  desc: 'This volume discusses the three gates of delegation: criteria, cost and review. If the boundary is drawn incorrectly, the more you do afterward, the faster errors spread.'
+  logic_md: '**First the criteria**: can the work be handed over → **then the cost**: do you dare to hand it over, and is it worth it → **finally the review**: how to receive it back.'
   handoff_md: '**What carries over to Methods**: the three gates of criteria, cost and review. The next volume covers how to brief a task and how to accept the result.'
   groups:
   - id: g-fa-1
@@ -122,7 +129,7 @@
     banner_md: ''
   - id: g-shu-4
     name: Managing the relationship
-    desc: How to grant trust, how to reserve your attention for key judgments, and how to turn corrections into rules
+    desc: How to grant trust, how to reserve attention, and how to turn corrections into rules
     container: cards
     cards:
     - s08
@@ -136,7 +143,7 @@
     - s10
     - s11
     - s12
-    banner_md: 'Ambition has four dimensions: **speed**, **altitude**, **depth** and **range**. This group covers the last three. Raising speed alone is not enough; altitude, depth and range change the result just as much. For the cost of speed, see [[Token economics]].'
+    banner_md: 'Ambition has four dimensions: **speed**, **altitude**, **depth** and **range**. This group covers altitude, depth and range. Raising speed alone is not enough; altitude, depth and range each change the result. For the cost of speed, see [[Token economics]].'
 - id: qi
   glyph: 4
   title: Harness — Engineering that catches randomness
@@ -147,8 +154,8 @@
   tag: How to catch it
   chain_name: Harness
   chain_desc: Engineering that catches random output and constrains permissions and external input.
-  desc: 'This set of engineering measures is called **Agent Harness**: a workbench, tools and rules built for this AI employee. It turns three premises into mechanisms: [[Delegate only what can be verified]]; authorship and final sign-off stay with the person; and the process must be traceable. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.'
-  logic_md: '**System design** → **process management** → **codify and share** → **trust boundaries** → **the harness itself**. The mechanisms set up in the first four steps can fail too, so the last step checks whether the harness itself can be trusted.'
+  desc: 'This set of engineering measures is called **Agent Harness**: a workbench, tools and rules built for this AI employee. It turns three premises into concrete mechanisms: [[Delegate only what can be verified]]; authorship and final sign-off always stay with the person; and the process must be traceable. Criteria become gates that check automatically, permissions and sign-off are written into the process, and every change leaves a record.'
+  logic_md: '**System design** → **process management** → **codify and share** → **trust boundaries** → **the harness itself**. The mechanisms set up in the first four steps can fail too, so the last step checks whether the harness itself is reliable.'
   handoff_md: '**What carries over to Trends**: a workbench that constrains output and permissions, and assets you can take with you and a team can pick up. With these safeguards in place, you can judge whether it is worth starting now.'
   groups:
   - id: g-qi-1

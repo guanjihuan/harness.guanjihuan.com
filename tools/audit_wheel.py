@@ -240,15 +240,15 @@ async def run(b, base):
     # --- 5. 连续下滚走完全站 ---
     for _ in range(200):
         r = await cur_page(pg)
-        if r == 'pg-apx':
+        if r == 'pg-about':
             break
         await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         await pg.wait_for_timeout(120)
         await wheel(140, 2)
         await pg.wait_for_timeout(700)   # 越过 600ms 冷却
     r = await cur_page(pg)
-    print('连滚到底 →', r, '(期望 pg-apx)')
-    ok &= (r == 'pg-apx')
+    print('连滚到底 →', r, '(期望 pg-about)')
+    ok &= (r == 'pg-about')
 
     # --- 6. 页顶续滚 = 上一页，落点在上一页底部 ---
     await pg.evaluate("window.scrollTo(0, 0)")
@@ -260,8 +260,13 @@ async def run(b, base):
         const h = document.documentElement;
         return Math.round(window.scrollY - (h.scrollHeight - h.clientHeight));
     }""")
-    print('页顶续滚上翻 →', r, '(期望 pg-vol-shi)，距该页底', y, 'px (期望 ≈0)')
-    ok &= (r == 'pg-vol-shi' and abs(y) < 4)
+    # 上一页是末页的前一页：页序现场算，不写死页 id（末页一换就错）。
+    prev_page = await pg.evaluate("""() => {
+        const ps = [...document.querySelectorAll('.page[data-page]')];
+        return ps[ps.length - 2].id;
+    }""")
+    print('页顶续滚上翻 →', r, '(期望 %s)，距该页底' % prev_page, y, 'px (期望 ≈0)')
+    ok &= (r == prev_page and abs(y) < 4)
 
     # --- 6b. 已在第一页：页顶续上滚不翻页、不报错（y 保持 0 附近）---
     for _ in range(20):
@@ -316,15 +321,15 @@ async def run(b, base):
     ok &= (body_paged and r == before)
 
     # --- 9. 末页页底续下滚：无事发生 ---
-    await pg.evaluate("location.hash='#pg-apx'")
+    await pg.evaluate("location.hash='#pg-about'")
     await pg.wait_for_timeout(400)
     await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     await pg.wait_for_timeout(800)
     await wheel(150, 4)
     await pg.wait_for_timeout(200)
     r = await cur_page(pg)
-    print('末页页底续下滚 →', r, '(期望 pg-apx：无处可翻)')
-    ok &= (r == 'pg-apx')
+    print('末页页底续下滚 →', r, '(期望 pg-about：无处可翻)')
+    ok &= (r == 'pg-about')
 
     # --- 10. 反向滚动打断累计：下滚一格、上滚一格、再下滚一格——不翻 ---
     await pg.evaluate("location.hash='#pg-vol-dao'")

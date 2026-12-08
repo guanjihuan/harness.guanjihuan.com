@@ -439,6 +439,31 @@ def prepare(lang):
                    'count': apx_counts.get(g['href'], ''), 'page': 'pg-apx'}
                   for g in apx_items],
     })
+    # ---- 侧栏：末页「关于我」 ----
+    # 一组一条：组标题（关于我）跳到该页开头，组内条目（作者）跳到那张卡。
+    # 条目上的计数是这一组里的卡片数——侧栏与正文的条数对不上是读者
+    # 最早发现的错，所以计数一律由内容层派生，不在这里写死。
+    about = site.get('about') or {}
+    about_cards = about.get('cards') or []
+    if about_cards:
+        sidebar.append({
+            'group': True,
+            'id': 'about',
+            'glyph': ui['about_glyph'],
+            'ord': '',
+            'name': ui['about_name'],
+            'title': ui['about_name'],
+            'q': ui['about_q'],
+            'count': len(about_cards),
+            'unit': unit_text(len(about_cards), 'unit_items'),
+            'page': 'pg-about',
+            'head_href': '#vol-about',
+            'items': [{'href': '#' + (about.get('group_id') or 'about-group'),
+                       'no': ui['about_glyph'],
+                       'text': about.get('name', ''),
+                       'count': len(about_cards),
+                       'page': 'pg-about'}],
+        })
     site['sidebar'] = sidebar
 
     # ---- 金句卡：refs（如「目标05」）解析成原则锚点，让「见 目标05」可点 ----

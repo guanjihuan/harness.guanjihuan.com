@@ -541,6 +541,34 @@ def check_site(zs, es, rep, name_to_id, no_to_id, body_text):
                       % (g['href'], lbl, ga['label']))
     if not (apx.get('banner_md') or '').strip():
         rep.error('appendix.banner_md 是空的')
+    # 末页「关于我」：中英两份必须同构。组 id 与卡片 id 不一致时，对照页
+    # 的侧栏条目会指到一处不存在的地方——这是错，不是「英文落后」。
+    zab = zs.get('about') or {}
+    eab = es.get('about') or {}
+    if not eab:
+        rep.error('site.yaml 缺少 about（末页「关于我」）')
+    else:
+        for key in ('group_id', 'name'):
+            if not (eab.get(key) or '').strip():
+                rep.error('about.%s 是空的' % key)
+        if eab.get('group_id') != zab.get('group_id'):
+            rep.error('about.group_id 与中文版不同（%r / %r）'
+                      % (eab.get('group_id'), zab.get('group_id')))
+        zc = zab.get('cards') or []
+        ec = eab.get('cards') or []
+        if len(ec) != len(zc):
+            rep.behind('about.cards 英文 %d 张，中文 %d 张' % (len(ec), len(zc)))
+        for i, (z, e) in enumerate(zip(zc, ec)):
+            for key in ('id', 'title', 'role_md', 'bio_md', 'link_text', 'url'):
+                if not str(e.get(key) or '').strip():
+                    rep.error('about.cards[%d] 缺 %s' % (i, key))
+            if e.get('id') != z.get('id'):
+                rep.error('about.cards[%d] 的 id 与中文版不同' % i)
+            if e.get('url') != z.get('url'):
+                rep.behind('about.cards[%d] 的 url 与中文版不同' % i)
+            for key in ('title', 'role_md', 'bio_md', 'link_text'):
+                if re.search(r'[一-鿿]', str(e.get(key) or '')):
+                    rep.error('about.cards[%d].%s 里还有中文' % (i, key))
     text = '\n'.join(walk_strings(es))
     scan_text(text, 'site.yaml', name_to_id, no_to_id, rep)
     for letter in 'ABCD':

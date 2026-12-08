@@ -1,0 +1,66 @@
+<!-- ==================== 关于我（末页） ==================== -->
+{# 站名与英文名不写在内容层：取页脚那套字段（ui.site_title / ui.site_name_en），
+   改一处两处跟着改。作者名在卡片标题、站点地址在履历行，这里不重复。 #}
+<section class="page" id="pg-about" data-page="pg-about" style="--vc:var(--vol-about);--vcb:var(--volbg-about)">
+  <div class="volume" id="vol-about">
+    <div class="vol-head">
+      <div class="vh-top">
+        <div class="glyph">{{ ui.about_glyph }}</div>
+        <div class="vol-head-main">
+          <h2><span class="tmain">{{ ui.about_name }}</span><span class="en">{{ ui.about_en }}</span></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="group-label" id="{{ site.about.group_id }}"><h3 class="gl-txt">{{ site.about.name }}</h3><span class="gl-n">{{ site.about.cards | length }} {{ unit(site.about.cards | length, 'unit_items') }}</span><span class="gl-line"></span></div>
+  <div class="cards">
+{% for c in site.about.cards %}
+    <div class="card" id="{{ c.id }}-card" style="--vc:var(--vol-about);--vcb:var(--volbg-about)">
+      <div class="top">
+        <span class="no">{{ ui.about_badge }}</span>
+        <div class="tt">
+          <h4>{{ c.title }}</h4>
+          <div class="role">{{ c.role_md | reflink }}</div>
+        </div>
+      </div>
+      <div class="parts">
+        <div class="core"><b>{{ ui.site_title }}</b> · {{ ui.site_name_en }}</div>
+        <div class="detail">
+          <div class="exp">{{ c.bio_md | md }}</div>
+          <div class="exp">{{ c.link_text }}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.url }}</a></div>
+        </div>
+      </div>
+    </div>
+{% endfor %}
+  </div>
+
+  <footer class="footer">
+    <div>
+      <span class="kbd-line" style="font-size:var(--fs-sub)">
+        {{ ui.foot_keys | safe }}
+      </span>
+    </div>
+    <div>
+      {{ ui.foot_line }}
+      <br/>
+      <span style="font-size:var(--fs-sub)">
+        {{ ui.foot_ambition_1 }}<a href="https://www.jedixai.com/pages/more-ambitious-with-models-zh" target="_blank" rel="noopener" style="color:var(--ink-3);font-weight:600">{{ ui.foot_ambition_link }}</a>{{ ui.foot_ambition_2 }}<b>{{ ui.foot_sources }}</b>{{ ui.foot_2 }}{{ revised }}{{ ui.foot_end }}
+      </span>
+    </div>
+    {# 页脚是页面外壳，不做中英两行：卷名等正文里的字用 | plain 收成
+       「中文 / English」一行。 #}
+    <nav class="foot-nav" aria-label="{{ ui.foot_nav_label }}">
+      <a href="#hero">{{ ui.core_claim }}</a><span class="fn-sep">·</span>
+      <a href="#volmap">{{ site.volmap.nav | plain }}</a><span class="fn-sep">·</span>
+      <a href="#howto">{{ site.howto.nav | plain }}</a><span class="fn-sep">·</span>
+      <a href="#index">{{ ui.index_title }}</a><span class="fn-sep">·</span>
+{% for v in volumes if v.id != 'apx' %}
+      <a href="#vol-{{ v.id }}">{{ v.short | plain }}</a><span class="fn-sep">·</span>
+{% endfor %}
+      <a href="#vol-apx">{{ vol_meta['apx'].short | plain }}</a><span class="fn-sep">·</span>
+      <a href="#vol-about">{{ ui.about_name }}</a>
+    </nav>
+  </footer>
+  <div class="page-foot" data-pf="pg-about"></div>
+</section>

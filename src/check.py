@@ -14,6 +14,7 @@ setup()
 
 import i18n
 from derive import EXPECTED_VOL_ORDER, STAT_SOURCES
+from derive import page_ids as derive_page_ids
 from render.content import load_all_principles, load_yaml, read
 from render.reflinks import (APX_ANCHORS as APX_ANCHOR_BY_LETTER, NUM,
                              SERIES_RE, VOL, build_name_index)
@@ -544,9 +545,9 @@ def main():
         errors.append('重复的 DOM id：%s' % ', '.join(sorted(dup_id)))
 
     # 13b. 书卷模式的页锚点必须唯一。
-    #     页 id 是「pg-vol-」+ 卷 id（序页固定 pg-hero，附录页固定 pg-apx）。
-    page_ids = ['pg-hero', 'pg-apx']
-    page_ids += ['pg-vol-' + v['id'] for v in volumes if v['id'] != 'apx']
+    #     页 id 是「pg-vol-」+ 卷 id，序页 / 附录页 / 末页固定；
+    #     页序与排版工具同源（derive.page_ids），加页只改一处。
+    page_ids = derive_page_ids(volumes)
     dup_page = {i for i in page_ids if page_ids.count(i) > 1}
     if dup_page:
         errors.append('重复的页 id：%s' % ', '.join(sorted(dup_page)))
@@ -589,6 +590,30 @@ def main():
                           % (letter, anchor))
         if not (labels.get(anchor) or {}).get('text'):
             errors.append('site.yaml 的 appendix.labels 缺少 %s 的标题' % anchor)
+
+    # 14b. 末页「关于我」：内容层缺字段，页面会印出空的卡。
+    #     组 id 是侧栏条目与组标题共用的锚点，两处必须指得到同一个。
+    about = site.get('about') or {}
+    if not about:
+        errors.append('site.yaml 缺少 about（末页「关于我」）')
+    else:
+        for key in ('group_id', 'name'):
+            if not (about.get(key) or '').strip():
+                errors.append('site.yaml 的 about 缺少 %s' % key)
+        about_cards = about.get('cards') or []
+        if not about_cards:
+            errors.append('site.yaml 的 about.cards 为空——末页没有内容')
+        for c in about_cards:
+            for key in ('id', 'title', 'role_md', 'bio_md', 'link_text', 'url'):
+                if not (c.get(key) or '').strip():
+                    errors.append('site.yaml 的 about 卡片 %s 缺少 %s'
+                                  % (c.get('id') or '?', key))
+            if not str(c.get('url') or '').startswith('http'):
+                errors.append('site.yaml 的 about 卡片 %s 的 url 不是网址'
+                              % (c.get('id') or '?'))
+        ids = [c.get('id') for c in about_cards]
+        if len(set(ids)) != len(ids):
+            errors.append('site.yaml 的 about.cards 有重复的 id：%s' % ids)
 
     # 15. evi / aside 的标签只能取三种，避免标签语义漂移
     for p in principles:

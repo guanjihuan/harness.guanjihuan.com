@@ -1,4 +1,4 @@
-"""临时走查：三版 × 多视口 × 七页的横向溢出、裁切与顶栏重叠。
+"""临时走查：三版 × 多视口 × 各页的横向溢出、裁切与顶栏重叠。
 
 不进 verify 链；用于语言入口与中英对照版式的响应式复查。
 """
@@ -15,12 +15,13 @@ from console import setup
 setup()
 
 import serve
+from derive import page_ids
 from render.content import load_yaml
 
 ROOT = serve.ROOT
 VOLUMES = load_yaml('content/volumes.yaml')
-PAGES = ['pg-hero'] + ['pg-vol-%s' % v['id'] for v in VOLUMES
-                       if v.get('id') and v['id'] != 'apx'] + ['pg-apx']
+# 页序列与构建、校验同一来源（derive.page_ids）：加一页只改一处。
+PAGES = page_ids(VOLUMES)
 WIDTHS = [320, 360, 375, 390, 414, 440, 441, 480, 560, 640, 700,
           768, 900, 1024, 1280, 1440, 1920]
 PATHS = {'zh': '/index.html', 'en': '/en/index.html', 'both': '/zh-en/index.html'}

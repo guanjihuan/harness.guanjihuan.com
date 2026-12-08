@@ -26,6 +26,19 @@ STAT_SOURCES = {
 }
 
 
+def page_ids(volumes):
+    """书卷模式的页 id（按阅读顺序）。
+
+    序页 + 五卷 + 附录页 + 末页（关于我）。排版工具与内容校验都从这一份
+    取页列表：页数在几处各写一遍，加一页时就会漏掉一处——排版审计会
+    拿不到那一页，校验也拦不住页 id 撞车。
+    """
+    return (['pg-hero']
+            + ['pg-vol-%s' % v['id'] for v in volumes
+               if v.get('id') and v['id'] != 'apx']
+            + ['pg-apx', 'pg-about'])
+
+
 def count_for(src, volumes, principles, appendix):
     """某个统计项的数字。"""
     if src == 'principles':

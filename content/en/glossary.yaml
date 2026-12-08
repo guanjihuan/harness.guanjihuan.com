@@ -61,6 +61,7 @@ groups:
   g-dao-1: Stance
   g-dao-2: Change
   g-dao-3: Ceiling
+  g-dao-4: Century
   g-fa-1: Criteria
   g-fa-2: Cost
   g-fa-3: Review
@@ -88,6 +89,7 @@ principles:
   d06: {title: 'Role change: from doer to delegator', short: From doer to delegator}
   d07: {title: Ambition sets the ceiling, short: Ambition sets the ceiling}
   d08: {title: 'Self-efficacy: the belief that “I can do this” can be practiced', short: Self-efficacy can be practiced}
+  d09: {title: 'The century-long one-person company and the century-long intelligent organization', short: The century-long one-person company}
   f01: {title: Delegate only what can be verified, short: Delegate only what can be verified}
   f02: {title: 'Use determinism when you can, not a model', short: Determinism first}
   f03: {title: "Where criteria come from: inherit them, don't invent them", short: Where criteria come from}
@@ -137,6 +139,7 @@ terms:
   term-explore: Exploration and stop conditions
   term-radius: Span of management
   term-efficacy: Self-efficacy
+  term-century: Century-long one-person company / Century-long intelligent organization
   term-verifiable: Degree of verifiability
   term-regression: Regression check
   term-acceptance: Acceptance standard / Criterion
@@ -192,7 +195,7 @@ kinds:
   公开演讲与访谈: Public talk or interview
   轶事与史料: Anecdote or historical record
   实务教程: Practical tutorial
-  通俗读物: Popular book
+  通俗读物: General-audience book
 
 # 附录四组：编号写法与组名
 appendix:
